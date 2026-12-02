@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3efe4">
+  <meta name="description" content="在八张雾港海图上布置灯塔。读懂礁石上的数字，让每一格水域亮起来。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title data-zh="雾港点灯 | CMC" data-en="Fog Harbor Lights | CMC">雾港点灯 | CMC</title>
+  <link rel="canonical" href="https://0923katouC.github.io/projects/games/fog-harbor/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261126-ui1"></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261126-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261126-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261126-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261126-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261126-ui1">
+  <link rel="stylesheet" href="./style.css">
+  <script src="/assets/js/site-motion.js?v=20261126-ui1" defer></script>
+  <script src="/assets/js/main.js?v=20261126-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261126-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261126-ui1" defer></script>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body class="ui-page glass-ui project-app project-shell">
+  <a class="skip-link" href="#chart-title" data-zh="跳到海图" data-en="Skip to chart">跳到海图</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="nav-brand"><a class="site-title" href="/">CMC</a><a class="back-link project-back" href="/projects/games/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="游戏" data-en="Games">游戏</span></a></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="harbor">
+    <header class="introduction">
+      <div class="poster">
+        <img src="./cover.webp" width="1200" height="600" alt="" fetchpriority="high">
+        <h1 data-zh="雾港点灯" data-en="Fog Harbor Lights">雾港点灯</h1>
+      </div>
+      <p class="lead" data-zh="雾起了。点选水格放下灯塔，让每一格海面都能看见光。" data-en="Fog rolls in. Place lighthouses on the water until every square can see a light.">雾起了。点选水格放下灯塔，让每一格海面都能看见光。</p>
+    </header>
+
+    <section class="workbench" aria-labelledby="chart-title">
+      <header class="chart-head">
+        <div><p class="chart-index" id="chart-index"></p><h2 id="chart-title" tabindex="-1"></h2></div>
+        <button class="atlas-button" type="button" id="open-atlas" aria-haspopup="dialog"><span class="atlas-icon" aria-hidden="true">▤</span><span data-zh="海图册" data-en="Atlas">海图册</span></button>
+      </header>
+      <div class="chart-frame">
+        <table class="chart" id="chart" aria-labelledby="chart-title" aria-describedby="keyboard-note"></table>
+        <div class="soundings">
+          <span><span class="pilot-light" aria-hidden="true"></span><span data-zh="已照亮" data-en="Waters lit">已照亮</span> <strong id="lit-count"></strong></span>
+          <progress id="light-meter" value="0" max="1" aria-hidden="true"></progress>
+        </div>
+      </div>
+      <div class="tool-row">
+        <div class="tools" role="group" aria-labelledby="tool-label">
+          <span class="visually-hidden" id="tool-label" data-zh="落子工具" data-en="Placement tool">落子工具</span>
+          <button id="lamp-tool" type="button" aria-pressed="true"><i class="tower" aria-hidden="true"></i><span data-zh="灯塔" data-en="Light">灯塔</span></button>
+          <button id="mark-tool" type="button" aria-pressed="false"><span class="tool-symbol" aria-hidden="true">×</span><span data-zh="标记" data-en="Mark">标记</span></button>
+        </div>
+        <button id="undo" class="text-button" type="button" disabled><span aria-hidden="true">↶</span> <span data-zh="撤销" data-en="Undo">撤销</span></button>
+        <button id="hint" class="text-button hint-button" type="button"><span aria-hidden="true">✧</span> <span data-zh="提示" data-en="Hint">提示</span></button>
+      </div>
+      <p class="signal" role="status" id="signal"></p>
+      <div class="after-win" id="after-win" hidden><button type="button" id="next"></button></div>
+      <div class="log-line">
+        <span id="save-note"></span>
+        <button type="button" id="restart" disabled><span data-zh="重开本图" data-en="Restart chart">重开本图</span></button>
+      </div>
+    </section>
+
+    <aside class="guide" aria-labelledby="guide-heading">
+      <h2 id="guide-heading" data-zh="点灯手册" data-en="Keeper’s notes">点灯手册</h2>
+      <ul class="rules">
+        <li><span class="sample light-sample" aria-hidden="true"><i class="tower"></i></span><div><strong data-zh="光走直线" data-en="Light travels straight">光走直线</strong><p data-zh="灯塔照亮自己和上下左右的水格，光束遇到礁石就停。" data-en="A lighthouse lights its own square and shines along its row and column. Reefs stop the beam.">灯塔照亮自己和上下左右的水格，光束遇到礁石就停。</p></div></li>
+        <li><span class="sample reef-sample" aria-hidden="true">2</span><div><strong data-zh="数一数礁石四周" data-en="Read the reefs">数一数礁石四周</strong><p data-zh="数字等于紧邻礁石四条边的灯塔总数。0 的四周都要留空。" data-en="A number counts lighthouses sharing an edge with that reef. A zero keeps all its neighbors free of lights.">数字等于紧邻礁石四条边的灯塔总数。0 的四周都要留空。</p></div></li>
+        <li><span class="sample clash-sample" aria-hidden="true">!</span><div><strong data-zh="灯塔要彼此错开" data-en="Keep lights out of sight">灯塔要彼此错开</strong><p data-zh="两座灯塔之间若能直视，就要挪走一座。用 × 记下想留空的水格。" data-en="Two lighthouses must never shine on each other. Use × to pencil in water you want to leave empty.">两座灯塔之间若能直视，就要挪走一座。用 × 记下想留空的水格。</p></div></li>
+      </ul>
+      <p class="keyboard-note" id="keyboard-note" data-zh="方向键选格，回车或空格落子。用同一工具再点一次即可清除。" data-en="Use arrow keys to move, then Enter or Space to place. Use the same tool again to clear a square.">方向键选格，回车或空格落子。用同一工具再点一次即可清除。</p>
+    </aside>
+    <noscript>请启用 JavaScript 来游玩。 Enable JavaScript to play.</noscript>
+  </main>
+
+  <dialog id="atlas" aria-labelledby="atlas-title">
+    <div class="atlas-head"><div><h2 id="atlas-title" data-zh="雾港海图册" data-en="Harbor atlas">雾港海图册</h2><p id="atlas-count"></p></div>
+      <form method="dialog"><button class="close-atlas" id="close-atlas" value="close" autofocus>×</button></form>
+    </div>
+    <div id="chart-list" class="chart-list"></div>
+  </dialog>
+</body>
+</html>

@@ -143,6 +143,11 @@ track-rotation puzzles with ordered stops, undo and saved progress, and
 **额度保卫战** (`quota-arcade/`), a seeded card game about keeping a fictional
 quota between 40% and 50%. It does not read or spend any account's real quota.
 
+[雾港点灯 · Fog Harbor Lights](https://0923katouC.github.io/projects/games/fog-harbor/)
+has eight lighthouse placement puzzles. Each chart has a unique solution that
+follows from the reef numbers and straight sightlines. Hints explain one move
+at a time, and each chart saves its own layout and undo history in the browser.
+
 The [Little Toys collection](https://0923katouC.github.io/projects/toys/)
 contains **不存在电台** (`rain-radio/`), eight fictional stations with original
 text broadcasts and optional synthesized ambience, and **无用发明局**

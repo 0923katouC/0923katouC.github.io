@@ -16,16 +16,54 @@ const viewports = [
 const pages = [
   { name: 'projects', path: '/projects.html', links: ['/projects/games/', '/projects/toys/', '/projects/ai/'], interact: switchDirectoryLanguage },
   { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/'], interact: switchDirectoryLanguage },
-  { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
+  { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
   { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
   { name: 'rooftop-reunion', path: '/projects/games/rooftop-reunion/', interact: exploreRooftop },
   { name: 'rain-reel', path: '/projects/games/rain-reel/', interact: investigate },
   { name: 'night-train', path: '/projects/games/night-train/', interact: dispatchTrain },
+  { name: 'fog-harbor', path: '/projects/games/fog-harbor/', interact: lightHarbor },
   { name: 'quota-arcade', path: '/projects/games/quota-arcade/', interact: playQuota },
   { name: 'rain-radio', path: '/projects/toys/rain-radio/', interact: tuneRadio },
   { name: 'odd-inventions', path: '/projects/toys/odd-inventions/', interact: makeInvention },
   { name: 'binary-waves', path: '/projects/pond/binary-waves/', interact: observeBinary },
 ];
+
+async function lightHarbor(page) {
+  const square = number => page.locator(`#chart [data-cell="${number}"]`);
+  await square(1).waitFor();
+  await page.locator('#mark-tool').click();
+  await square(1).click();
+  await page.reload();
+  assert.equal(await square(1).locator('.cross').count(), 1);
+  await page.locator('#hint').click();
+  assert.match(await page.locator('#signal').innerText(), /B1.*×/);
+  await page.locator('#undo').click();
+  await page.locator('#lamp-tool').click();
+  await square(1).focus();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator(':focus').getAttribute('data-cell'), '5');
+  await page.keyboard.press('Space');
+  await square(1).click();
+  assert.equal(await page.locator('#chart .clash').count(), 2);
+  await page.locator('#restart').click();
+  assert.equal(await page.locator('#chart .tower').count(), 0);
+  await page.locator('#undo').click();
+  assert.equal(await page.locator('#chart .clash').count(), 2);
+  await page.locator('#restart').click();
+  for (let i = 0; i < 4; i++) {
+    await page.locator('#hint').click();
+    await page.locator('#chart .hinted').click();
+  }
+  assert.equal(await page.locator('#next').isVisible(), true);
+  await page.locator('#next').click();
+  assert.equal(await page.locator('#chart-title').innerText(), '弯月湾');
+  await page.locator('.lang-switch').click();
+  assert.equal(await page.locator('#chart-title').innerText(), 'Crescent Bay');
+  await page.locator('#open-atlas').click();
+  assert.match(await page.locator('#atlas-count').innerText(), /1 of 8/);
+  await page.locator('[data-chart="harbor-mouth"]').click();
+  assert.equal(await page.locator('#next').isVisible(), true);
+}
 
 async function exploreRooftop(page) {
   await page.locator('#world[data-ready="true"]').waitFor();
