@@ -5,7 +5,7 @@ html.ui-root{
 body.ui-page{
   padding-top:var(--ui-header-space,67px);
   overscroll-behavior-y:none;
-  --ui-header-tint:rgba(247,248,250,.48);
+  --ui-header-tint:rgba(247,248,250,.72);
 }
 
 body.ui-page:where(:not(.project-app)){
@@ -40,7 +40,7 @@ body.ui-page:where(:not(.project-app)) > main{
 }
 
 .ui-page .nav-wrap{
-  min-height:calc(66px + var(--ui-header-stretch,0px));
+  min-height:66px;
 }
 
 .ui-page .site-title{
@@ -48,106 +48,137 @@ body.ui-page:where(:not(.project-app)) > main{
   text-shadow:0 1px 12px rgba(255,255,255,.72);
 }
 
-.ui-page .main-nav a{
+/* Shared typography, image contrast and alignment for the four landing grids. */
+.ui-page :is(.entry-panel,.collection-card,.photo-entry){
+  --glass-fill:rgba(231,246,255,.10);
+  --glass-top:rgba(255,255,255,.15);
+  --glass-bottom:rgba(201,231,252,.025);
+  --glass-ink:#fff;
+  --glass-muted:#f0f5fc;
+  --glass-text-shadow:0 1px 4px rgba(3,12,22,.58);
+  --glass-shadow:0 8px 22px rgba(18,35,55,.17);
+  --inset:24px;
+  display:flex;
+  flex-direction:column;
+  padding:var(--inset);
+  touch-action:manipulation;
+}
+
+.ui-page :is(.entry-panel,.collection-card,.photo-entry)::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,18,31,.24),transparent 32%,rgba(2,12,25,.22) 46%,rgba(2,12,25,.86));
+}
+
+.ui-page :is(.entry-panel,.collection-card,.photo-entry) :is(.entry-copy,h2,p,.entry-index){
   position:relative;
-  color:#303640;
-  padding:6px 9px;
-  border-radius:7px;
-  font-weight:560;
-  text-shadow:0 1px 10px rgba(255,255,255,.8);
-  transition:background-color .18s ease,color .18s ease,transform .18s ease;
+  z-index:2;
 }
 
-.ui-page .main-nav a.active{
-  color:#11151a;
-  background:rgba(255,255,255,.38);
-}
-
-.ui-page .main-nav a:hover{
-  color:#0d1117;
-  background:rgba(255,255,255,.62);
-  transform:translateY(-1px);
-  text-decoration:none;
-}
-
-.ui-page .lang-switch{
-  background:rgba(255,255,255,.38);
-  border-color:rgba(255,255,255,.58);
-  -webkit-backdrop-filter:blur(8px);
-  backdrop-filter:blur(8px);
-}
-
-.ui-page :is(.entry-panel,.section-card,.topic-card){
-  background:rgba(255,255,255,.72);
-  border-color:rgba(255,255,255,.58);
-  box-shadow:0 8px 24px rgba(25,34,45,.10);
-  -webkit-backdrop-filter:blur(8px) saturate(1.08);
-  backdrop-filter:blur(8px) saturate(1.08);
-  transition:transform .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease;
-}
-
-.ui-page :is(.entry-panel,.section-card,.topic-card) h2{
-  color:#0c1015;
-  font-weight:800;
-  text-shadow:0 1px 10px rgba(255,255,255,.68);
-}
-
-.ui-page :is(.entry-panel,.section-card,.topic-card) p{
-  color:#424a55;
-  font-weight:520;
-}
-
-.ui-page .entry-index,
-.ui-page .entry-arrow{
-  color:#454e5a;
+.ui-page :is(.entry-panel,.collection-card,.photo-entry) .entry-index{
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  padding:2px 9px;
+  margin-bottom:10px;
+  border-radius:999px;
+  background:rgba(8,18,31,.56);
+  border:1px solid rgba(255,255,255,.26);
   font-weight:650;
+}
+
+.ui-page :is(.entry-panel,.collection-card,.photo-entry) :is(.entry-arrow,.lock-mark){
+  position:absolute;
+  z-index:2;
+  top:calc(var(--inset) - 3px);
+  right:var(--inset);
+  font-weight:650;
+}
+
+.ui-page .collection-card .lock-mark{
+  right:calc(var(--inset) + 28px);
+  top:calc(var(--inset) + 5px);
+}
+
+.ui-page :is(.entry-panel,.collection-card,.photo-entry) h2{
+  margin:auto 0 6px;
+  font-size:1.45rem;
+  line-height:1.22;
+  font-weight:690;
+  letter-spacing:.005em;
+  overflow-wrap:anywhere;
+}
+
+.ui-page :is(.entry-panel,.collection-card,.photo-entry) p{
+  margin:0;
+  font-weight:450;
+  font-size:.94rem;
+  line-height:1.5;
+  text-wrap:balance;
+}
+
+.ui-page .entry-copy{margin-top:auto}
+
+.ui-page :is(.entry-media,.collection-card-media,.photo-entry-media){
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+}
+
+.ui-page :is(.entry-cover,.collection-card-cover){
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:var(--cover-position,50% 50%);
+  opacity:.92;
+  transform:scale(var(--cover-scale,1.025));
+  transform-origin:var(--cover-origin,50% 50%);
+  transition:transform .32s cubic-bezier(.2,.65,.3,1);
+}
+
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .ui-page :is(.entry-panel,.collection-card):hover :is(.entry-cover,.collection-card-cover){
+    transform:scale(calc(var(--cover-scale,1.025) * 1.03));
+  }
+}
+
+@media(prefers-reduced-motion:no-preference){
+  .ui-page :is(.entry-panel,.collection-card):focus-visible :is(.entry-cover,.collection-card-cover){
+    transform:scale(calc(var(--cover-scale,1.025) * 1.03));
+  }
 }
 
 .ui-page .entry-arrow{
   transition:transform .22s ease,color .22s ease;
 }
 
-.ui-page a:is(.entry-panel,.section-card,.topic-card):hover{
-  background:rgba(255,255,255,.88);
-  border-color:rgba(255,255,255,.86);
-  box-shadow:0 18px 42px rgba(25,34,45,.19);
-  transform:translateY(-7px) scale(1.015);
-  text-decoration:none;
-}
-
 .ui-page a:is(.entry-panel,.section-card,.topic-card):hover .entry-arrow{
-  color:#111820;
-  transform:translateX(5px);
+  transform:translateX(3px);
 }
 
-/* Responsive navigation stays compact during the spring. */
 @media(max-width:980px){
-  body.ui-page{
-    padding-top:var(--ui-header-space,98px);
-  }
-
-  .ui-page .nav-wrap{
-    min-height:0;
-    padding-top:calc(10px + var(--ui-header-stretch,0px) / 2);
-    padding-bottom:calc(10px + var(--ui-header-stretch,0px) / 2);
-  }
+  body.ui-page{padding-top:var(--ui-header-space,93px)}
+  .ui-page .nav-wrap{min-height:0}
 }
 
 @media(max-width:640px){
-  body.ui-page{
-    padding-top:var(--ui-header-space,86px);
-    --ui-header-tint:rgba(247,248,250,.72);
-  }
-
-  .ui-page .nav-wrap{
-    padding-top:calc(8px + var(--ui-header-stretch,0px) / 2);
-    padding-bottom:calc(8px + var(--ui-header-stretch,0px) / 2);
-  }
+  body.ui-page{padding-top:var(--ui-header-space,88px)}
+  .ui-page :is(.entry-panel,.collection-card,.photo-entry){--inset:19px;min-height:150px}
+  .ui-page :is(.entry-panel,.collection-card,.photo-entry) h2{font-size:1.32rem}
+  .ui-page :is(.entry-panel,.collection-card,.photo-entry) p{font-size:.9rem}
 }
 
 @media(prefers-reduced-motion:reduce){
   .ui-page :is(.entry-panel,.section-card,.topic-card),
-  .ui-page .entry-arrow,
+  .ui-page :is(.entry-arrow,.entry-cover,.collection-card-cover),
   .ui-page .main-nav a{
     transition:none;
   }

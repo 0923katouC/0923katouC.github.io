@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSET_VERSION = "20261126-ui1"
+ASSET_VERSION = "20261213-ui1"
 
 SHARED_ASSETS = {
     "/assets/css/style.css",
@@ -37,6 +37,7 @@ SHARED_ASSETS = {
     "/assets/css/essay-entry.css",
     "/assets/css/pond.css",
     "/assets/js/main.js",
+    "/assets/js/academic-black-hole.js",
     "/assets/js/site-ui.js",
     "/assets/js/site-motion.js",
     "/assets/js/liquid-glass.js",
@@ -79,29 +80,25 @@ def transform_html(rel: str, text: str) -> str:
             flags=re.S,
         )
 
-    # 4. Preload saved language preference in <head> on bilingual pages to prevent EN FOUC.
-    if "lang-switch" in text and "/assets/js/lang-preload.js" not in text:
+    # 4. Fetch language, styles and images in parallel. The tiny preference
+    # reader runs before paint, without stopping the parser at the first script.
+    if "lang-switch" in text:
+        # Use the first stylesheet as the anchor, including pages with a
+        # custom icon. Keep every script after the document security policy.
         text = re.sub(
-            r'([ \t]*)(<link rel="(?:alternate )?icon"[^>]*>\n?)',
-            lambda m: m.group(0),
+            r'(?m)^[ \t]*<script src="/assets/js/(?:lang-preload|main)\.js[^"]*"[^>]*></script>\n?',
+            "",
+            text,
+        )
+        text, inserted = re.subn(
+            r'(?m)^([ \t]*)(?=<(?:link rel="stylesheet"|style>))',
+            rf'\1<script src="/assets/js/lang-preload.js?v={ASSET_VERSION}" async blocking="render" fetchpriority="high"></script>'
+            rf'\n\1<script src="/assets/js/main.js?v={ASSET_VERSION}" defer></script>\n\1',
             text,
             count=1,
         )
-        if '<link rel="alternate icon" href="/favicon.ico">' in text:
-            text = re.sub(
-                r'([ \t]*)(<link rel="alternate icon" href="/favicon\.ico">)',
-                rf'\1\2\n\1<script src="/assets/js/lang-preload.js?v={ASSET_VERSION}"></script>',
-                text,
-                count=1,
-            )
-        else:
-            text = re.sub(
-                r'([ \t]*)(<title[^>]*>.*?</title>)',
-                rf'\1\2\n\1<script src="/assets/js/lang-preload.js?v={ASSET_VERSION}"></script>',
-                text,
-                count=1,
-                flags=re.S,
-            )
+        if not inserted:
+            raise ValueError(f"No stylesheet found for the language scripts in {rel}")
 
     # 5. Unify shared CSS/JS asset version query strings.
     def replace_asset(match: re.Match[str]) -> str:

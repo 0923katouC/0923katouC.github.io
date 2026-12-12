@@ -6,7 +6,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   body.projects-page > .collection-background {
-    animation: scene-in 280ms ease both;
+    animation: scene-in 200ms ease both;
   }
 }
 
@@ -62,11 +62,6 @@ body.project-shell {
   margin-bottom: 10px;
 }
 
-/* Keep the header's resting size through wheel, touch and keyboard scrolling. */
-.project-shell .nav-wrap {
-  --ui-header-stretch: 0px;
-}
-
 .project-app .site-header,
 .project-app .project-heading {
   --max: 1120px;
@@ -91,7 +86,6 @@ body.project-shell {
 
 .project-app .site-header .lang-switch {
   font-family: inherit;
-  font-size: .85rem;
   letter-spacing: normal;
 }
 
@@ -106,11 +100,6 @@ body.project-dark {
 .project-dark .site-title {
   color: var(--glass-ink);
   text-shadow: var(--glass-text-shadow);
-}
-
-.project-dark .main-nav a.active {
-  color: var(--glass-ink);
-  background: var(--glass-surface);
 }
 
 .project-heading {

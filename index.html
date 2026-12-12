@@ -14,21 +14,25 @@
   <title data-zh="CMC | 个人主页" data-en="CMC | Personal Website">CMC | 个人主页</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
-  <script src="/assets/js/lang-preload.js?v=20261126-ui1"></script>
-  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261126-ui1">
-  <link rel="stylesheet" href="/assets/css/style.css?v=20261126-ui1">
-  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261126-ui1">
-  <link rel="stylesheet" href="/assets/css/home.css?v=20261126-ui1">
-  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261126-ui1">
-  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261126-ui1">
-  <script src="/assets/js/site-motion.js?v=20261126-ui1" defer></script>
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/home.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
 </head>
 <body class="ui-page home-page glass-ui">
   <a class="skip-link" href="#main" data-zh="跳到正文" data-en="Skip to content">跳到正文</a>
-  <div class="home-background" aria-hidden="true"></div>
+  <picture class="home-background" aria-hidden="true">
+    <source media="(max-aspect-ratio: 4/5)" srcset="/assets/images/homepage-bg-portrait.webp" type="image/webp">
+    <img src="/assets/images/homepage-bg-desktop.webp" width="1920" height="1280" alt="" decoding="async">
+  </picture>
   <header class="site-header">
     <div class="container nav-wrap">
-      <a class="site-title" href="/">CMC</a>
+      <a class="site-title" href="/" aria-current="page">CMC</a>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="active" aria-current="page" href="/" data-zh="首页" data-en="Home">首页</a>
         <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
@@ -48,7 +52,7 @@
 
     <section class="container entry-grid four-up" aria-label="Site sections">
       <a class="entry-panel entry-panel--photography" href="/photography.html">
-        <span class="entry-media" aria-hidden="true"><img class="entry-cover" src="/assets/images/home-entries/photography-480.webp" srcset="/assets/images/home-entries/photography-480.webp 480w, /assets/images/home-entries/photography-960.webp 960w" sizes="(max-width: 640px) calc(190vw - 53.2px), (max-width: 980px) calc(95vw - 53.2px), (max-width: 1160px) calc(40vw - 35.2px), 429px" width="480" height="320" alt="" decoding="async"></span>
+        <span class="entry-media" aria-hidden="true"><img class="entry-cover" src="/assets/images/home-entries/photography-480.webp" srcset="/assets/images/home-entries/photography-480.webp 480w, /assets/images/home-entries/photography-960.webp 960w" sizes="(max-width: 640px) calc(190vw - 53.2px), (max-width: 980px) calc(95vw - 53.2px), (max-width: 1160px) calc(40vw - 35.2px), 429px" width="480" height="320" alt="" decoding="async" fetchpriority="high"></span>
         <span class="entry-index">01</span><span class="entry-arrow" aria-hidden="true">→</span>
         <div class="entry-copy"><h2 data-zh="摄影集" data-en="Photography">摄影集</h2><p data-zh="旅拍与摄影专题" data-en="Travel and themed photography">旅拍与摄影专题</p></div>
       </a>
@@ -60,18 +64,17 @@
       <a class="entry-panel entry-panel--writing" href="/writing.html">
         <span class="entry-media" aria-hidden="true"><img class="entry-cover" src="/assets/images/home-entries/writing-480.webp" srcset="/assets/images/home-entries/writing-480.webp 480w, /assets/images/home-entries/writing-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 28px), (max-width: 980px) calc(50vw - 28px), (max-width: 1160px) calc(25vw - 22px), 268px" width="480" height="480" alt="" decoding="async"></span>
         <span class="entry-index">03</span><span class="entry-arrow" aria-hidden="true">→</span>
-        <div class="entry-copy"><h2 data-zh="码字集" data-en="Writing">码字集</h2><p data-zh="小说与随笔" data-en="Fiction and essays">小说与随笔</p></div>
+        <div class="entry-copy"><h2 data-zh="码字集" data-en="Writing">码字集</h2><p data-zh="小说、随笔与博客" data-en="Fiction, essays and blog">小说、随笔与博客</p></div>
       </a>
       <a class="entry-panel entry-panel--projects" href="/projects.html">
         <span class="entry-media" aria-hidden="true"><img class="entry-cover" src="/assets/images/home-entries/projects-480.webp" srcset="/assets/images/home-entries/projects-480.webp 480w, /assets/images/home-entries/projects-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 28px), (max-width: 980px) calc(50vw - 28px), (max-width: 1160px) calc(25vw - 22px), 268px" width="480" height="270" alt="" decoding="async"></span>
         <span class="entry-index">04</span><span class="entry-arrow" aria-hidden="true">→</span>
-        <div class="entry-copy"><h2 data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</h2><p data-zh="游戏、AI 工具与池沼仿真" data-en="Games, AI tools and pond simulations">游戏、AI 工具与池沼仿真</p></div>
+        <div class="entry-copy"><h2 data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</h2><p data-zh="游戏、工具、仿真与小玩具" data-en="Games, tools, simulations and toys">游戏、工具、仿真与小玩具</p></div>
       </a>
     </section>
   </main>
 
-  <script src="/assets/js/main.js?v=20261126-ui1"></script>
-  <script src="/assets/js/site-ui.js?v=20261126-ui1" defer></script>
-  <script src="/assets/js/liquid-glass.js?v=20261126-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
 </body>
 </html>

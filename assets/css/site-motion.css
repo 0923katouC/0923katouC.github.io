@@ -1,69 +1,52 @@
-/* Same-origin document navigation stays native: history, links and downloads
-   keep their normal browser behavior. No loading screen or artificial delay. */
-@view-transition {
-  navigation:auto;
-}
+/* Native navigation stays immediate. Project pages opt out in project-navigation.css. */
+@view-transition { navigation:auto; }
 
-:root {
-  --motion-settle:cubic-bezier(.22,1,.36,1);
-  --motion-spring:cubic-bezier(.34,1.65,.38,1);
-}
+:root { --motion-settle:cubic-bezier(.22,1,.36,1); }
 
 body.ui-page > .site-header { view-transition-name:site-header; }
 body.ui-page > main { view-transition-name:site-content; }
 
+/* Only dissolve the scenery. Keep the new heading, navigation and links at
+   their actual size and position, even when the documents differ in height. */
 ::view-transition { pointer-events:none; }
-::view-transition-group(*) {
-  animation-duration:300ms;
-  animation-timing-function:var(--motion-settle);
-}
-::view-transition-old(root) { animation:scene-out 220ms ease both; }
-::view-transition-new(root) { animation:scene-in 280ms ease both; }
-
-/* Keep the navigation in place while the content and background change. */
+::view-transition-group(*) { animation:none; }
 ::view-transition-group(site-header) { z-index:2; }
-::view-transition-old(site-header) { display:none; }
-::view-transition-new(site-header) { animation:none; }
-::view-transition-group(site-content) { animation:none; }
+::view-transition-group(site-content) { z-index:1; }
+::view-transition-old(site-header),
+::view-transition-old(site-content) { display:none; }
+::view-transition-new(site-header),
+::view-transition-new(site-content),
+::view-transition-old(root) { animation:none; mix-blend-mode:normal; }
+::view-transition-new(root) { animation:scene-in 200ms ease both; mix-blend-mode:normal; }
 
-::view-transition-old(site-content),
-::view-transition-new(site-content) {
-  height:auto;
-  mix-blend-mode:normal;
-}
-::view-transition-old(site-content) {
-  animation:content-out 140ms ease both;
-}
-::view-transition-new(site-content) {
-  animation:content-in 320ms var(--motion-settle) both;
-}
-
-/* The incoming snapshot is live: individual modules spring inside it. */
-html.motion-reveal::view-transition-new(site-content) { animation:none; }
-
-@keyframes scene-out { to { opacity:0; } }
 @keyframes scene-in { from { opacity:0; } }
-@keyframes content-out {
-  to { opacity:0; transform:translateY(-6px); }
-}
-@keyframes content-in {
-  from { opacity:0; transform:translateY(12px); }
-  to { opacity:1; transform:translateY(0); }
+@keyframes card-in {
+  from { opacity:.32; translate:0 10px; }
+  to { opacity:1; translate:0 0; }
 }
 
-@media(prefers-reduced-motion:no-preference) {
-  body.glass-ui :is(a.entry-panel,a.section-card,a.topic-card,a.back-link,.lang-switch,.main-nav a) {
-    transition-duration:460ms;
-    transition-timing-function:var(--motion-spring),ease,ease;
+@media screen and (prefers-reduced-motion:no-preference) {
+  /* First paint is CSS-owned. A late or missing script never restarts it. */
+  html:not(.motion-settled) body.ui-page:not(.motion-settled) > main
+  :is(.entry-panel,.section-card,.topic-card,.play-card,.experiment-card,.archive-block,.placeholder-block,.gate-card,.portal-card,.academic-overview,.pub):not(.motion-settled,.motion-waiting) {
+    animation:card-in 280ms var(--motion-settle) var(--card-delay,0ms) backwards;
+    animation-play-state:var(--card-play-state,running);
   }
-  body.glass-ui :is(a.entry-panel,a.section-card,a.topic-card,a.back-link,.lang-switch,.main-nav a):active,
-  body.glass-ui.photography-topics a.topic-card:active {
-    transform:translateY(2px) scale(.94,.92);
-    transition-duration:80ms;
-    transition-timing-function:ease-out;
+  main :is(.entry-panel,.section-card,.topic-card,.play-card):nth-child(2) { --card-delay:40ms; }
+  main :is(.entry-panel,.section-card,.topic-card,.play-card):nth-child(3) { --card-delay:80ms; }
+  main :is(.entry-panel,.section-card,.topic-card,.play-card):nth-child(n+4) { --card-delay:120ms; }
+  body.ui-page.motion-paused { --card-play-state:paused; }
+  body.ui-page > main .motion-scrolled { --card-delay:0ms; }
+
+  /* Use a single press scale. The independent hover lift stays on transform. */
+  body.glass-ui :is(a.entry-panel,a.section-card,a.topic-card,a.play-card,a.experiment-card,a.back-link,.main-nav a,.lang-switch,.invite-row button,.pick-button),
+  body.glass-ui.photography-topics a.topic-card {
+    transition:scale var(--press-duration,140ms) ease-out, transform 200ms var(--motion-settle),
+               box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
   }
-  body.glass-ui :is(a.back-link,.lang-switch,.main-nav a):active {
-    transform:translateY(2px) scale(.89,.86);
+  body.glass-ui :is(a.entry-panel,a.section-card,a.topic-card,a.play-card,a.experiment-card,a.back-link,.main-nav a,.lang-switch,.invite-row button,.pick-button):active:where(:not(:disabled,[aria-disabled="true"])) {
+    scale:.97;
+    --press-duration:80ms;
   }
 }
 

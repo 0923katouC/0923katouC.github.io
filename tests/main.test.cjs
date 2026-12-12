@@ -14,7 +14,6 @@ function createPage({ saved = null, accessError, readError, writeError, reducedM
     { dataset: { zh: '摄影集', en: 'Photography' }, textContent: '摄影集' },
     { dataset: { zh: '个人主页。', en: 'Personal website.' }, textContent: '个人主页。' },
   ];
-  let ready;
   for (const element of elements) {
     element.animate = (frames, options) => {
       const animation = { finished: Promise.resolve(), cancelled: false,
@@ -26,6 +25,10 @@ function createPage({ saved = null, accessError, readError, writeError, reducedM
   let click;
   const button = {
     textContent: 'EN',
+    setAttribute(name, value) {
+      assert.equal(name, 'aria-label');
+      this.label = value;
+    },
     addEventListener(event, listener) {
       assert.equal(event, 'click');
       click = listener;
@@ -33,10 +36,6 @@ function createPage({ saved = null, accessError, readError, writeError, reducedM
   };
   const document = {
     documentElement: { lang: 'zh-CN' },
-    addEventListener(event, listener) {
-      assert.equal(event, 'DOMContentLoaded');
-      ready = listener;
-    },
     querySelector: selector => selector === '.lang-switch' ? button : null,
     querySelectorAll: selector => selector === '[data-zh][data-en]' ? elements : [],
   };
@@ -67,7 +66,6 @@ function createPage({ saved = null, accessError, readError, writeError, reducedM
     },
   });
   vm.runInNewContext(source, context, { filename: 'main.js' });
-  ready();
 
   return {
     writes,
@@ -77,6 +75,7 @@ function createPage({ saved = null, accessError, readError, writeError, reducedM
     expectLanguage(lang) {
       assert.equal(document.documentElement.lang, lang === 'zh' ? 'zh-CN' : 'en');
       assert.equal(button.textContent, lang === 'zh' ? 'EN' : '中');
+      assert.equal(button.label, lang === 'zh' ? '切换至英文' : 'Switch to Chinese');
       assert.deepEqual(elements.map(element => element.textContent),
         lang === 'zh' ? ['摄影集', '个人主页。'] : ['Photography', 'Personal website.']);
     },

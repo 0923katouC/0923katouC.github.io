@@ -21,13 +21,18 @@ function eventTarget() {
 
 // Execute the unmodified production lifecycle. The mock reports allocation
 // errors through getError(), as WebGL does, rather than throwing JS exceptions.
-async function renderer({ timed = false, initialAllocationFailure = null } = {}) {
+async function renderer({ timed = false, initialAllocationFailure = null, reduced = false,
+                          hidden = false, deferShaders = false } = {}) {
   let now = 0, nextId = 0, currentTexture, currentFramebuffer, glError = 0;
   let allocationFailure = initialAllocationFailure, framebufferFailure = null;
   let gpuMs = 1;
+  let contextLost = false;
   const frames = new Map(), timers = new Map(), classes = new Set();
+  const motion = Object.assign(eventTarget(), { matches: reduced });
+  const pending = [];
   const bounds = { width: 1920, height: 1080 };
-  const stats = { errorChecks: 0, framebufferChecks: 0, draws: 0, deletedTextures: 0, warnings: [] };
+  const stats = { errorChecks: 0, framebufferChecks: 0, draws: 0, deletedTextures: 0, warnings: [],
+    contexts: 0, requests: [], textures: 0, buffers: 0, deletedBuffers: 0 };
   const enums = new Map([['NO_ERROR', 0]]);
   const timerExtension = { TIME_ELAPSED_EXT: 'time-elapsed', GPU_DISJOINT_EXT: 'disjoint' };
   const textureKind = (width, height) => width === height ? 'radiance' : 'scene';
@@ -35,7 +40,7 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
     getExtension(name) {
       return name === 'EXT_color_buffer_float' ? {} : timed ? timerExtension : null;
     },
-    isContextLost: () => false,
+    isContextLost: () => contextLost,
     getParameter(name) {
       if (name === gl.MAX_TEXTURE_SIZE) return 16384;
       if (name === gl.MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS) return 64;
@@ -59,7 +64,9 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
       name: program.varyings[index], size: 1, type: gl.UNSIGNED_INT_VEC4
     }),
     getUniformLocation: (_program, name) => name,
-    createTexture: () => ({}),
+    createBuffer() { stats.buffers++; return {}; },
+    deleteBuffer() { stats.deletedBuffers++; },
+    createTexture() { stats.textures++; return {}; },
     bindTexture(_target, texture) { currentTexture = texture; },
     texImage2D(_target, _level, _internal, width, height) {
       const kind = textureKind(width, height);
@@ -101,11 +108,12 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
   });
   const surface = { getBoundingClientRect: () => bounds };
   const canvas = Object.assign(eventTarget(), {
-    dataset: {}, width: 1, height: 1, closest: () => surface, getContext: () => gl
+    dataset: {}, width: 1, height: 1, closest: () => surface,
+    getContext() { stats.contexts++; return gl; }
   });
   const window = eventTarget();
   const document = Object.assign(eventTarget(), {
-    hidden: false,
+    hidden,
     currentScript: { src: 'https://example.test/assets/js/academic-black-hole.js' },
     getElementById: () => canvas,
     body: { classList: { add: name => classes.add(name), remove: name => classes.delete(name) } }
@@ -116,7 +124,7 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
   const context = vm.createContext({
     URL, AbortController, document, window, ResizeObserver,
     navigator: { hardwareConcurrency: 8 }, devicePixelRatio: 1,
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    matchMedia: query => query.includes('prefers-reduced-motion') ? motion : { matches: false },
     getComputedStyle: () => ({ getPropertyValue: () => '', transitionDuration: '0s' }),
     performance: { now: () => now },
     console: { warn: (...args) => stats.warnings.push(args) },
@@ -125,10 +133,13 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
     cancelAnimationFrame: id => frames.delete(id),
     setTimeout(callback) { const id = ++nextId; timers.set(id, callback); return id; },
     clearTimeout: id => timers.delete(id),
-    fetch: async () => ({ ok: true, text: async () => '// Shader compilation is mocked.' })
+    async fetch(url, { signal }) {
+      stats.requests.push(signal);
+      if (deferShaders) await new Promise(resolve => pending.push(resolve));
+      return { ok: true, text: async () => '// Shader compilation is mocked.' };
+    }
   });
   vm.runInContext(source, context);
-  await new Promise(resolve => setImmediate(resolve));
 
   function step() {
     now += 1000 / 60;
@@ -136,10 +147,26 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
     frames.clear();
     callbacks.forEach(callback => callback(now));
   }
-  for (let i = 0; i < 1000 && !['ready', 'fallback'].includes(canvas.dataset.state); i++) step();
-  assert.ok(['ready', 'fallback'].includes(canvas.dataset.state), 'startup settles');
+  async function settle() {
+    await new Promise(resolve => setImmediate(resolve));
+    const final = ['ready', 'fallback', 'still'];
+    for (let i = 0; i < 1000 && !final.includes(canvas.dataset.state); i++) step();
+    assert.ok(final.includes(canvas.dataset.state), 'startup settles');
+  }
+  if (!deferShaders && !hidden) await settle();
   return {
-    canvas, stats, step,
+    canvas, stats, step, settle,
+    reduce(value) { motion.matches = value; motion.dispatch('change'); },
+    hide(value) { document.hidden = value; document.dispatch('visibilitychange'); },
+    leave(persisted = true) { window.dispatch('pagehide', { persisted }); },
+    restore() { window.dispatch('pageshow', { persisted: true }); },
+    loseContext() { contextLost = true; canvas.dispatch('webglcontextlost', { preventDefault() {} }); },
+    restoreContext() { contextLost = false; canvas.dispatch('webglcontextrestored'); },
+    async finishRequests() {
+      // An already completed response might still settle after cancellation.
+      pending.splice(0).forEach(resolve => resolve());
+      await new Promise(resolve => setImmediate(resolve));
+    },
     fallback: () => classes.has('academic-cosmos-fallback'),
     pendingFrames: () => frames.size,
     failAllocation: kind => { allocationFailure = kind; },
@@ -156,6 +183,121 @@ async function renderer({ timed = false, initialAllocationFailure = null } = {})
     }
   };
 }
+
+function assertStill(app) {
+  assert.equal(app.canvas.dataset.state, 'still');
+  assert.equal(app.fallback(), true);
+  assert.equal(app.pendingFrames(), 0);
+  assert.equal(app.canvas.dataset.rayCacheBytes, '0');
+  assert.equal(app.canvas.dataset.radianceMapBytes, '0');
+  assert.equal(app.stats.warnings.length, 0);
+}
+
+test('reduced motion uses the existing image without a WebGL context or shader downloads', async () => {
+  const app = await renderer({ reduced: true });
+  app.resize(390, 844);
+  app.resize(844, 390, 'observer');
+  app.leave();
+  app.restore();
+  assertStill(app);
+  assert.equal(app.stats.contexts, 0);
+  assert.equal(app.stats.requests.length, 0);
+  assert.equal(app.stats.buffers, 0);
+  assert.equal(app.stats.textures, 0);
+  assert.equal(app.stats.draws, 0);
+  app.hide(true);
+  app.reduce(false);
+  assert.equal(app.stats.contexts, 0, 'wait for a visible document');
+  app.hide(false);
+  await app.settle();
+  assert.equal(app.stats.contexts, 1);
+  assert.equal(app.stats.requests.length, 7);
+  assert.equal(app.canvas.dataset.state, 'ready');
+  assert.equal(app.fallback(), false);
+});
+
+test('changing to reduced motion releases the live scene and resumes from cached shaders', async () => {
+  const app = await renderer();
+  const draws = app.stats.draws;
+  app.reduce(true);
+  app.step();
+  assertStill(app);
+  assert.equal(app.stats.textures, app.stats.deletedTextures);
+  assert.equal(app.stats.buffers, app.stats.deletedBuffers);
+  assert.equal(app.canvas.width * app.canvas.height, 1);
+  assert.equal(app.stats.draws, draws);
+  app.leave();
+  app.reduce(false);
+  assert.equal(app.pendingFrames(), 0, 'a cached page stays stopped');
+  app.restore();
+  await app.settle();
+  assert.equal(app.canvas.dataset.state, 'ready');
+  assert.equal(app.stats.requests.length, 7);
+  assert.ok(app.stats.draws > draws);
+});
+
+test('a late shader response cannot allocate after motion is turned off', async () => {
+  const app = await renderer({ deferShaders: true });
+  assert.equal(app.canvas.dataset.state, 'loading');
+  app.reduce(true);
+  assert.equal(app.stats.requests.length, 7);
+  assert.ok(app.stats.requests.every(signal => signal.aborted));
+  await app.finishRequests();
+  assertStill(app);
+  assert.equal(app.stats.textures, 0);
+  app.reduce(false);
+  await app.finishRequests();
+  assert.equal(app.stats.requests.length, 14);
+  assert.equal(app.canvas.dataset.state, 'tracing');
+  app.step();
+  app.reduce(true);
+  assertStill(app);
+  assert.ok(app.stats.buffers > 0);
+  assert.equal(app.stats.buffers, app.stats.deletedBuffers);
+  assert.equal(app.stats.textures, app.stats.deletedTextures);
+});
+
+test('a hidden page waits for visibility before allocating the ray cache and resuming', async () => {
+  const app = await renderer({ deferShaders: true, hidden: true });
+  assert.equal(app.stats.contexts, 0);
+  app.hide(false);
+  app.hide(true);
+  await app.finishRequests();
+  assert.equal(app.stats.buffers, 0);
+  app.hide(false);
+  await app.settle();
+  assert.equal(app.stats.requests.length, 7);
+  assert.equal(app.canvas.dataset.state, 'ready');
+  app.hide(true);
+  assert.equal(app.pendingFrames(), 0);
+  assert.equal(app.canvas.dataset.state, 'paused');
+  app.hide(false);
+  assert.equal(app.canvas.dataset.state, 'ready');
+  assert.equal(app.pendingFrames(), 1);
+});
+
+test('context restoration respects a newly enabled reduced motion preference', async () => {
+  const app = await renderer();
+  const textures = app.stats.textures;
+  app.loseContext();
+  app.reduce(true);
+  app.restoreContext();
+  assertStill(app);
+  assert.equal(app.stats.textures, textures);
+  app.reduce(false);
+  await app.settle();
+  assert.equal(app.canvas.dataset.state, 'ready');
+});
+
+test('leaving the page permanently cancels pending shader downloads', async () => {
+  const app = await renderer({ deferShaders: true });
+  app.leave(false);
+  await app.finishRequests();
+  app.hide(false);
+  assert.ok(app.stats.requests.every(signal => signal.aborted));
+  assert.equal(app.stats.buffers, 0);
+  assert.equal(app.pendingFrames(), 0);
+});
 
 function assertFallback(app) {
   assert.equal(app.canvas.dataset.state, 'fallback');

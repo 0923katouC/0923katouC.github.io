@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
   const button = document.querySelector('.lang-switch');
   if (!button) return;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
         animation.finished.then(clean, clean);
       }
     });
+    button.setAttribute('aria-label', lang === 'zh' ? '切换至英文' : 'Switch to Chinese');
     button.textContent = lang === 'zh' ? 'EN' : '中';
   };
 
@@ -53,4 +54,4 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   apply();
-});
+})();

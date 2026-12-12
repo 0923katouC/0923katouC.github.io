@@ -54,16 +54,8 @@
   canvas.dataset.scene = 'volumetric-black-hole-jets';
   document.body.classList.add('academic-cosmos-fallback');
   let gl;
-  try {
-    gl = canvas.getContext('webgl2', {
-      alpha: false, antialias: false, depth: false, stencil: false,
-      preserveDrawingBuffer: false, powerPreference: 'low-power'
-    });
-  } catch (_) { /* The pre-rendered frame remains visible. */ }
-  if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
-    canvas.dataset.state = 'fallback';
-    return;
-  }
+  let pageActive = true;
+  let shaderRequest = null;
   const shaderNames = ['npgs-kerr.glsl', 'npgs-emission.glsl', 'npgs-volume-trace.vert',
                        'npgs-render.frag', 'npgs-compose.frag', 'npgs-project.frag', 'npgs-jet.glsl'];
   let sources;
@@ -120,13 +112,20 @@
   const economyDesktop = () => (navigator.hardwareConcurrency || 4) <= 4;
   const location = (program, name) => program.uniforms[name];
   const setState = state => { canvas.dataset.state = state; };
+  const canRun = () => pageActive && !document.hidden && !reducedMotion.matches;
   const stop = () => {
     if (raf) cancelAnimationFrame(raf);
+    clearTimeout(resizeTimer);
     raf = 0;
     lastTick = 0;
   };
+  const cancelLoading = () => {
+    ++generation;
+    shaderRequest?.abort();
+    shaderRequest = null;
+  };
   const schedule = () => {
-    if (!raf && !document.hidden && !failed && !gl.isContextLost()) raf = requestAnimationFrame(tick);
+    if (!raf && canRun() && trace && !failed && !gl.isContextLost()) raf = requestAnimationFrame(tick);
   };
   const fail = error => {
     failed = true;
@@ -334,7 +333,6 @@
     canvas.dataset.gpuAvgMs = reducedMotion.matches ? 'not-sampled' : timerExtension ? 'warming' : 'unavailable';
   }
   function recordDraw(now, cpuMs) {
-    if (reducedMotion.matches) { canvas.dataset.drawFps = 'still'; return; }
     if (warmup > 0) { --warmup; return; }
     drawSamples.push(now); cpuSamples.push(cpuMs);
     if (drawSamples.length < 120) return;
@@ -419,6 +417,7 @@
     lastDraw = -Infinity;
   }
   function resizeAndSchedule() {
+    if (!canRun() || !trace) return;
     try { resize(); schedule(); }
     catch (error) { fail(error); }
   }
@@ -488,7 +487,7 @@
   }
   function tick(now) {
     raf = 0;
-    if (document.hidden || gl.isContextLost() || failed || !trace) return;
+    if (!canRun() || !trace || failed || gl.isContextLost()) return;
     try {
       if (completedRays < totalRays) {
         if (traceQuery && gl.getQueryParameter(traceQuery, gl.QUERY_RESULT_AVAILABLE)) {
@@ -516,7 +515,7 @@
         canvas.dataset.traceWallMs = (performance.now() - traceStarted).toFixed(0);
         draw();
         if (gl.getError() !== gl.NO_ERROR) throw new Error('Background rendering failed');
-        setState(reducedMotion.matches ? 'still' : 'ready');
+        setState('ready');
         document.body.classList.remove('academic-cosmos-fallback');
         // Keep the same t=14 frame throughout the CSS fade, then start motion.
         const duration = parseFloat(getComputedStyle(canvas).transitionDuration) || 0;
@@ -524,12 +523,12 @@
         lastTick = now;
         lastDraw = now;
       } else if (ready) {
-        if (lastTick && !reducedMotion.matches && now > revealUntil) {
+        if (lastTick && now > revealUntil) {
           elapsed += Math.min((now - Math.max(lastTick,revealUntil)) / 1000, 0.1);
         }
         lastTick = now;
         const interval = 1000 / 30;
-        if (now - lastDraw >= interval - 0.5 || reducedMotion.matches) {
+        if (now - lastDraw >= interval - 0.5) {
           const submitted = performance.now();
           draw();
           recordDraw(now, performance.now() - submitted);
@@ -540,16 +539,18 @@
             : now;
         }
       }
-      if (!reducedMotion.matches || !ready) schedule();
+      schedule();
     } catch (error) { fail(error); }
   }
   function release() {
     stop();
+    if (!gl || gl.isContextLost()) return;
     if (pendingQuery) gl.deleteQuery(pendingQuery);
     pendingQuery = null;
     if (traceQuery) gl.deleteQuery(traceQuery);
     traceQuery = null;
     gl.disable(gl.RASTERIZER_DISCARD);
+    gl.useProgram(null);
     gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null);
     gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
     gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
@@ -563,12 +564,25 @@
     textures = []; framebuffers = []; programs = [];
     rayRadiance = null; rayRadianceFramebuffer = null;
     radianceSize = 0;
-    scene = null;
+    scene = null; sceneFramebuffer = null; noise = null;
     vao = null;
     trace = null; render = null; project = null; compose = null;
     ready = false;
   }
   async function initialize() {
+    if (!gl) {
+      try {
+        gl = canvas.getContext('webgl2', {
+          alpha: false, antialias: false, depth: false, stencil: false,
+          preserveDrawingBuffer: false, powerPreference: 'low-power'
+        });
+      } catch (_) { /* The pre-rendered frame remains visible. */ }
+    }
+    if (!gl || !gl.getExtension('EXT_color_buffer_float')) {
+      failed = true;
+      setState('fallback');
+      return;
+    }
     const currentGeneration = ++generation;
     failed = false;
     ready = false;
@@ -578,19 +592,24 @@
     try {
       if (!sources) {
         const controller = new AbortController();
+        shaderRequest = controller;
         const timeout = setTimeout(() => controller.abort(), 15000);
         try {
-          sources = await Promise.all(shaderNames.map(async name => {
+          const loaded = await Promise.all(shaderNames.map(async name => {
             const url = new URL(name, baseUrl);
             url.searchParams.set('v', VERSION);
             const response = await fetch(url, { signal: controller.signal, credentials: 'same-origin' });
             if (!response.ok) throw new Error(`Shader request failed: ${name} (${response.status})`);
             return response.text();
           }));
-        } finally { clearTimeout(timeout); }
+          if (currentGeneration !== generation) return;
+          sources = loaded;
+        } finally {
+          clearTimeout(timeout);
+          if (shaderRequest === controller) shaderRequest = null;
+        }
       }
-      if (currentGeneration !== generation || gl.isContextLost()) return;
-      if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('Floating-point targets unavailable');
+      if (!canRun() || gl.isContextLost()) return;
       timerExtension = gl.getExtension('EXT_disjoint_timer_query_webgl2');
       release();
       vao = gl.createVertexArray();
@@ -615,7 +634,7 @@
       completedRays = 0;
       traceRows = lowPower() ? 1 : 2;
       traceStarted = performance.now();
-      tracePausedAt = document.hidden ? traceStarted : 0;
+      tracePausedAt = 0;
       canvas.dataset.traceProgress = '0';
       resize();
       setState('tracing');
@@ -624,37 +643,60 @@
       if (currentGeneration === generation) fail(error);
     }
   }
-  addEventListener('resize', () => {
+  function queueResize() {
+    if (!canRun() || !trace) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(resizeAndSchedule, 120);
-  }, { passive: true });
+  }
+  addEventListener('resize', queueResize, { passive: true });
   if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(() => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resizeAndSchedule,120);
-    });
+    const observer = new ResizeObserver(queueResize);
     observer.observe(surface);
   }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { stop(); tracePausedAt=performance.now(); if (ready) setState('paused'); }
-    else { if(tracePausedAt) traceStarted+=performance.now()-tracePausedAt; tracePausedAt=0; resetMetrics(); lastDraw = -Infinity; if (ready) setState(reducedMotion.matches ? 'still' : 'ready'); schedule(); }
-  });
-  reducedMotion.addEventListener('change', () => {
-    stop(); lastDraw = -Infinity;
-    resetMetrics();
-    if (ready) setState(reducedMotion.matches ? 'still' : 'ready');
-    schedule();
-  });
+  function synchronize() {
+    // The CSS background already contains the first frame for each orientation.
+    if (reducedMotion.matches) {
+      document.body.classList.add('academic-cosmos-fallback');
+      cancelLoading();
+      release();
+      if (gl && !gl.isContextLost() && (canvas.width > 1 || canvas.height > 1)) {
+        canvas.width = canvas.height = 1;
+      }
+      failed = false;
+      setState('still');
+      resetMetrics();
+      canvas.dataset.rayCacheBytes = canvas.dataset.radianceMapBytes = '0';
+      canvas.dataset.tracePeakCacheBytes = '0';
+      return;
+    }
+    if (!pageActive || document.hidden) {
+      stop();
+      if (trace && !tracePausedAt) tracePausedAt = performance.now();
+      if (ready) setState('paused');
+      return;
+    }
+    if (failed || shaderRequest || gl?.isContextLost()) return;
+    if (!trace) {
+      initialize();
+      return;
+    }
+    if (tracePausedAt) traceStarted += performance.now() - tracePausedAt;
+    tracePausedAt = 0;
+    resizeAndSchedule();
+    if (ready) setState('ready');
+  }
+  document.addEventListener('visibilitychange', synchronize);
+  reducedMotion.addEventListener('change', synchronize);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
-    ++generation;
+    cancelLoading();
     stop(); ready = false;
     pendingQuery = null; traceQuery = null;
     rayFeedback = null; rayBuffer = null; rayCache = null;
     rayRadiance = null; rayRadianceFramebuffer = null;
     radianceSize = 0;
     trace = null; render = null; project = null; compose = null;
-    setState('context-lost');
+    setState(reducedMotion.matches ? 'still' : 'context-lost');
     document.body.classList.add('academic-cosmos-fallback');
   });
   canvas.addEventListener('webglcontextrestored', () => {
@@ -663,17 +705,19 @@
     rayRadiance = null; rayRadianceFramebuffer = null;
     radianceSize = 0;
     scene = null;
-    initialize();
+    failed = false;
+    synchronize();
   });
   addEventListener('pagehide', event => {
-    stop();
-    if (!event.persisted) { ++generation; release(); }
+    pageActive = false;
+    if (event.persisted) synchronize();
+    else { cancelLoading(); release(); }
   });
   addEventListener('pageshow', event => {
     if (event.persisted) {
-      resizeAndSchedule(); lastDraw = -Infinity;
-      if (ready) setState(reducedMotion.matches ? 'still' : 'ready');
+      pageActive = true;
+      synchronize();
     }
   });
-  initialize();
+  synchronize();
 })();

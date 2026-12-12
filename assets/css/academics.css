@@ -113,31 +113,6 @@ body.academic-cosmos{
   text-shadow:0 2px 14px rgba(0,0,0,.68);
 }
 
-.academic-cosmos .main-nav a{
-  color:#c2ccd8;
-  text-shadow:0 2px 12px rgba(0,0,0,.72);
-}
-
-.academic-cosmos .main-nav a.active{
-  color:#fff;
-  background:rgba(255,255,255,.10);
-}
-
-.academic-cosmos .main-nav a:hover{
-  color:#fff;
-  background:rgba(255,255,255,.14);
-}
-
-.academic-cosmos .lang-switch{
-  color:#eef3f8;
-  border-color:rgba(226,236,248,.22);
-  background:rgba(255,255,255,.08);
-}
-
-.academic-cosmos .lang-switch:hover{
-  background:rgba(255,255,255,.14);
-}
-
 @media (min-width:981px){
   .academic-overview{
     display:grid;
@@ -191,5 +166,7 @@ body.academic-cosmos{
 }
 
 @media(prefers-reduced-motion:reduce){
-  .academic-cosmos .cosmos-bg canvas{transition:none}
+  .academic-cosmos .cosmos-bg canvas,
+  .academic-cosmos .academic-links a{transition:none}
+  .academic-cosmos .academic-links a:hover{transform:none}
 }

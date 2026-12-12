@@ -22,34 +22,50 @@ Personal website hosted with GitHub Pages.
 - `assets/css/style.css` — site-wide styles
 - `assets/js/main.js` — language switch and common behavior
 
-## Interaction motion
+## Navigation and motion
 
-`assets/css/site-motion.css` enables native same-origin cross-document View
-Transitions. Backgrounds fade over 220–280 ms while the incoming document stays
-live: `site-motion.js` springs each heading and content module in independently
-with a 75 ms stagger. Cards start at 87–91% scale, overshoot slightly and settle
-over 620 ms. Buttons pop in over 520 ms, squash under a press and rebound with
-two smaller settlements over 500 ms. Content below the fold enters once when
-it approaches the viewport. Only the selected nav pill replays on internal
-navigation; a fresh visit reveals all nav pills.
+The site header stays fixed during scrolling. On phones the wordmark links
+home and the language switch stays beside it, leaving a full row for the four
+sections. Shared entry styles live in `assets/css/site-ui.css`. The language
+preference script loads in parallel with styles and images. After changing
+shared asset versions, run `python3 scripts/sync_site_head.py --apply` and
+`python3 scripts/sync_site_head.py --check`.
 
-Native links, history, new-tab gestures, PDF downloads and private-essay access
-keep their browser behavior. No navigation is delayed for an animation. Browsers
-without cross-document transitions get the same module entrances on a normal
-page load. Reduced motion disables the effects; interruptions and restored
-history pages cancel animations and leave the content fully visible. Language
-changes retain a short 180 ms fade.
+The first paint uses the card animation in `assets/css/site-motion.css`.
+Cards rise 10 pixels over 280 milliseconds, with a 40 millisecond stagger
+capped at 120 milliseconds. Headings and navigation stay in place.
+`assets/js/site-motion.js` observes cards below the fold and handles focus,
+visibility and history. Presses scale controls once to 97% and release in
+140 milliseconds. A language change fades the updated text over 180 milliseconds.
 
-The reference was [BigNaiWa](https://yhsome.github.io/BigNaiWa/): its button press
-and springing panel entrance informed the interaction. The module choreography
-and cross-page transition are specific to this site's structure; no game code
-was copied.
+Where supported, same-origin View Transitions dissolve the background in
+200 milliseconds. The project workbenches and their parent shelves keep
+immediate navigation for repeated clicks. Reduced motion skips the entrances,
+press scaling and transitions. The academic page uses the existing still
+image in that mode and only starts the renderer when motion is allowed.
+
+To test late script loading, presses, history, both languages, narrow screens,
+image selection and reduced motion, serve the site via
+`python3 -m http.server 8765 --bind 127.0.0.1` and run
+`node tests/landing-browser.mjs` in another terminal. The test uses Playwright
+with Chromium and accepts the same `PLAYWRIGHT_MODULE` and `ODD_SITE_URL`
+environment variables as the project browser checks.
+
+The original button interaction was inspired by
+[BigNaiWa](https://yhsome.github.io/BigNaiWa/). The animation and navigation
+code are specific to this site.
 
 ## Homepage entry images
 
 The four homepage cards use responsive WebP images from `assets/images/home-entries/`, served directly by GitHub Pages. The corresponding original JPEGs are preserved in `assets/images/home-entries/originals/`, named `photography`, `academics`, `writing`, and `projects`.
 
-Run `python scripts/build_home_entry_images.py` with Pillow installed to regenerate the 480px and 960px variants. Source images retain their full frame; `assets/css/home.css` controls subject placement, responsive cover cropping, and translucency, while the shared stylesheet keeps the original card dimensions.
+Run `python scripts/build_home_entry_images.py` with Pillow installed to regenerate the 480px and 960px variants. The originals retain their full frame. `assets/css/home.css` controls subject placement and cropping.
+
+Run `python3 scripts/build_responsive_backgrounds.py` with Pillow to rebuild
+both sizes of the mountain background and the mobile photography inlays.
+Portrait viewports up to a 4:5 aspect ratio use the centered 1024 × 1280
+mountain image. Other viewports use 1920 × 1280. The photography cards choose
+the workbench and film strip according to both viewport width and pixel density.
 
 ## Publication synchronization
 

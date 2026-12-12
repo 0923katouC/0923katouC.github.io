@@ -1,32 +1,4 @@
 /* Animated inlays only; the shared card geometry and glass interactions stay in charge. */
-body.photography-entry-page.glass-ui .photo-entry{
-  --glass-fill:rgba(13,23,31,.16);
-  --glass-top:rgba(255,255,255,.16);
-  --glass-bottom:rgba(201,231,252,.025);
-  --glass-ink:#fff;
-  --glass-muted:#f0f5fc;
-  --glass-text-shadow:0 1px 3px rgba(3,8,15,.92),0 2px 12px rgba(3,8,15,.60);
-}
-
-.photography-entry-page .photo-entry-media{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  overflow:hidden;
-  border-radius:inherit;
-  pointer-events:none;
-  user-select:none;
-}
-
-@supports (mask-composite:intersect) or (-webkit-mask-composite:source-in){
-  .photography-entry-page .photo-entry-media{
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(0deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(0deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
-    -webkit-mask-composite:source-in;
-    mask-composite:intersect;
-  }
-}
-
 .photography-entry-page .photo-time-scene{
   background-color:#21130d;
   background-image:url("../images/photography-entries/workbench-v3-960.webp");
@@ -235,43 +207,6 @@ body.photography-entry-page.glass-ui .photo-entry{
   }
 }
 
-.photography-entry-page .photo-entry::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  border-radius:inherit;
-  background:linear-gradient(180deg,rgba(4,10,18,.06),transparent 32%,rgba(4,10,18,.16) 50%,rgba(4,10,18,.72));
-}
-
-.photography-entry-page .photo-entry :is(.entry-index,h2,p,.entry-arrow){
-  position:relative;
-  z-index:2;
-}
-
-.photography-entry-page .photo-entry .entry-index{
-  display:inline-flex;
-  align-items:center;
-  width:fit-content;
-  padding:2px 9px;
-  border-radius:999px;
-  background:rgba(8,18,31,.56);
-  border:1px solid rgba(255,255,255,.26);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  color:#f5f9ff;
-  text-shadow:none;
-}
-
-.photography-entry-page .photo-entry .entry-arrow{
-  position:absolute;
-}
-
-body.photography-entry-page.glass-ui .photo-entry:hover .entry-arrow{
-  color:var(--glass-muted);
-}
-
 @media(max-width:980px){
   .photography-entry-page .photo-film-scene{
     --film-cell:min(58px,calc(6.25vw - 3.5px));
@@ -279,7 +214,20 @@ body.photography-entry-page.glass-ui .photo-entry:hover .entry-arrow{
 }
 
 @media(max-width:640px){
+  .photography-entry-page .photo-time-scene{
+    background-image:url("../images/photography-entries/workbench-v3-960.webp");
+  }
   .photography-entry-page .photo-film-scene{
     --film-cell:min(42px,calc(12.5vw - 3.5px));
+    --film-strip:url("../images/photography-entries/themes-strip-2048.webp");
+  }
+}
+
+@media(max-width:640px) and (resolution > 2dppx){
+  .photography-entry-page .photo-time-scene{
+    background-image:url("../images/photography-entries/workbench-v3-1200.webp");
+  }
+  .photography-entry-page .photo-film-scene{
+    --film-strip:url("../images/photography-entries/themes-strip-3072.webp");
   }
 }

@@ -6,18 +6,14 @@
   pointer-events:none;
 }
 
-.home-page .home-background::before{
-  content:"";
-  position:absolute;
-  inset:-1.5%;
-  z-index:0;
-  pointer-events:none;
-  background-image:url("/assets/images/homepage-bg.webp");
-  background-size:cover;
-  background-position:center center;
-  background-repeat:no-repeat;
+.home-page .home-background img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
   filter:blur(2px);
-  transform:scale(1.218);
+  transform:scale(1.255);
 }
 
 body.home-page::after{
@@ -42,41 +38,7 @@ body.home-page::after{
   text-shadow:0 1px 14px rgba(255,255,255,.94),0 0 24px rgba(255,255,255,.82);
 }
 
-/* Photo entrances share the theme cards' soft glass rim and pointer highlight. */
-body.home-page.glass-ui .entry-panel{
-  --glass-fill:rgba(231,246,255,.10);
-  --glass-top:rgba(255,255,255,.15);
-  --glass-bottom:rgba(201,231,252,.025);
-  --glass-ink:#fff;
-  --glass-muted:#f0f5fc;
-  --glass-text-shadow:0 1px 3px rgba(5,12,22,.90),0 2px 12px rgba(5,12,22,.50);
-  --cover-position:50% 50%;
-  --cover-scale:1.04;
-  --cover-origin:50% 50%;
-  padding:24px;
-  touch-action:manipulation;
-}
-
-.home-page .entry-media{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  overflow:hidden;
-  border-radius:inherit;
-  pointer-events:none;
-}
-
-.home-page .entry-cover{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:var(--cover-position);
-  opacity:.74;
-  transform:scale(var(--cover-scale));
-  transform-origin:var(--cover-origin);
-  transition:transform .45s cubic-bezier(.2,.65,.3,1);
-}
+.home-page .entry-panel{--cover-scale:1.04}
 
 /* Crop only the image; the shared stylesheet still owns the card dimensions. */
 body.home-page.glass-ui .entry-panel--photography{
@@ -97,86 +59,6 @@ body.home-page.glass-ui .entry-panel--projects{
   --cover-position:45% 50%;
 }
 
-@supports (mask-composite:intersect) or (-webkit-mask-composite:source-in){
-  .home-page .entry-media{
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent),linear-gradient(0deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent),linear-gradient(0deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);
-    -webkit-mask-composite:source-in;
-    mask-composite:intersect;
-  }
-}
-
-.home-page .entry-panel::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  border-radius:inherit;
-  pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,18,31,.42),transparent 34%,transparent 44%,rgba(8,18,31,.78));
-}
-
-.home-page .entry-copy,
-.home-page .entry-panel .entry-index,
-.home-page .entry-panel .entry-arrow{
-  position:relative;
-  z-index:2;
-}
-
-.home-page .entry-panel .entry-index{
-  display:inline-flex;
-  align-items:center;
-  width:fit-content;
-  padding:2px 9px;
-  border-radius:999px;
-  background:rgba(8,18,31,.48);
-  border:1px solid rgba(255,255,255,.26);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  color:#f5f9ff;
-  text-shadow:none;
-}
-
-.home-page .entry-copy{
-  margin-top:auto;
-}
-
-.home-page .entry-copy h2{
-  margin:0 0 6px;
-  line-height:1.2;
-  overflow-wrap:anywhere;
-}
-
-.home-page .entry-copy p{
-  font-size:.92rem;
-  line-height:1.5;
-  text-wrap:balance;
-}
-
-.home-page .entry-panel .entry-arrow{
-  position:absolute;
-}
-
-body.home-page.glass-ui .entry-panel:hover .entry-arrow{
-  color:var(--glass-muted);
-}
-
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .home-page .entry-panel:hover .entry-cover{
-    transform:scale(calc(var(--cover-scale) * 1.055));
-  }
-}
-
-@media(prefers-reduced-motion:no-preference){
-  .home-page .entry-panel:focus-visible .entry-cover{
-    transform:scale(calc(var(--cover-scale) * 1.055));
-  }
-}
-
-@media(prefers-reduced-motion:reduce){
-  .home-page .entry-cover{transition:none}
-}
-
 @media(max-width:980px){
   body.home-page.glass-ui .entry-panel--photography{
     --cover-scale:1.9;
@@ -185,10 +67,9 @@ body.home-page.glass-ui .entry-panel:hover .entry-arrow{
 }
 
 @media(max-width:640px){
-  .home-page .home-background::before{
-    inset:-2%;
+  .home-page .home-background img{
     filter:blur(1.5px);
-    transform:scale(1.224);
+    transform:scale(1.273);
   }
 
   body.home-page::after{

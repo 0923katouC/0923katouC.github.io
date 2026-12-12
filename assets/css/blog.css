@@ -1,6 +1,5 @@
 /* The public notebook shares the writing collection's bookshelf and glass header. */
 .writing-sections { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.collection-card--blog { --card-focus:50% 58%; }
 .blog-page > main { --max:1120px; }
 .blog-page .page-head { padding-top:58px; }
 .blog-archive { padding:12px 0 80px; }

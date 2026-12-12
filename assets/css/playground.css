@@ -12,7 +12,7 @@
 .pick-button:hover { background:#fff; transform:translateY(-2px); }
 .play-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; padding:28px 0 64px; }
 .play-card { min-width:0; overflow:hidden; display:flex; flex-direction:column; border:1px solid rgba(255,255,255,.8); border-radius:14px; background:rgba(253,254,255,.91); box-shadow:0 9px 32px rgba(29,42,58,.09); color:#192c39; transition:transform .25s,box-shadow .25s; }
-.play-card:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 14px 38px rgba(29,42,58,.16); color:#192c39; }
+.play-card:hover { text-decoration:none; transform:translateY(-3px); box-shadow:0 14px 38px rgba(29,42,58,.16); color:#192c39; }
 .play-cover { position:relative; height:auto; aspect-ratio:1.95; overflow:hidden; background:#183029; }
 .play-cover img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .6s; }
 .play-card:hover .play-cover img { transform:scale(1.035); }

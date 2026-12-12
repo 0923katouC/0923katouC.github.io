@@ -68,7 +68,7 @@ html[data-lang="en"]:not([data-lang-ready]) [data-zh][data-en] {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 18px;
+  gap: 9px;
   flex-wrap: wrap;
 }
 
@@ -114,6 +114,7 @@ html[data-lang="en"]:not([data-lang-ready]) [data-zh][data-en] {
 
 @media (max-width: 980px) {
   .nav-wrap {
+    position: relative;
     align-items: flex-start;
     padding: 10px 0;
     flex-direction: column;
@@ -133,27 +134,32 @@ html[data-lang="en"]:not([data-lang-ready]) [data-zh][data-en] {
   }
 
   .nav-wrap {
-    padding: 8px 0;
-    gap: 6px;
+    padding: 6px 0;
+    gap: 3px;
+  }
+
+  .nav-wrap > :is(.site-title,.nav-brand) {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    max-width: calc(100% - 56px);
   }
 
   .main-nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    max-width: 100%;
-    gap: 4px;
-    padding: 2px 1px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0;
   }
 
-  .main-nav::-webkit-scrollbar {
+  /* The wordmark links home. All four sections stay in the second row. */
+  body.glass-ui .main-nav a[href="/"] {
     display: none;
   }
 
-  .main-nav a,
-  .main-nav .lang-switch {
-    flex-shrink: 0;
+  body.glass-ui .main-nav .lang-switch {
+    position: absolute;
+    top: 6px;
+    right: 0;
   }
 
   .page-head {

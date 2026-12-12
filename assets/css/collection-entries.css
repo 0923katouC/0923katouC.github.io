@@ -1,102 +1,7 @@
-/* Image inlays reuse the existing card sizes, labels and glass interactions. */
-body.collection-page.glass-ui .collection-card{
-  --glass-fill:rgba(231,246,255,.10);
-  --glass-top:rgba(255,255,255,.15);
-  --glass-bottom:rgba(201,231,252,.025);
-  --glass-ink:#fff;
-  --glass-muted:#f0f5fc;
-  --glass-text-shadow:0 1px 3px rgba(5,12,22,.90),0 2px 12px rgba(5,12,22,.55);
-  --card-focus:50% 50%;
-  --card-zoom:1.025;
+@media(min-width:641px){
+  .collection-page .collection-card{min-height:210px}
 }
-
-.collection-card-media{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  overflow:hidden;
-  border-radius:inherit;
-  pointer-events:none;
-  user-select:none;
-}
-
-.collection-card-cover{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:var(--card-focus);
-  opacity:.74;
-  transform:scale(var(--card-zoom));
-  transition:transform .45s cubic-bezier(.2,.65,.3,1);
-}
-
-@supports (mask-composite:intersect) or (-webkit-mask-composite:source-in){
-  .collection-card-media{
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(0deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(0deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
-    -webkit-mask-composite:source-in;
-    mask-composite:intersect;
-  }
-}
-
-.collection-card::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  border-radius:inherit;
-  pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,18,31,.48),rgba(8,18,31,.08) 32%,rgba(8,18,31,.16) 46%,rgba(8,18,31,.82));
-}
-
-.collection-card > :is(.entry-index,h2,p,.entry-arrow,.lock-mark){
-  position:relative;
-  z-index:2;
-}
-
-.collection-card .entry-index{
-  display:inline-flex;
-  align-items:center;
-  width:fit-content;
-  padding:2px 9px;
-  border-radius:999px;
-  background:rgba(8,18,31,.60);
-  border:1px solid rgba(255,255,255,.28);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  color:#f5f9ff;
-  text-shadow:none;
-}
-
-.collection-card p{
-  text-wrap:balance;
-}
-
-.collection-card .entry-arrow,
-.collection-card .lock-mark{
-  position:absolute;
-}
-
-body.collection-page.glass-ui .collection-card:hover .entry-arrow{
-  color:var(--glass-muted);
-}
-
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .collection-card:hover .collection-card-cover{
-    transform:scale(calc(var(--card-zoom) * 1.055));
-  }
-}
-
-@media(prefers-reduced-motion:no-preference){
-  .collection-card:focus-visible .collection-card-cover{
-    transform:scale(calc(var(--card-zoom) * 1.055));
-  }
-}
-
-@media(prefers-reduced-motion:reduce){
-  .collection-card-cover{transition:none}
-}
+.collection-page .collection-card--blog{--cover-position:50% 58%}
 
 /* Reuse the homepage's personal photograph for the projects backdrop. */
 body.projects-page{
@@ -104,11 +9,24 @@ body.projects-page{
   --collection-focus:47% 50%;
 }
 
+/* Leave room for the portrait below the single row of project links. */
+.projects-page .collection-background img{
+  filter:blur(2px) saturate(.9);
+  transform:scale(1.012);
+}
+@media(min-width:981px) and (min-height:835px){
+  .projects-page .collection-background img{
+    height:max(100%,1120px);
+    object-position:47% 0;
+    transform-origin:50% 0;
+  }
+}
+
 .projects-page .collection-background::after{
   content:"";
   position:absolute;
   inset:0;
-  background:radial-gradient(ellipse at 5% 20%,rgba(247,248,250,.62),rgba(247,248,250,.28) 25%,transparent 60%);
+  background:radial-gradient(ellipse at 5% 20%,rgba(247,248,250,.82),rgba(247,248,250,.42) 30%,transparent 62%);
 }
 
 @media(max-width:640px){
