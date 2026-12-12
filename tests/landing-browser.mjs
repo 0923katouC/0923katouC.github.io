@@ -130,11 +130,36 @@ async function checkLandings(width, height, scale) {
   console.log('PASS navigation, alignment, selected assets and reduced motion',width,scale);
 }
 
+// A per-frame preference read used to suppress Chromium's change event.
+// Check with a real renderer so both the visible fallback and cache are covered.
+async function checkMotionChanges() {
+  const page = await openPage(390,844,3,true);
+  await page.goto(base+'/academics.html');
+  const canvas = page.locator('#academic-black-hole');
+  for (let cycle = 0; cycle < 2; cycle++) {
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.waitForFunction(() => ['ready','fallback'].includes(document.querySelector('canvas').dataset.state));
+    if (await canvas.getAttribute('data-state') === 'fallback') {
+      console.log('SKIP live renderer toggles on a browser without graphics support');
+      await page.close();
+      return;
+    }
+    assert.ok(Number(await canvas.getAttribute('data-ray-cache-bytes')) > 0);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForSelector('.academic-cosmos-fallback #academic-black-hole[data-state="still"]', {state:'attached'});
+    assert.equal(await canvas.getAttribute('data-ray-cache-bytes'), '0');
+    assert.equal(await canvas.getAttribute('data-trace-peak-cache-bytes'), '0');
+  }
+  await page.close();
+  console.log('PASS live renderer restarts and releases its cache twice');
+}
+
 try {
   await checkFirstPaint();
   await checkLandings(390,844,3);
   await checkLandings(360,760,2);
   await checkLandings(1440,900,2);
+  await checkMotionChanges();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

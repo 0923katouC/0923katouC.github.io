@@ -37,7 +37,6 @@ SHARED_ASSETS = {
     "/assets/css/essay-entry.css",
     "/assets/css/pond.css",
     "/assets/js/main.js",
-    "/assets/js/academic-black-hole.js",
     "/assets/js/site-ui.js",
     "/assets/js/site-motion.js",
     "/assets/js/liquid-glass.js",

@@ -28,10 +28,14 @@ async function renderer({ timed = false, initialAllocationFailure = null, reduce
   let gpuMs = 1;
   let contextLost = false;
   const frames = new Map(), timers = new Map(), classes = new Set();
-  const motion = Object.assign(eventTarget(), { matches: reduced });
+  const motion = eventTarget();
+  Object.defineProperty(motion, 'matches', {
+    get() { stats.preferenceReads++; return reduced; },
+    set(value) { reduced = value; }
+  });
   const pending = [];
   const bounds = { width: 1920, height: 1080 };
-  const stats = { errorChecks: 0, framebufferChecks: 0, draws: 0, deletedTextures: 0, warnings: [],
+  const stats = { preferenceReads: 0, errorChecks: 0, framebufferChecks: 0, draws: 0, deletedTextures: 0, warnings: [],
     contexts: 0, requests: [], textures: 0, buffers: 0, deletedBuffers: 0 };
   const enums = new Map([['NO_ERROR', 0]]);
   const timerExtension = { TIME_ELAPSED_EXT: 'time-elapsed', GPU_DISJOINT_EXT: 'disjoint' };
@@ -234,6 +238,21 @@ test('changing to reduced motion releases the live scene and resumes from cached
   assert.equal(app.canvas.dataset.state, 'ready');
   assert.equal(app.stats.requests.length, 7);
   assert.ok(app.stats.draws > draws);
+});
+
+test('drawing frames never polls the preference before a change event', async () => {
+  const app = await renderer({ reduced: true });
+  for (let cycle = 0; cycle < 2; cycle++) {
+    app.reduce(false);
+    await app.settle();
+    const reads = app.stats.preferenceReads;
+    for (let i = 0; i < 30; i++) app.step();
+    assert.equal(app.stats.preferenceReads, reads);
+    app.reduce(true);
+    assertStill(app);
+    assert.equal(app.stats.textures, app.stats.deletedTextures);
+    assert.equal(app.stats.buffers, app.stats.deletedBuffers);
+  }
 });
 
 test('a late shader response cannot allocate after motion is turned off', async () => {

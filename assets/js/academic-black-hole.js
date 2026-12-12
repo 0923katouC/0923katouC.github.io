@@ -9,6 +9,9 @@
   const VERSION = '20261003-jet-wide5';
   const baseUrl = new URL('../shaders/', document.currentScript.src);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Reading MediaQueryList.matches on each frame can consume the change
+  // before its listener runs in Chromium. Only lifecycle events refresh it.
+  let reduced;
   const mobile = matchMedia('(max-width: 820px), (pointer: coarse)');
   const portrait = matchMedia('(max-aspect-ratio: 82/100)');
   const surface = canvas.closest('.cosmos-bg') || canvas;
@@ -112,7 +115,7 @@
   const economyDesktop = () => (navigator.hardwareConcurrency || 4) <= 4;
   const location = (program, name) => program.uniforms[name];
   const setState = state => { canvas.dataset.state = state; };
-  const canRun = () => pageActive && !document.hidden && !reducedMotion.matches;
+  const canRun = () => pageActive && !document.hidden && !reduced;
   const stop = () => {
     if (raf) cancelAnimationFrame(raf);
     clearTimeout(resizeTimer);
@@ -329,8 +332,8 @@
     drawSamples = []; cpuSamples = []; gpuSamples = [];
     slowWindows = 0; slowSamples = 0;
     canvas.dataset.sampleFrames = '0';
-    canvas.dataset.drawFps = reducedMotion.matches ? 'still' : 'warming';
-    canvas.dataset.gpuAvgMs = reducedMotion.matches ? 'not-sampled' : timerExtension ? 'warming' : 'unavailable';
+    canvas.dataset.drawFps = reduced ? 'still' : 'warming';
+    canvas.dataset.gpuAvgMs = reduced ? 'not-sampled' : timerExtension ? 'warming' : 'unavailable';
   }
   function recordDraw(now, cpuMs) {
     if (warmup > 0) { --warmup; return; }
@@ -654,8 +657,9 @@
     observer.observe(surface);
   }
   function synchronize() {
+    reduced = reducedMotion.matches;
     // The CSS background already contains the first frame for each orientation.
-    if (reducedMotion.matches) {
+    if (reduced) {
       document.body.classList.add('academic-cosmos-fallback');
       cancelLoading();
       release();
@@ -696,7 +700,7 @@
     rayRadiance = null; rayRadianceFramebuffer = null;
     radianceSize = 0;
     trace = null; render = null; project = null; compose = null;
-    setState(reducedMotion.matches ? 'still' : 'context-lost');
+    setState(reduced ? 'still' : 'context-lost');
     document.body.classList.add('academic-cosmos-fallback');
   });
   canvas.addEventListener('webglcontextrestored', () => {
