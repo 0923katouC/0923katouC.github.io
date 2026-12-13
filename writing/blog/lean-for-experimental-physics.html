@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从一次低温电阻测量出发，讨论怎样把实验步骤写成程序，由仪器签署原始记录，再用形式化证明检查读数到结论之间的推理。">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://pub-aaf94121331648f0a0658c3db52a35eb.r2.dev data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <link rel="canonical" href="https://0923katouC.github.io/writing/blog/lean-for-experimental-physics.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="实验物理能否有自己的 Lean？ | 博客">
+  <meta property="og:description" content="从一次低温电阻测量出发，讨论怎样把实验步骤写成程序，由仪器签署原始记录，再用形式化证明检查读数到结论之间的推理。">
+  <meta property="og:url" content="https://0923katouC.github.io/writing/blog/lean-for-experimental-physics.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="author" content="CMC">
+  <meta property="article:published_time" content="2026-12-13T00:00:00+08:00">
+  <title>实验物理能否有自己的 Lean？ | 博客 | CMC</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/collection-backgrounds.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/blog.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+</head>
+<body class="ui-page collection-page writing-page blog-page glass-ui">
+  <picture class="collection-background" aria-hidden="true">
+    <source media="(max-width: 640px)" srcset="/assets/images/collection-backgrounds/writing-mobile-v1.webp" type="image/webp">
+    <img src="/assets/images/collection-backgrounds/writing-desktop-v1.webp" width="1920" height="1280" alt="" decoding="async" fetchpriority="high">
+  </picture>
+  <a class="blog-skip" href="#main-content">跳到正文</a>
+  <header class="site-header"><div class="container nav-wrap"><a class="site-title" href="/">CMC</a><nav class="main-nav" aria-label="Main navigation"><a href="/" data-zh="首页" data-en="Home">首页</a><a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a><a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a><a class="active" aria-current="page" href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a><a href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a><button class="lang-switch" type="button" aria-label="Switch language">EN</button></nav></div></header>
+  <main id="main-content">
+    <div class="container page-head compact-head"><a class="back-link" href="/writing/blog/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="博客" data-en="Blog">博客</span></a></div>
+    <div class="container blog-frame">
+      <article class="blog-paper" lang="zh-CN" aria-labelledby="article-title">
+<!-- BLOG_DOCUMENT_START -->
+<header class="blog-paper-header">
+  <span class="blog-kicker">思想记录 · 002</span>
+  <h1 id="article-title">实验物理能否有自己的 Lean？</h1>
+  <p class="blog-deck">从一次低温电阻测量出发，讨论怎样把实验步骤写成程序，由仪器签署原始记录，再用形式化证明检查读数到结论之间的推理。</p>
+  <div class="blog-meta"><span>CMC</span><time datetime="2026-12-13">2026 年 12 月 13 日</time><span>实验物理 · 形式化验证</span></div>
+</header>
+<details class="blog-toc-mobile">
+  <summary>本文目录</summary>
+  <nav aria-label="文章目录"><ol><li><a href="#protocol">一、实验的有限描述</a></li><li><a href="#record">二、仪器签名与存档</a></li><li><a href="#bound">三、从读数到结论</a></li><li><a href="#sources">证明与参考资料</a></li></ol></nav>
+</details>
+<div class="blog-prose">
+  <p>设想一次低温电阻测量。样品固定在一块用来给它降温的金属板上，这块板叫作冷台。温度计贴在冷台上。以接通测量电流的时刻为第 0 秒，仪器每秒读一次温度，直到第 60 秒。61 次读数都是 4.00 开尔文。我们打算在论文里写下这样一句话。</p>
+  <blockquote><p>在这一分钟内，样品的温度始终处于 3.95 至 4.05 开尔文之间。</p></blockquote>
+  <p>从记录到论文，测温的对象从冷台换成了样品，时间从 61 个孤立的时刻延展到了整整一分钟。<strong>“样品”和“始终”各自需要一项论证。</strong></p>
+  <p>在<a href="/writing/blog/science-at-machine-speed.html#verification">上一篇文章</a>里，我谈过如何让读者独立核查一项研究。数学家可以用 Lean 这样的证明助手写出定理的前提、结论和证明，由计算机检查推理。实验物理能否也这样做？倘若要为上面这句话写一份证明，证明从哪里开始？</p>
+
+  <section aria-labelledby="protocol">
+    <h2 id="protocol">一、一次实验的有限描述</h2>
+    <p>温度可以随时间连续变化。在一次已经完成的自动化实验中，控制器只发出了有限条指令，传感器也只返回了有限个读数。把这些指令和读数按发生的次序逐一写下，就得到一份实验记录。进一步，能否把决定下一步操作的规则也写下来？</p>
+    <p>以“待温度稳定后通电”为例。我们可以规定，每秒测一次冷台温度。最近十次读数中，最大值与最小值之差一旦不超过 0.01 开尔文，就接通测量电流。若等了十分钟仍未满足条件，便终止本轮测量并保存记录。把这样的规则写成程序，实验者就能在不知道下一次读数的情况下，预先说明自己会做什么。</p>
+    <p>同一份程序可以用两次。实验时用它驱动装置。发表后，读者把记录中的读数依次送回程序，算出控制器本应在哪一秒发出通电指令，再与指令记录核对。要进一步知道电路何时真正导通，还得看电流表的读数。</p>
+  </section>
+
+  <section aria-labelledby="record">
+    <h2 id="record">二、由仪器签署实验记录</h2>
+    <p>我设想把从采集到签名的步骤封闭在仪器内部。每轮测量开始前，仪器向独立存档处登记课题编号、轮次和程序版本。随后，仪器为每条指令和原始读数标明时刻，连同轮次、序号和校准记录的编号一起分段签名，自动存档。中断和重试也留下记录。这样，即使论文只选了三轮数据作图，读者仍能查到该课题还登记过哪些轮次。</p>
+    <p>签名用的私钥留在仪器里。实验者随论文公开程序、原始记录和数字签名。读者用经确认属于这台仪器的公钥核验签名，就能发现签名后对记录的改动。2026 年，Fernando Cardes 等人制成了一种电压传感器。芯片上的电路从每段读数算出一串固定长度的数字，称作数据摘要，随即在同一块芯片上给摘要签名。<a href="https://www.nature.com/articles/s41928-026-01593-5">〔原论文〕</a></p>
+    <p>现在，假定那 61 个读数完全可信。倘若样品与冷台接触不良，电流在样品上产生的热量就更难传走。样品可能已经升温，冷台上的温度计却依旧给出原来那串数字。</p>
+  </section>
+
+  <section aria-labelledby="bound">
+    <h2 id="bound">三、从 61 个读数到一分钟</h2>
+    <p>先看“样品”。在这个假想实验中，设样品内部温度均匀，采样时刻准确。假设温度计读数与冷台实际温度最多相差 0.01 开尔文，另有独立测量将同样安装和通电条件下各采样时刻的样品与冷台温差限定在 0.03 开尔文以内。即使两项偏差方向相同，采样时样品温度与 4.00 开尔文也至多相差 0.04 开尔文。</p>
+    <p>再看“始终”。假定任意两个时刻的样品温差，都不超过每秒 0.02 开尔文乘以两时刻的间隔。这个限制需要独立的物理依据，单凭相邻两次读数相同推不出来。</p>
+    <p>记相邻两次采样相隔的秒数为 <var>h</var>。夹在其间的任一时刻，距较近的一次采样至多 <var>h</var>/2 秒。要保证样品温度偏离 4.00 开尔文不超过 0.05 开尔文，只需满足</p>
+    <div class="blog-equation" aria-label="以开尔文计，零点零一加零点零三加零点零二乘以采样间隔的一半，小于或等于零点零五。">
+      <span class="equation-line">0.01 + 0.03 + 0.02 × <var>h</var>/2 ≤ 0.05</span>
+      <span class="equation-caption">三项依次来自测温误差、样品与冷台的温差、两次采样之间的温度变化。单位为开尔文。</span>
+    </div>
+    <p>解得 <var>h</var> ≤ 1。开头的 61 个读数恰好把一分钟分成 60 段，每一段都满足这个条件。</p>
+    <p>如果改成每两秒读一次呢？设两端的冷台实际温度都是 4.01 开尔文，温度计都显示 4.00 开尔文，样品都是 4.04 开尔文。样品可以一直保持这个温度，也可以在第一秒升至 4.06 开尔文，再用一秒降回原值。两种过程都满足前述物理限制，只有一种符合论文里的断言。</p>
+    <figure class="blog-equation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 222" width="100%" role="img" aria-labelledby="plot-title plot-desc">
+        <title id="plot-title">两次采样之间可能出现的两条样品温度曲线</title>
+        <desc id="plot-desc">横轴为时间，纵轴为样品温度。两条线在第零秒和第二秒同为 4.04 开尔文。蓝线保持恒温，红线在第一秒达到 4.06 开尔文，超过 4.05 开尔文的上限。</desc>
+        <g font-size="15" fill="#344c59">
+          <text x="12" y="20">样品温度（开尔文）</text>
+          <text x="409" y="216" text-anchor="end">时间（秒）</text>
+          <g text-anchor="end">
+            <text x="52" y="56">4.06</text>
+            <text x="52" y="110">4.05</text>
+            <text x="52" y="164">4.04</text>
+          </g>
+          <g text-anchor="middle">
+            <text x="76" y="195">0</text>
+            <text x="231" y="195">1</text>
+            <text x="386" y="195">2</text>
+          </g>
+          <text x="397" y="96" text-anchor="end">上限</text>
+        </g>
+        <path d="M62 34V174H404 M76 175v4 M231 175v4 M386 175v4" fill="none" stroke="#87979d"/>
+        <path d="M62 51H231V174" fill="none" stroke="#a7b4b9" stroke-dasharray="2 4"/>
+        <path d="M62 105H404" stroke="#586871" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <path d="M76 159L231 51L386 159" fill="none" stroke="#ac462d" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M76 159H386" stroke="#146183" stroke-width="3"/>
+        <g fill="#183f54">
+          <circle cx="76" cy="159" r="4.5"/>
+          <circle cx="386" cy="159" r="4.5"/>
+        </g>
+      </svg>
+      <figcaption class="equation-caption">图 1　圆点是两次采样时假定的样品温度。两条曲线都经过这两点，只有红线在两次采样之间越过上限。</figcaption>
+    </figure>
+    <p>这个反例提示了一种检验实验设计的办法。给定一份记录和一组物理条件，<strong>能否构造两种都与它们相容的物理过程，让同一句话在一种情形下为真，在另一种情形下为假？</strong>只要能构造出来，就证明现有证据还不够。</p>
+    <p>我把一秒采样间隔下的温度界和两秒间隔下的反例写成了<a href="/writing/blog/TemperatureBounds.lean" download>一份可以下载的 Lean 证明</a>。读者可以检查从这三个上界到温度结论的每一步推理。至于每秒 0.02 开尔文这个上界能否用于眼前这块样品，仍要回到装置上去检验。</p>
+    <p>这也是我希望在设计实验时就写下证明的原因。若论文只报告采样时刻的温度，前两项误差界已经够用。若想保留“始终”二字，就得在实验开始前研究样品通电后的热响应，据此决定多久测一次。论文里一个词的取舍，足以改变实验室里明天要做的事。</p>
+  </section>
+
+  <section class="blog-endnote" aria-labelledby="sources">
+    <h2 id="sources">证明与参考资料</h2>
+    <ol>
+      <li><a class="source-title" href="/writing/blog/TemperatureBounds.lean" download>本文的温度界与反例 · 下载 Lean 源文件</a><span class="source-detail">使用 Lean 4.36.0 自带的标准库。在文件所在目录运行 <code>lean TemperatureBounds.lean</code> 即可检查。文件中用 0.01 开尔文作温度单位，400 即 4.00 开尔文。</span></li>
+      <li><a class="source-title" href="https://lean-lang.org/theorem_proving_in_lean4/Introduction/">《用 Lean 4 证明定理》第一章</a><span class="source-detail">关于如何把待证命题和证明交给计算机检查。</span></li>
+      <li><a class="source-title" href="https://blueskyproject.io/bluesky/v1.16.0/tutorial.html#the-runengine">Bluesky 实验控制系统的操作教程</a><span class="source-detail">把实验步骤写成指令序列，由程序驱动仪器并收集数据的实例。</span></li>
+      <li><a class="source-title" href="https://www.nist.gov/publications/digital-signature-standard-dss-3">美国国家标准与技术研究院《数字签名标准》</a><span class="source-detail">私钥签名、公钥核验和数据完整性。</span></li>
+      <li><a class="source-title" href="https://www.nature.com/articles/s41928-026-01593-5">Fernando Cardes 等关于传感器内部数字签名的研究</a><span class="source-detail">《自然·电子学》第 9 卷，第 441–447 页，2026 年。另见<a href="https://bsse.ethz.ch/bel/news/bel-news-archive/2026/02/in-sensor-cryptographic-signature-generation-to-obviate-data-manipulation.html">苏黎世联邦理工学院研究组的介绍</a>。</span></li>
+    </ol>
+  </section>
+</div>
+<footer class="blog-footer">
+  <p>本文由一次关于实验物理形式化的讨论整理而成。写于 2026 年 12 月 13 日。</p>
+  <a href="/writing/blog/">← 返回博客</a>
+</footer>
+<!-- BLOG_DOCUMENT_END -->
+      </article>
+      <nav class="blog-toc" aria-label="文章目录" lang="zh-CN"><span class="blog-toc-title">本文目录</span><ol><li><a href="#protocol"><span class="toc-number">01</span>实验的有限描述</a></li><li><a href="#record"><span class="toc-number">02</span>仪器签名与存档</a></li><li><a href="#bound"><span class="toc-number">03</span>从读数到结论</a></li><li><a href="#sources"><span class="toc-number">04</span>证明与参考资料</a></li></ol></nav>
+    </div>
+  </main>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+</body>
+</html>
