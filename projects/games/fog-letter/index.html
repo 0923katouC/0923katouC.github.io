@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dcebf0">
+  <meta name="description" content="渡轮停航七年，昨晚却卖出了一张明天的船票。与林见汐、沈遥、许澄一起，解开白船归港之谜。原创中文恋爱推理视觉小说。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title data-zh="雾港来信 | CMC" data-en="Letters from the Mist | CMC">雾港来信 | CMC</title>
+  <link rel="canonical" href="https://0923katouC.github.io/projects/games/fog-letter/">
+  <meta property="og:image" content="https://0923katouC.github.io/projects/games/fog-letter/art/cover.webp">
+  <link rel="preload" href="./fonts/brush.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="./style.css">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body class="ui-page glass-ui project-app project-shell fog">
+  <a class="skip-link" href="#stage" data-zh="跳到游戏" data-en="Skip to game">跳到游戏</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="nav-brand"><a class="site-title" href="/">CMC</a><a class="back-link project-back" href="/projects/games/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="游戏" data-en="Games">游戏</span></a></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="stage" class="title-scene" tabindex="-1" lang="zh-CN" aria-label="雾港来信">
+    <picture id="poster"><source media="(max-aspect-ratio: 1/1)" srcset="./art/portrait.webp"><img src="./art/cover.webp" alt="海风里，林见汐拿着信回望灯塔" width="1672" height="941" fetchpriority="high"></picture>
+    <div id="backdrop"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div id="particles" aria-hidden="true"></div>
+    <section id="title-screen" aria-labelledby="game-title">
+      <div class="brand">
+        <h1 id="game-title"><span>雾</span><span>港</span><span>来</span><span>信</span><i aria-hidden="true">七月</i></h1>
+        <div class="subtitle" aria-hidden="true">Letters from the Mist</div>
+      </div>
+      <div class="menu">
+        <button data-do="start" id="start" class="primary"><i data-icon="mail"></i>开始故事</button>
+        <button data-do="continue" id="continue" disabled><i data-icon="bookmark"></i>继续故事</button>
+        <button data-do="gallery"><i data-icon="photos"></i>回忆手册</button>
+        <button data-do="settings"><i data-icon="sliders"></i>游戏设置</button>
+      </div>
+    </section>
+    <div id="music-bar"><button data-do="music" aria-label="播放配乐"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span id="track-name">初潮</span></button></div>
+    <div id="location" hidden></div>
+    <nav class="tools" aria-label="游戏工具">
+      <button data-do="notes" id="notes" aria-label="调查手记" title="调查手记" hidden><i data-icon="book"></i><span>手记</span></button>
+      <button data-do="mute" id="mute" aria-label="关闭声音" title="关闭声音"><i data-icon="sound"></i></button>
+      <button data-do="full" id="full" aria-label="全屏" title="全屏"><i data-icon="expand"></i></button>
+      <button data-do="menu" id="pause" aria-label="游戏菜单" title="游戏菜单" hidden><i data-icon="menu"></i></button>
+    </nav>
+    <section id="sheet" hidden></section>
+    <section id="reading" hidden>
+      <button type="button" id="advance" data-do="next" aria-label="下一句"></button>
+      <div class="text-wrap">
+        <div class="name-line"><span id="speaker"></span><i></i></div>
+        <div id="sentence" aria-live="polite"></div>
+        <div class="reader-foot">
+          <button data-do="log"><i data-icon="log"></i>回看</button>
+          <button data-do="auto" id="auto" aria-pressed="false"><i data-icon="play"></i>自动</button>
+          <button data-do="skip" id="skip" hidden>跳过已读</button>
+          <button data-do="hide"><i data-icon="eye"></i>隐藏</button>
+          <button data-do="next" class="next"><span>继续</span><i data-icon="arrow"></i></button>
+        </div>
+      </div>
+    </section>
+    <button id="unhide" data-do="unhide" aria-label="显示对话" hidden></button>
+    <div id="notice" role="status" hidden></div>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <header><h2 id="modal-title"></h2><button data-do="close" aria-label="关闭"><i data-icon="close"></i></button></header>
+      <div id="contents"></div>
+    </dialog>
+    <noscript>请启用 JavaScript 阅读《雾港来信》。</noscript>
+  </main>
+</body>
+</html>

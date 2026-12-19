@@ -16,17 +16,35 @@ const viewports = [
 const pages = [
   { name: 'projects', path: '/projects.html', links: ['/projects/games/', '/projects/toys/', '/projects/ai/'], interact: switchDirectoryLanguage },
   { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/'], interact: switchDirectoryLanguage },
-  { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
+  { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor', 'fog-letter'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
   { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
   { name: 'rooftop-reunion', path: '/projects/games/rooftop-reunion/', interact: exploreRooftop },
   { name: 'rain-reel', path: '/projects/games/rain-reel/', interact: investigate },
   { name: 'night-train', path: '/projects/games/night-train/', interact: dispatchTrain },
+  { name: 'fog-letter', path: '/projects/games/fog-letter/', interact: readFogLetter },
   { name: 'fog-harbor', path: '/projects/games/fog-harbor/', interact: lightHarbor },
   { name: 'quota-arcade', path: '/projects/games/quota-arcade/', interact: playQuota },
   { name: 'rain-radio', path: '/projects/toys/rain-radio/', interact: tuneRadio },
   { name: 'odd-inventions', path: '/projects/toys/odd-inventions/', interact: makeInvention },
   { name: 'binary-waves', path: '/projects/pond/binary-waves/', interact: observeBinary },
 ];
+
+async function readFogLetter(page) {
+  await page.locator('#mute').click();
+  await page.locator('#start').click();
+  assert.match(await page.locator('#sentence').innerText(), /一只猫/);
+  await page.keyboard.press('Space');
+  const secondLine = await page.locator('#sentence').innerText();
+  assert.match(secondLine, /汽笛/);
+  await page.reload();
+  await page.locator('#continue').click();
+  assert.equal(await page.locator('#sentence').innerText(), secondLine);
+  await page.locator('[data-do="log"]').first().click();
+  assert.match(await page.locator('#contents').innerText(), /一只猫/);
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => document.querySelector('#art')?.naturalWidth > 0);
+}
 
 async function lightHarbor(page) {
   const square = number => page.locator(`#chart [data-cell="${number}"]`);

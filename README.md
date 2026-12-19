@@ -152,6 +152,16 @@ a save warning. Restart clears only this game's progress after confirmation.
 Because the game is a public static site, its source includes the solution; the
 normal interface reveals it only after the player completes the investigation.
 
+## Letters from the Mist
+
+[雾港来信](https://0923katouC.github.io/projects/games/fog-letter/) is an original
+Chinese romantic mystery visual novel with three routes and six endings.
+The game runs from the static site, with local illustrations, audio and subset
+fonts. The story, puzzles and route logic live in `projects/games/fog-letter/`.
+The game stores progress and unlocked illustrations under `cmc-fog-letter-v1`
+in the current browser. Run `node --test tests/fog-letter.test.mjs` to exercise
+all paths, puzzle answers, checkpoints and save restoration.
+
 ## After-hours games and toys
 
 The Games collection also includes **末班列车调度室** (`night-train/`), ten
