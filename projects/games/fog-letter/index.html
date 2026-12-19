@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title data-zh="雾港来信 | CMC" data-en="Letters from the Mist | CMC">雾港来信 | CMC</title>
   <link rel="canonical" href="https://0923katouC.github.io/projects/games/fog-letter/">
-  <meta property="og:image" content="https://0923katouC.github.io/projects/games/fog-letter/art/cover.webp">
+  <meta property="og:image" content="https://0923katouC.github.io/projects/games/fog-letter/art/cover.webp?v=3">
   <link rel="preload" href="./fonts/brush.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
@@ -19,11 +19,11 @@
   <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <script type="module" src="./app.mjs?v=2"></script>
+  <script type="module" src="./app.mjs?v=3"></script>
 </head>
 <body class="ui-page glass-ui project-app project-shell fog">
   <a class="skip-link" href="#stage" data-zh="跳到游戏" data-en="Skip to game">跳到游戏</a>
@@ -42,7 +42,7 @@
   </header>
 
   <main id="stage" class="title-scene" tabindex="-1" lang="zh-CN" aria-label="雾港来信">
-    <picture id="poster"><source media="(max-aspect-ratio: 1/1)" srcset="./art/portrait.webp"><img src="./art/cover.webp" alt="海风里，林见汐拿着信回望灯塔" width="1672" height="941" fetchpriority="high"></picture>
+    <picture id="poster"><source media="(max-aspect-ratio: 1/1)" srcset="./art/portrait.webp?v=3"><img src="./art/cover.webp?v=3" alt="海风里，林见汐拿着信回望灯塔" width="1672" height="941" fetchpriority="high"></picture>
     <div id="backdrop"></div>
     <div class="glow" aria-hidden="true"></div>
     <div id="particles" aria-hidden="true"></div>
@@ -61,6 +61,7 @@
     <div id="music-bar"><button data-do="music" aria-label="播放配乐"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span id="track-name">初潮</span></button></div>
     <div id="location" hidden></div>
     <nav class="tools" aria-label="游戏工具">
+      <button data-do="profile" id="people" title="人物图鉴" aria-label="人物图鉴"><i data-icon="people"></i><span>人物</span></button>
       <button data-do="notes" id="notes" aria-label="调查手记" title="调查手记" hidden><i data-icon="book"></i><span>手记</span></button>
       <button data-do="mute" id="mute" aria-label="关闭声音" title="关闭声音"><i data-icon="sound"></i></button>
       <button data-do="full" id="full" aria-label="全屏" title="全屏"><i data-icon="expand"></i></button>

@@ -31,6 +31,19 @@ const pages = [
 
 async function readFogLetter(page) {
   await page.locator('#mute').click();
+  await page.locator('#people').click();
+  for (const id of ['lin', 'shen', 'xu']) {
+    await page.locator('.profile [data-do="profile"][data-value="' + id + '"]').click();
+    for (const outfit of ['Full', 'Daily']) {
+      await page.locator('[data-do="dress"][data-value="' + outfit + '"]').click();
+      const portrait = page.locator('.costume img');
+      await portrait.evaluate(img => img.decode());
+      assert.equal(await portrait.evaluate(img => new URL(img.src).pathname),
+        '/projects/games/fog-letter/art/' + id + outfit + '.webp');
+    }
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('#modal').waitFor({ state: 'hidden' });
   await page.locator('#start').click();
   assert.match(await page.locator('#sentence').innerText(), /一只猫/);
   await page.keyboard.press('Space');

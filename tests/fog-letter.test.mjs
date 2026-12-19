@@ -34,7 +34,7 @@ const answers = {
   order: [1, 2, 0],
   switchboard: [2, 0, 1],
 };
-const allScenes = new Set(['portrait']),
+const allScenes = new Set(['portrait', 'cover']),
   seenPuzzles = new Set(),
   endings = new Set();
 for (const route of Object.keys(cast)) {
@@ -109,6 +109,26 @@ test('every ending and every asset is accounted for', () => {
   for (const file of files)
     assert.ok(statSync(new URL('../projects/games/fog-letter/' + file, import.meta.url)).size > 1200, file);
 });
+test('each character has two full portraits and her own date scene before either ending', () => {
+  const looks = new Set();
+  for (const [id, person] of Object.entries(cast)) {
+    assert.deepEqual(Object.keys(person.outfits), ['Full', 'Daily']);
+    for (const [kind, look] of Object.entries(person.outfits)) {
+      assert.ok(look.alt && look.note && look.quote);
+      assert.ok(
+        statSync(new URL('../projects/games/fog-letter/art/' + id + kind + '.webp', import.meta.url)).size >
+          1200,
+      );
+      looks.add(look.quote);
+    }
+    for (const trust of [true, false]) {
+      const pages = story({ ...startState(), route: id, trust, love: trust ? true : null });
+      assert.ok(pages.findIndex((n) => n.art === id + 'Date') > pages.findIndex((n) => n.art === 'away'));
+    }
+  }
+  assert.equal(looks.size, 6);
+});
+
 test('reject corrupt, impossible or incomplete saves', () => {
   for (const patch of [
     { at: 500 },

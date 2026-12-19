@@ -1,5 +1,5 @@
 // Use a single, gesture-unlocked context. Cache at most two long tracks.
-import { tracks } from './story.mjs';
+import { tracks } from './story.mjs?v=3';
 let ctx,
   bus,
   fx,

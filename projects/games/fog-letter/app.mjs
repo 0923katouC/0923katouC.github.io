@@ -9,7 +9,7 @@ import {
   startState,
   endingId,
   endingName,
-} from './story.mjs';
+} from './story.mjs?v=3';
 import {
   current,
   choose,
@@ -21,9 +21,9 @@ import {
   canAdvance,
   checkpoint,
   skipCommon,
-} from './model.mjs';
-import { icon } from './icons.mjs';
-import * as sound from './sound.mjs';
+} from './model.mjs?v=3';
+import { icon } from './icons.mjs?v=3';
+import * as sound from './sound.mjs?v=3';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'),
@@ -32,6 +32,7 @@ const stage = $('stage'),
   contents = $('contents');
 const button = (action, text, value = '', style = '') =>
   '<button class="' + style + '" data-do="' + action + '" data-value="' + value + '">' + text + '</button>';
+const artURL = (id) => './art/' + id + '.webp?v=3';
 const tag = (t) => '<p class="tag">' + t + '</p>';
 const actions = (...items) => '<div class="actions">' + items.join('') + '</div>';
 const forward = (text = '继续') => button('next', text + icon('arrow'), '', 'solid');
@@ -53,6 +54,10 @@ const album = allowed(cached.album, Object.keys(pictures)),
   cleared = allowed(cached.cleared, endings);
 album.add('cover');
 album.add('portrait');
+// Old completed routes reused daytime art for this scene.
+for (const id of Object.keys(cast)) {
+  if (cleared.has(id + 'End') || cleared.has(id + 'Friend') || album.has(id + 'End')) album.add(id + 'Date');
+}
 let reached = !!cached.reached || cleared.size > 0;
 const prefs = {
   bgm: limit(cached.prefs?.bgm, 100, 48),
@@ -142,7 +147,7 @@ function prepareImage(id) {
   if (navigator.connection?.saveData || upcoming.has(id) || id === pendingArt || id === visibleArt) return;
   const img = new Image();
   img.fetchPriority = 'low';
-  img.src = './art/' + id + '.webp';
+  img.src = artURL(id);
   upcoming.set(id, img);
   if (upcoming.size > 4) upcoming.delete(upcoming.keys().next().value);
   img.decode().catch(() => {
@@ -157,6 +162,9 @@ function lookAhead(s, n) {
   const following = story(s).slice(s.at + 1);
   const nextScene = following.find((page) => page.art !== n.art);
   if (nextScene) prepareImage(nextScene.art);
+  if (nextScene?.kind === 'route') {
+    for (const id of Object.keys(cast)) prepareImage(id + 'Full');
+  }
   if (s.trust && (n.id === 'love' || following.at(-1)?.id === 'love') && !nextScene) {
     prepareImage(s.route + 'End');
     prepareImage('pier');
@@ -173,7 +181,7 @@ async function background(id) {
   upcoming.delete(id);
   img.fetchPriority = 'high';
   img.alt = pictures[id];
-  if (!img.src) img.src = './art/' + id + '.webp';
+  if (!img.src) img.src = artURL(id);
   if (!img.complete) stage.classList.add('changing');
   try {
     await img.decode();
@@ -206,7 +214,7 @@ function titlePage() {
   toggleAuto(false);
   close();
   stage.className = 'title-scene' + (stage.classList.contains('immersive') ? ' immersive' : '');
-  $('title-screen').hidden = $('music-bar').hidden = false;
+  $('people').hidden = $('title-screen').hidden = $('music-bar').hidden = false;
   for (const id of ['reading', 'location', 'notes', 'pause', 'sheet', 'unhide']) $(id).hidden = true;
   $('continue').disabled = !state;
   $('continue').title = state ? current(state).chapter : '尚无存档';
@@ -286,7 +294,7 @@ function go(s) {
   title = false;
   close();
   const n = current(s);
-  $('title-screen').hidden = $('music-bar').hidden = true;
+  $('people').hidden = $('title-screen').hidden = $('music-bar').hidden = true;
   stage.classList.remove('title-scene', 'clean');
   $('unhide').hidden = true;
   stage.dataset.view = n.kind;
@@ -372,9 +380,9 @@ function draw() {
         .map(([k, p]) =>
           button(
             'route',
-            '<img src="./art/' +
-              k +
-              '.webp" alt=""><span><small>' +
+            '<img src="' +
+              artURL(k + 'Full') +
+              '" alt=""><span><small>' +
               p.role +
               '　/　' +
               p.place +
@@ -569,6 +577,103 @@ function historyLog() {
   show('log', '对话回看', log.join(''));
   contents.scrollTop = contents.scrollHeight;
 }
+// These six portraits are always available. They do not reveal plot CGs or alter the save.
+let character = 'lin';
+let outfit = 'Full';
+const labels = { Full: '学院装', Daily: '日常装' };
+function profiles() {
+  return Object.entries(cast)
+    .map(
+      ([id, p]) =>
+        '<button data-do="profile" data-value="' +
+        id +
+        '" aria-pressed="' +
+        (character === id) +
+        '">' +
+        '<i class="cameo"><img src="' +
+        artURL(id + 'Full') +
+        '" alt=""></i><span>' +
+        p.name +
+        '</span></button>',
+    )
+    .join('');
+}
+function profile(id, mode = outfit) {
+  if (Object.hasOwn(cast, id)) character = id;
+  if (Object.hasOwn(labels, mode)) outfit = mode;
+  const p = cast[character],
+    look = p.outfits[outfit];
+  const tabs = Object.entries(labels)
+    .map(
+      ([key, label]) =>
+        '<button data-do="dress" data-value="' +
+        key +
+        '" aria-pressed="' +
+        (key === outfit) +
+        '">' +
+        label +
+        '</button>',
+    )
+    .join('');
+  show(
+    'profile',
+    '人物图鉴',
+    '<div class="profile" data-person="' +
+      character +
+      '">' +
+      '<div class="roster" role="group" aria-label="选择人物">' +
+      profiles() +
+      '</div>' +
+      '<button data-do="enlarge" class="costume" aria-label="放大' +
+      p.name +
+      '的' +
+      labels[outfit] +
+      '立绘">' +
+      '<img src="' +
+      artURL(character + outfit) +
+      '" alt="' +
+      look.alt +
+      '">' +
+      icon('expand') +
+      '</button>' +
+      '<div class="looks" role="group" aria-label="选择服装">' +
+      tabs +
+      '</div>' +
+      '<div class="profile-copy">' +
+      tag(p.role + '　·　' + p.age + ' 岁') +
+      '<h3>' +
+      p.name +
+      '</h3><blockquote>「' +
+      look.quote +
+      '」</blockquote><p>' +
+      look.note +
+      '</p>' +
+      button('gallery', '回忆手册' + icon('arrow'), '', 'return-gallery') +
+      '</div>' +
+      '</div>',
+    true,
+  );
+  prepareImage(character + (outfit === 'Full' ? 'Daily' : 'Full'));
+}
+function enlarge() {
+  const person = cast[character];
+  show(
+    'enlarge',
+    person.name + '　·　' + labels[outfit],
+    button(
+      'profile',
+      '<img class="original" src="' +
+        artURL(character + outfit) +
+        '" alt="' +
+        person.outfits[outfit].alt +
+        '">',
+      character,
+      'costume-large',
+    ),
+    true,
+  );
+}
+
 function gallery() {
   const rows = Object.entries(cast)
     .map(([id, p]) => {
@@ -588,18 +693,18 @@ function gallery() {
   const images = Object.entries(pictures)
     .map(([id, name]) =>
       album.has(id)
-        ? button(
-            'view',
-            '<img src="./art/' + id + '.webp" alt="" loading="lazy"><span>' + name + '</span>',
-            id,
-          )
+        ? button('view', '<img src="' + artURL(id) + '" alt="" loading="lazy"><span>' + name + '</span>', id)
         : '<div>' + icon('lock') + '<span>未解锁</span></div>',
     )
     .join('');
   show(
     'gallery',
     '回忆手册',
-    tag('结局　' + cleared.size + ' / 6') +
+    tag('人物图鉴') +
+      '<div class="roster gallery-cast">' +
+      profiles() +
+      '</div>' +
+      tag('结局　' + cleared.size + ' / 6') +
       rows +
       (reached ? actions(button('replay', '回到分线', '', 'solid')) : '') +
       tag('插画　' + album.size + ' / ' + Object.keys(pictures).length) +
@@ -617,7 +722,7 @@ function view(id) {
     pictures[id],
     button(
       'gallery',
-      '<img class="original" src="./art/' + id + '.webp" alt="' + pictures[id] + '">',
+      '<img class="original" src="' + artURL(id) + '" alt="' + pictures[id] + '">',
       '',
       'lightbox',
     ) + actions(button('gallery', '回到手册')),
@@ -776,6 +881,15 @@ function doAction(action, value) {
     case 'menu':
       menu();
       break;
+    case 'profile':
+      profile(value);
+      break;
+    case 'dress':
+      profile(character, value);
+      break;
+    case 'enlarge':
+      enlarge();
+      break;
     case 'gallery':
       gallery();
       break;
@@ -896,7 +1010,15 @@ modal.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (modal.open) {
-    if (e.key === 'Escape' && showingImage && modalType === 'view') {
+    if (modalType === 'enlarge' && e.key === 'Escape') {
+      e.preventDefault();
+      profile(character);
+    } else if (modalType === 'profile' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
+      e.preventDefault();
+      const ids = Object.keys(cast);
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      profile(ids[(ids.indexOf(character) + step + ids.length) % ids.length]);
+    } else if (e.key === 'Escape' && showingImage && modalType === 'view') {
       e.preventDefault();
       gallery();
     }

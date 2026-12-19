@@ -1,4 +1,4 @@
-import { story, cast, puzzles, searchItems, startState } from './story.mjs';
+import { story, cast, puzzles, searchItems, startState } from './story.mjs?v=3';
 
 export function current(s) {
   return story(s)[s.at];

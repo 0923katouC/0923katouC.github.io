@@ -8,6 +8,8 @@ const paths = {
   silent: 'M3 9h4l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6',
   expand: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   small: 'M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3',
+  people:
+    'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a6 6 0 0 1 6-5h4a6 6 0 0 1 6 5v2M17 4a4 4 0 0 1 0 8m2 3q3 1 3 6',
   menu: 'M3 6h18M3 12h18M3 18h18',
   book: 'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
   log: 'M4 5h16M4 11h16M4 17h10',

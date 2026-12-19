@@ -5,7 +5,7 @@
 }
 @font-face {
   font-family: Song;
-  src: url('./fonts/song.woff2') format('woff2');
+  src: url('./fonts/song.woff2?v=3') format('woff2');
   font-weight: 400 800;
   font-display: swap;
 }
@@ -132,17 +132,24 @@ a:focus-visible {
   object-fit: cover;
   object-position: 50% 33%;
 }
-#backdrop img[data-art='lin'] {
-  object-position: 61% 32%;
+#backdrop img[data-art='lin'],
+#backdrop img[data-art='linMoon'] {
+  object-position: 56% 32%;
 }
 #backdrop img[data-art='xu'] {
-  object-position: 58% 32%;
+  object-position: 52% 26%;
+}
+#backdrop img[data-art='xuMoon'] {
+  object-position: 40% 37%;
+}
+#backdrop img[data-art='shenDate'] {
+  object-position: 55% 31%;
 }
 #backdrop img[data-art='shenEnd'] {
-  object-position: 63% 38%;
+  object-position: 77% 46%;
 }
 #backdrop img[data-art='linEnd'] {
-  object-position: 46% 36%;
+  object-position: 40% 37%;
 }
 #backdrop img[data-art='pier'] {
   object-position: 34% 42%;
@@ -755,15 +762,9 @@ a:focus-visible {
 .cards img {
   display: block;
   width: 100%;
-  height: min(35cqh, 26vw);
+  height: min(43cqh, 35vw);
   object-fit: cover;
-  object-position: 50% 30%;
-}
-.cards button:first-child img {
-  object-position: 63% 30%;
-}
-.cards button:last-child img {
-  object-position: 61% 30%;
+  object-position: 50% 0%;
 }
 .cards span {
   display: grid;
@@ -1337,7 +1338,7 @@ noscript {
   .cards img {
     width: 35%;
     height: clamp(94px, 18cqh, 145px);
-    object-position: 50% 35%;
+    object-position: 50% 0;
   }
   #stage .cards span {
     align-self: center;
@@ -1625,7 +1626,7 @@ noscript {
     margin: 8px 0;
   }
   .cards img {
-    height: 26cqh;
+    height: 30cqh;
   }
   .cards span {
     gap: 0;
@@ -1740,5 +1741,313 @@ noscript {
   }
   100% {
     opacity: 1;
+  }
+}
+
+/* Full figures are displayed without cropping. Only thumbnails use the upper-body crop. */
+#stage .tools #people {
+  width: auto;
+  padding: 0 15px;
+  gap: 6px;
+  font: 15px var(--song);
+}
+#modal:has(.profile) {
+  width: min(94vw, 816px);
+}
+.profile {
+  --tint: #963a52;
+  --wash: #faeded;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  grid-template-areas: 'image people' 'image bio' 'image clothes';
+  column-gap: clamp(22px, 3vw, 38px);
+  row-gap: 16px;
+  align-items: center;
+}
+.profile[data-person='shen'] {
+  --tint: #006b68;
+  --wash: #e2f6ee;
+}
+.profile[data-person='xu'] {
+  --tint: #474c88;
+  --wash: #efeffc;
+}
+.roster {
+  display: flex;
+  grid-area: people;
+  gap: 6px;
+  align-self: start;
+}
+#modal .roster button {
+  font: 15px var(--song);
+  flex: 1;
+  min-width: 0;
+  gap: 7px;
+  padding: 6px 1px;
+  border-bottom: 2px solid #cabb9c80;
+}
+#modal .roster button span {
+  white-space: nowrap;
+}
+#modal .roster button:hover,
+#modal .profile .roster button[aria-pressed='true'] {
+  border-color: var(--tint, var(--sea));
+  color: var(--tint, var(--sea));
+  background-color: var(--wash, #f6efdf);
+}
+#modal .roster .cameo {
+  width: 35px;
+  height: 35px;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+}
+#modal .cameo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transform: scale(1.72);
+  transform-origin: 50% 2%;
+}
+#modal .gallery-cast {
+  margin-bottom: 24px;
+}
+#modal .costume {
+  position: relative;
+  grid-area: image;
+  align-self: stretch;
+  width: min(38vw, 37dvh, 324px);
+  max-height: 69dvh;
+  background: #f2f2ee;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.costume img {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  max-height: 100%;
+  display: block;
+}
+#modal .costume svg {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 31px;
+  height: 31px;
+  color: var(--ink);
+  background: #fffefaeb;
+  padding: 7px;
+  border-radius: 50%;
+}
+#modal .profile-copy {
+  grid-area: bio;
+  align-self: center;
+}
+#modal .profile-copy h3 {
+  color: var(--ink);
+  font: 34px/1.5 var(--song);
+  letter-spacing: 0.15em;
+}
+#modal .profile-copy blockquote {
+  font: 18px/1.8 var(--song);
+  color: var(--tint);
+  margin: 13px 0;
+}
+#stage #modal .profile-copy p {
+  font: 16px/1.95 var(--song);
+  margin: 0.5em 0;
+}
+#stage #modal .profile-copy p.tag {
+  font: 14px var(--sans);
+  letter-spacing: 0.08em;
+  color: #705d49;
+}
+#modal .return-gallery {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 0 6px 0 0;
+  color: var(--tint);
+}
+#modal .return-gallery:hover {
+  text-decoration: underline;
+}
+.looks {
+  grid-area: clothes;
+  display: flex;
+  align-self: end;
+  border: 1px solid var(--tint);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#modal .looks button {
+  flex: 1;
+  height: 44px;
+  color: var(--tint);
+  font: 16px var(--song);
+  letter-spacing: 0.12em;
+  background: var(--wash);
+}
+#stage #modal .looks button[aria-pressed='true'] {
+  color: white;
+  background-color: var(--tint);
+}
+#modal .looks button:focus-visible,
+#modal .costume:focus-visible {
+  outline-offset: -4px;
+}
+#modal:has(.costume-large) {
+  width: min(96vw, 48dvh + 64px);
+  max-height: 97dvh;
+}
+#modal .costume-large {
+  width: 100%;
+  cursor: zoom-out;
+  display: block;
+}
+#modal .costume-large img.original {
+  max-height: calc(96dvh - 150px);
+}
+@media (max-width: 740px), (max-height: 650px) {
+  #modal .roster button {
+    gap: 5px;
+    font-size: 14px;
+  }
+  #modal .roster .cameo {
+    width: 28px;
+    height: 28px;
+  }
+  #stage #modal .profile-copy p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  #modal .profile-copy blockquote {
+    font-size: 16px;
+    margin: 8px 0;
+  }
+  #modal .profile-copy h3 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 660px) and (orientation: portrait) {
+  #modal:has(.profile) {
+    max-height: 94dvh;
+  }
+  .profile {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'people' 'image' 'clothes' 'bio';
+    gap: 12px;
+  }
+  #modal .costume {
+    width: min(100%, 25.4dvh);
+    justify-self: center;
+    max-height: 46dvh;
+  }
+  #modal .profile-copy {
+    text-align: center;
+  }
+  #modal .profile-copy h3 {
+    display: none;
+  }
+  #modal .looks button {
+    height: 39px;
+  }
+  #modal .profile-copy .return-gallery {
+    min-height: 30px;
+  }
+  #modal .costume-large img.original {
+    max-height: calc(96dvh - 124px);
+  }
+}
+@media (max-width: 390px) {
+  #modal .roster button {
+    font-size: 13px;
+    gap: 3px;
+  }
+  #modal .roster .cameo {
+    width: 25px;
+    height: 25px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #modal:has(.profile) {
+    max-height: 96dvh;
+    padding: 12px 18px;
+  }
+  .profile {
+    grid-template-areas: 'image people' 'image clothes' 'image bio';
+    gap: 8px 18px;
+  }
+  #modal .costume {
+    width: min(30vw, (96dvh - 108px) * 0.5625);
+    max-height: calc(96dvh - 108px);
+    align-self: start;
+  }
+  #modal:has(.profile) #contents {
+    padding-block: 6px;
+  }
+  #modal:has(.profile) header {
+    padding-bottom: 2px;
+    margin-bottom: 5px;
+  }
+  #modal .profile-copy p.tag {
+    display: none;
+  }
+  #stage .tools #people {
+    position: fixed;
+    bottom: 3.6cqh;
+    right: calc(2.6vw + 110px);
+    top: auto;
+    height: 36px;
+  }
+  #modal .looks button {
+    height: 36px;
+  }
+  #modal .roster button {
+    font-size: 13px;
+    gap: 3px;
+  }
+  #modal .profile-copy h3 {
+    display: none;
+  }
+  #modal .roster .cameo {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+#modal .album [data-value='portrait'] img {
+  object-position: 50% 9%;
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  #stage .tools #people {
+    padding: 0 9px;
+  }
+}
+
+@container (max-aspect-ratio: 4/5) {
+  /* Leave the lower edge for dialogue, keeping small props and faces in frame. */
+  #stage:not(.clean) #backdrop:has(img[data-art^='lin'], img[data-art^='shen'], img[data-art^='xu']) {
+    background: #071b2c;
+  }
+  #stage:not(.clean) #backdrop img:is([data-art^='lin'], [data-art^='shen'], [data-art^='xu']) {
+    height: 80%;
+    mask-image: linear-gradient(#000 82%, transparent);
+    -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  }
+  #stage:not(.clean) #backdrop img[data-art='shen'] {
+    object-position: 45% 33%;
+  }
+  #stage:not(.clean) #backdrop img[data-art='shenEnd'] {
+    object-position: 75% 46%;
+  }
+  #stage:not(.clean) #backdrop img[data-art='xuMoon'] {
+    object-position: 39% 37%;
+  }
+  #stage:not(.clean) #backdrop img[data-art='linEnd'] {
+    object-position: 38% 37%;
   }
 }
