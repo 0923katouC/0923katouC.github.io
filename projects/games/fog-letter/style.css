@@ -1719,3 +1719,26 @@ noscript {
     object-position: 50% 23%;
   }
 }
+
+/* Keep a slow connection from pairing a new line with a previous portrait. */
+#poster,
+#backdrop,
+.text-wrap {
+  transition: opacity 0.24s ease-out;
+}
+#stage.changing #poster,
+#stage.changing #backdrop {
+  opacity: 0.08;
+}
+#stage.changing .text-wrap {
+  animation: wait-for-scene 1.6s both;
+}
+@keyframes wait-for-scene {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

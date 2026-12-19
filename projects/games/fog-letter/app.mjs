@@ -36,7 +36,6 @@ const tag = (t) => '<p class="tag">' + t + '</p>';
 const actions = (...items) => '<div class="actions">' + items.join('') + '</div>';
 const forward = (text = '继续') => button('next', text + icon('arrow'), '', 'solid');
 const back = () => button('close', '返回');
-const own = (table, id) => typeof id === 'string' && Object.hasOwn(table, id);
 const small = matchMedia('(prefers-reduced-motion: reduce)');
 const key = 'cmc-fog-letter-v1';
 const limit = (v, max, d) => (Number.isInteger(v) ? Math.min(max, Math.max(0, v)) : d);
@@ -135,13 +134,49 @@ async function fullScreen() {
   updateFull();
 }
 document.addEventListener('fullscreenchange', updateFull);
-function background(id) {
-  const seq = ++imageSeq;
-  if (visibleArt === id) return;
+// Warm only the next scene, or the possible scenes at a branch. Do not
+// unlock album entries on speculative loads. Limit decoded image memory.
+const upcoming = new Map();
+let pendingArt = null;
+function prepareImage(id) {
+  if (navigator.connection?.saveData || upcoming.has(id) || id === pendingArt || id === visibleArt) return;
   const img = new Image();
-  img.alt = pictures[id];
+  img.fetchPriority = 'low';
   img.src = './art/' + id + '.webp';
-  img.onload = () => {
+  upcoming.set(id, img);
+  if (upcoming.size > 4) upcoming.delete(upcoming.keys().next().value);
+  img.decode().catch(() => {
+    if (upcoming.get(id) === img) upcoming.delete(id);
+  });
+}
+function lookAhead(s, n) {
+  if (n.kind === 'route') {
+    for (const id of Object.keys(cast)) prepareImage(id + 'Moon');
+    return;
+  }
+  const following = story(s).slice(s.at + 1);
+  const nextScene = following.find((page) => page.art !== n.art);
+  if (nextScene) prepareImage(nextScene.art);
+  if (s.trust && (n.id === 'love' || following.at(-1)?.id === 'love') && !nextScene) {
+    prepareImage(s.route + 'End');
+    prepareImage('pier');
+  }
+}
+async function background(id) {
+  if (pendingArt === id) return;
+  const seq = ++imageSeq;
+  pendingArt = null;
+  stage.classList.remove('changing');
+  if (visibleArt === id) return;
+  pendingArt = id;
+  const img = upcoming.get(id) || new Image();
+  upcoming.delete(id);
+  img.fetchPriority = 'high';
+  img.alt = pictures[id];
+  if (!img.src) img.src = './art/' + id + '.webp';
+  if (!img.complete) stage.classList.add('changing');
+  try {
+    await img.decode();
     if (seq !== imageSeq) return;
     const old = $('art');
     old?.removeAttribute('id');
@@ -149,16 +184,21 @@ function background(id) {
     img.dataset.art = id;
     $('backdrop').append(img);
     visibleArt = id;
-    if (small.matches) {
+    const slow = stage.classList.contains('changing');
+    if (small.matches || slow || !img.animate) {
       old?.remove();
       return;
     }
-    const motion = img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 550, easing: 'ease-out' });
+    const motion = img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
     motion.onfinish = () => old?.remove();
-  };
-  img.onerror = () => {
+  } catch {
     if (seq === imageSeq) notify('插画暂时无法载入，请检查网络。');
-  };
+  } finally {
+    if (seq === imageSeq) {
+      pendingArt = null;
+      stage.classList.remove('changing');
+    }
+  }
 }
 function titlePage() {
   title = true;
@@ -173,6 +213,8 @@ function titlePage() {
   $('continue').classList.toggle('primary', !!state);
   $('start').classList.toggle('primary', !state);
   ++imageSeq;
+  pendingArt = null;
+  prepareImage(current(state || startState()).art);
   music('tide');
   syncSound();
   stage.focus({ preventScroll: true });
@@ -265,6 +307,7 @@ function go(s) {
   if (n.kind === 'end') cleared.add(endingId(s));
   save();
   background(n.art);
+  lookAhead(s, n);
   music(n.music);
   stage.focus({ preventScroll: true });
   if (n.kind === 'line') {
@@ -618,7 +661,7 @@ function credits() {
     'credits',
     '制作与曲目',
     '<p>《雾港来信》是一部原创中文恋爱推理视觉小说。为 CMC 的游戏角创作，故事与人物均属虚构。</p>' +
-      '<p>剧本、程序、配乐与音效　/　Codex<br>插画　/　OpenAI ImageGen<br>字体　/　马善政毛笔楷书、思源宋体</p>' +
+      '<p>剧本、程序、配乐与音效　/　Codex<br>插画　/　OpenAI ImageGen<br>字体　/　Ma Shan Zheng、Noto Serif SC</p>' +
       '<div class="playlist">' +
       Object.entries(tracks)
         .map(([k, t], i) => button('track', icon('play') + '0' + (i + 1) + '　' + t, k))
@@ -822,6 +865,8 @@ stage.addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   const action = b.dataset.do;
   const firstPlay = action === 'music' && !musicStarted;
+  if (action === 'start' && !state) music(current(startState()).music);
+  if (action === 'continue' && state) music(current(state).music);
   if (action !== 'mute' && action !== 'toggleAudio') listen();
   if (firstPlay && !prefs.mute && prefs.bgm) return;
   doAction(action, b.dataset.value);
