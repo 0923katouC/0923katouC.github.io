@@ -1,19 +1,7 @@
 // Low-poly city pieces. One vertex-coloured mesh per district, even for the
-// window panes, guardrails and trees. Distances are in local diorama units.
+// window panes, guardrails and trees. Distances are in local street-block units.
 const {sin, cos, PI, max, min, sqrt} = Math;
 const tau = PI * 2;
-export const spacing = 4.75;
-export const offsets = [0, -.56, .43, -.6, .35, -.32, .16];
-const radii = [10.6, 9.74, 9.5, 9.08, 9.25, 8.7, 8.47];
-const soil = [
-  [0x79b991, 0x477d6e, 0x284858, 0x172e40],
-  [0xc89460, 0x885447, 0x573942, 0x2d2736],
-  [0x84b6c7, 0x45668c, 0x283d5a, 0x132336],
-  [0x547e9b, 0x524d78, 0x292b55, 0x181739],
-  [0x8d91b5, 0x4b547c, 0x343e64, 0x192139],
-  [0x535fa7, 0x394177, 0x24274f, 0x121433],
-  [0x208d98, 0x1b5675, 0x163451, 0x091933]
-];
 const cream = 0xffedd0, gold = 0xffbf58, ice = 0xc5faff, steel = 0x748998;
 const lamp = 0xffeb98, red = 0xf5644b, dark = 0x172b41, aqua = 0x59fbef;
 const mix = (a,b,t) => a.map((v,i)=>v+(b[i]-v)*t);
@@ -29,10 +17,9 @@ const tint = (color,k) => (min(255,(color>>16)*k)<<16) |
   (min(255,((color>>8)&255)*k)<<8) | min(255,(color&255)*k);
 const rgb = c => [c>>16,(c>>8)&255,c&255];
 
-class City {
+export class City {
   constructor(index) {
     this.index=index;
-    this.r=radii[index];
     this.seed=5193+879*index;
     this.xyz=[]; this.colors=[]; this.lights=[]; this.signs=[];
   }
@@ -92,35 +79,6 @@ class City {
   finish() {
     return { positions:new Float32Array(this.xyz), colors:new Uint8Array(this.colors),
       lights:this.lights, signs:this.signs };
-  }
-  // Angular cliffs, overhanging shelves and mineral fragments form a cutaway.
-  island() {
-    const [grass,cliff,rock,night]=soil[this.index], n=64,r=this.r;
-    const rim=perim(0,0,0,1,1,n).map(([x,y,z])=>{
-      const jitter=.975+.05*this.rand();
-      return [r*Math.sign(x)*Math.abs(x)**.79*jitter,y,4.6*Math.sign(z)*Math.abs(z)**.81*jitter];
-    });
-    this.disc(rim,[0,0,0],grass);
-    let last=rim;
-    for(const [height,noise,inset,col] of [[-.12,.12,1,grass],[-.37,.25,.99,cliff],[-.76,.46,.95,rock],[-1.24,.69,.74,night],[-1.58,.55,.49,night]]){
-      const ring=rim.map(([x,,z])=>[x*inset+.17*(this.rand()-.5),height-noise*this.rand(),z*inset+.1*this.rand()]);
-      this.join(last,ring,col,.4);
-      last=ring;
-    }
-    this.disc(last,[0,-2.38,0],tint(night,.82));
-    for(let i=0;i<48;i++){
-      const a=this.rand()*tau, d=.99+this.rand()*.16, x=cos(a)*r*d, z=sin(a)*4.55*d;
-      const b=.038+this.rand()**2*.28, y=-.22-this.rand()*1.5;
-      this.cylinder(x,y,z,b,b*1.22,this.pick([cliff,rock,night]),5,.58*b);
-      if(i%4===0) this.glow(x,y+.1,z,.45,this.index>2?aqua:gold);
-    }
-    for(let i=0;i<27;i++) {
-      const j=1+Math.floor(this.rand()*(n/2-2)), [x,,z]=rim[j];
-      const len=.1+this.rand()**2*1.3;
-      const c=this.index<2?this.pick([0x265956,0x649661,0x488972]):this.pick([0x556288,0x314161,0x246074]);
-      this.tri([x-.15,.02,z],[x+.12,.03,z],[x*.99,-len,z+.17],c);
-      if(i%3===0) this.rod([x,.02,z],[x+.07,-len*.8,z+.23],.017,tint(c,1.75));
-    }
   }
   tree(x,z,s=1,y=0,floral=false) {
     const i=this.index, t=this.rand();
@@ -627,7 +585,6 @@ function bay(m) {
 
 export function buildLayer(i) {
   const city=new City(i);
-  city.island();
   [north,village,interchange,market,futian,park,bay][i](city);
   streetLife(city,i);
   return city.finish();

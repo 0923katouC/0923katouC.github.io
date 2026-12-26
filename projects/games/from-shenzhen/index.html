@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b212c">
-  <meta name="description" content="来自深圳，一张三维深界探窟图。从深圳北站到深圳湾底，转动七座微缩城区，发现 29 处地标和每一层的上升负荷。">
+  <meta name="description" content="直径一公里的城市深坑。从深圳北站出发，搭地铁或沿盘山公路穿越十二段隧道，探索七层城区和深圳湾底。">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="canonical" href="https://0923katouC.github.io/projects/games/from-shenzhen/">
@@ -23,10 +23,10 @@
   <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <script type="module" src="./atlas.mjs"></script>
+  <script type="module" src="./atlas.mjs?v=3"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#map" lang="zh-CN">跳到探窟图</a>
@@ -43,12 +43,13 @@
       </nav>
     </div>
   </header>
-  <main id="map" lang="zh-CN">
+  <main id="map" lang="zh-CN" data-mode="overview">
+
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="layout">
       <div class="mast">
         <h1>来自深圳<span aria-hidden="true">深<br>界</span></h1>
-        <p>MADE IN SHENZHEN</p>
+        <p>坑口直径 1 km　·　深 800 m</p>
       </div>
       <nav class="layers" aria-label="七层深界">
         <div class="route-head">深界探窟图</div>
@@ -63,13 +64,8 @@
           <div id="fallback" hidden></div>
           <canvas id="city" tabindex="0" aria-label="三维深圳地图，可拖动旋转、双指或滚轮缩放，数字键 1 至 7 选层"></canvas>
           <div id="markers"></div>
-          <button type="button" id="beacon" hidden aria-label="查看这一层"></button>
+
           <div id="loading" role="status">正在下潜…</div>
-        </div>
-        <div class="switch-layer">
-          <button id="lower-no" aria-label="上一层">‹</button>
-          <span id="area-title"></span>
-          <button id="higher-no" aria-label="下一层">›</button>
         </div>
         <div id="landmarks" hidden>
           <div id="sights" aria-label="本层地标"></div>
@@ -79,11 +75,36 @@
             <p id="caption"></p>
           </div>
         </div>
+        <div class="ride-info" id="ride-info" hidden>
+          <div class="ticker"><span id="where"></span><span id="altitude"></span></div>
+          <div class="meter"><span id="from"></span><span id="distance"></span><span id="to"></span></div>
+          <input id="travel" type="range" min="0" max="60000" value="0" aria-label="连续探索七层">
+          <div id="ticks" aria-hidden="true"></div>
+        </div>
+        <div id="driver" hidden>
+          <div class="panel vehicles">
+            <button id="metro" aria-pressed="true">地铁</button>
+            <button id="road" aria-pressed="false">盘山公路</button>
+          </div>
+          <div class="panel running">
+            <button id="reverse" title="切换行进方向">下行 ↓</button>
+            <button id="play" aria-label="暂停" title="暂停"></button>
+            <button id="speed" title="切换探索速度">1×</button>
+            <button id="camera" title="切换跟车、车头、环坑视角">跟车</button>
+          </div>
+          <button id="inspect" class="go">进站</button>
+          <button id="exit" title="退出行程">退出</button>
+        </div>
         <div class="tools">
           <div class="modes" aria-label="地图模式">
             <button id="all" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg>全图</button>
-            <button id="one" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22 7v10l-10 5.5L2 17V7z M2 7l10 5 10-5M12 12v10"/></svg>单层</button>
+            <button id="section" aria-pressed="false">剖面</button>
+            <button id="vista" aria-pressed="false">沿线</button>
+            <button id="one" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22 7v10l-10 5.5L2 17V7z M2 7l10 5 10-5M12 12v10"/></svg>城区</button>
           </div>
+          <button id="depart" class="go" title="沿线路连续下行"><svg viewBox="0 0 24 24"><path d="m4 5 8 7 8-7M4 12l8 7 8-7"/></svg><span id="depart-title">沿路下潜</span></button>
+        </div>
+        <div class="devices">
           <div class="optics">
             <button id="out" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             <button id="in" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -93,23 +114,31 @@
         </div>
       </section>
       <aside class="book" aria-label="探窟手记">
+        <button id="journal" aria-expanded="false" aria-controls="sheet">
+          <svg viewBox="0 0 24 24"><path d="M5 3h13a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2ZM4 19a2 2 0 0 1 2-2h14M9 3v14m4-9h4"/></svg>
+          <span id="journal-label">探窟手记</span><span id="fold">＋</span>
+        </button>
+        <div id="sheet" hidden>
         <div class="page" aria-live="polite">
           <div id="stamp" aria-hidden="true"></div>
           <div class="edition"><span id="ordinal">深界一层</span><span id="area">龙华</span></div>
           <h2 id="name">深圳北站</h2>
-          <div class="depth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v17m-5-5 5 6 5-6M4 4h16"/></svg><span id="depth">0 – 1,500 m</span></div>
+          <div class="depth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v17m-5-5 5 6 5-6M4 4h16"/></svg><span id="depth">56 m</span></div>
           <p id="note"></p>
           <div class="warning">
             <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 9-9 9 9M3 12l9-9 9 9"/></svg>上升负荷</h3>
             <p id="burden"></p>
           </div>
         </div>
+        </div>
         <div class="move">
           <button id="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg><span id="previous">上一层</span></button>
           <button id="down"><span id="next">下一层</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
         </div>
       </aside>
-      <p id="help">拖动旋转 · 滚轮缩放 · 点选城区</p>
+      <div id="compass" hidden><span id="location"></span></div>
+      <button id="show-route" aria-expanded="false">七层目录</button>
+      <p id="help">拖动旋转 · 滚轮缩放</p>
     </div>
     <noscript>请开启 JavaScript 浏览七层深界探窟图。</noscript>
     <dialog id="ending" aria-labelledby="ending-title">

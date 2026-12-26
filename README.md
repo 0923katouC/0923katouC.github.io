@@ -165,13 +165,22 @@ all paths, puzzle answers, checkpoints and save restoration.
 ## 来自深圳 · Made in Shenzhen
 
 [Explore the seven layers](https://0923katouC.github.io/projects/games/from-shenzhen/)
-of a fictional Shenzhen. Click a district or use 1–7, drag to orbit, scroll or
-pinch to zoom, and click a numbered landmark to read its entry. Escape steps
-back. A URL ending in `#5` opens Futian CBD, and `#5-2` opens the Ping An tower.
+of a fictional Shenzhen in one continuous shaft. Choose 沿路下潜 to descend,
+then switch between 地铁 (metro) and 盘山公路 (road). Drag to look around,
+scroll or pinch to zoom. Space pauses the trip, W/S moves forward or back,
+and the slider scrubs the route. Select 进站 or 看城区 to visit the nearest
+district. The top, cutaway and skyline views are 全图, 剖面 and 沿线.
+Keys 1–7 select districts. A URL ending in `#5` opens Futian CBD,
+`#5-2` opens the Ping An tower and `#view-5` looks over the Ferris wheel.
 Visiting all seven districts unlocks the white whistle. Stamps are saved locally
 under `cmc-from-shenzhen-v1` when storage is available.
 
-The city meshes are generated from `projects/games/from-shenzhen/model.mjs`.
+In `projects/games/from-shenzhen/`, `route.mjs` defines a 500 m rim radius,
+platforms 56–800 m below the surface and two metre-based path length tables.
+The fictional rail and road routes are roughly 12.04 and 12.57 km long. The
+terrain, camera and vehicles share the same helical route. `world.mjs` builds
+the pit, streets and tunnel bores around the landmarks in `model.mjs`.
+Run `node --test tests/from-shenzhen.test.mjs` to check the geometry.
 The project reuses the MIT-licensed Three.js modules at
 `projects/games/rooftop-reunion/vendor/` and bundles a Ma Shan Zheng title
 subset under the SIL Open Font License. The WebP views are renders of the
@@ -184,6 +193,12 @@ Architectural references include the [North Station park](https://cgj.sz.gov.cn/
 [Futian civic axis](https://pnr.sz.gov.cn/attachment/1/1285/1285348/10537364.pdf#page=198),
 [Shenzhen Stock Exchange](https://www.oma.com/projects/shenzhen-stock-exchange)
 and [China Resources Tower](https://www.kpf.com/project/china-resources-tower).
+The surrounding landscape draws on [Luohu's skyline](https://pnr.sz.gov.cn/attachment/1/1285/1285348/10537364.pdf#page=170),
+[flowering highway interchanges](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tpxw/content/post_11196217.html),
+[Shenzhen's technology campuses](https://zjj.sz.gov.cn/xxgk/gzdt/content/post_12746366.html),
+[the Bay Glory wheel](https://cgj.sz.gov.cn/xsmh/gysz/twf/bhxx/content/post_10841313.html),
+[Yantian container terminals](https://www.sz.gov.cn/cn/xxgk/zfxxgj/zwdt/content/post_10469006.html)
+and [the Yantian waterfront trail](https://swj.sz.gov.cn/ztzl/swhjs/swllx/content/post_11742583.html).
 
 ## After-hours games and toys
 
