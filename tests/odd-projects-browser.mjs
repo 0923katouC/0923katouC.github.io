@@ -16,8 +16,9 @@ const viewports = [
 const pages = [
   { name: 'projects', path: '/projects.html', links: ['/projects/games/', '/projects/toys/', '/projects/ai/'], interact: switchDirectoryLanguage },
   { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/'], interact: switchDirectoryLanguage },
-  { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor', 'fog-letter'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
+  { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor', 'fog-letter', 'from-shenzhen'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
   { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
+  { name: 'from-shenzhen', path: '/projects/games/from-shenzhen/', interact: exploreShenzhen },
   { name: 'rooftop-reunion', path: '/projects/games/rooftop-reunion/', interact: exploreRooftop },
   { name: 'rain-reel', path: '/projects/games/rain-reel/', interact: investigate },
   { name: 'night-train', path: '/projects/games/night-train/', interact: dispatchTrain },
@@ -94,6 +95,31 @@ async function lightHarbor(page) {
   assert.match(await page.locator('#atlas-count').innerText(), /1 of 8/);
   await page.locator('[data-chart="harbor-mouth"]').click();
   assert.equal(await page.locator('#next').isVisible(), true);
+}
+
+async function exploreShenzhen(page) {
+  await page.locator('#loading').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#route button').count(), 7);
+  assert.equal(await page.locator('#city').isVisible(), true, 'The 3D renderer started');
+  await page.keyboard.press('5');
+  assert.equal(await page.locator('#name').innerText(), '福田 CBD');
+  await page.locator('#sights button').nth(1).click();
+  assert.equal(new URL(page.url()).hash, '#5-2');
+  assert.match(await page.locator('#caption').innerText(), /塔冠/);
+  await page.keyboard.press('Escape');
+  await page.locator('#all').click();
+  assert.equal(await page.locator('#map').getAttribute('data-mode'), 'overview');
+  for (const i of [2, 3, 4, 6, 7]) await page.keyboard.press(String(i));
+  assert.equal(await page.locator('#progress').innerText(), '7 / 7');
+  assert.match(await page.locator('#burden').innerText(), /强制上升/);
+  await page.locator('#down').click();
+  assert.match(await page.locator('#burden').innerText(), /化为牛马/);
+  await page.locator('#whistle').click();
+  assert.equal(await page.locator('#ending-title').innerText(), '双休');
+  await page.locator('#close').click();
+  await page.reload();
+  assert.equal(await page.locator('#progress').innerText(), '7 / 7');
+  assert.equal(await page.locator('#name').innerText(), '南山科技园');
 }
 
 async function exploreRooftop(page) {

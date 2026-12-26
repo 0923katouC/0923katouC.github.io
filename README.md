@@ -162,6 +162,29 @@ The game stores progress and unlocked illustrations under `cmc-fog-letter-v1`
 in the current browser. Run `node --test tests/fog-letter.test.mjs` to exercise
 all paths, puzzle answers, checkpoints and save restoration.
 
+## 来自深圳 · Made in Shenzhen
+
+[Explore the seven layers](https://0923katouC.github.io/projects/games/from-shenzhen/)
+of a fictional Shenzhen. Click a district or use 1–7, drag to orbit, scroll or
+pinch to zoom, and click a numbered landmark to read its entry. Escape steps
+back. A URL ending in `#5` opens Futian CBD, and `#5-2` opens the Ping An tower.
+Visiting all seven districts unlocks the white whistle. Stamps are saved locally
+under `cmc-from-shenzhen-v1` when storage is available.
+
+The city meshes are generated from `projects/games/from-shenzhen/model.mjs`.
+The project reuses the MIT-licensed Three.js modules at
+`projects/games/rooftop-reunion/vendor/` and bundles a Ma Shan Zheng title
+subset under the SIL Open Font License. The WebP views are renders of the
+same model for browsers without WebGL 2. The map compresses distances,
+imagines the old Baishizhou village and gives each district a fictional depth.
+
+Architectural references include the [North Station park](https://cgj.sz.gov.cn/xsmh/gysz/twf/etly/content/post_10841304.html),
+[old Baishizhou](https://www.sznews.com/photo/content/2017-06/19/content_16497076.htm),
+[Gangxia North skylight](https://www.sznews.com/news/content/2025-10/28/content_31727259.htm),
+[Futian civic axis](https://pnr.sz.gov.cn/attachment/1/1285/1285348/10537364.pdf#page=198),
+[Shenzhen Stock Exchange](https://www.oma.com/projects/shenzhen-stock-exchange)
+and [China Resources Tower](https://www.kpf.com/project/china-resources-tower).
+
 ## After-hours games and toys
 
 The Games collection also includes **末班列车调度室** (`night-train/`), ten
