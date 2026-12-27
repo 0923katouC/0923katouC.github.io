@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import {
   T,
   D,
@@ -22,13 +23,13 @@ import { build } from './ark.js';
 import { controlsUI } from './ui.js';
 const host = document.querySelector('.model-stage');
 const renderer = new T.WebGLRenderer({
-  antialias: true,
+  antialias: !economy,
   alpha: true,
   preserveDrawingBuffer: true,
   powerPreference: 'high-performance',
 });
 renderer.setClearColor(0, 0);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !economy;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -158,7 +159,7 @@ function starfield() {
 function resize() {
   const w = host.clientWidth,
     h = host.clientHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.68, Math.sqrt(3400000 / (w * h))));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.68, Math.sqrt((economy ? 350000 : 3400000) / (w * h))));
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -183,7 +184,7 @@ function render(high = true) {
   Object.assign(key.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
   key.shadow.camera.updateProjectionMatrix();
   renderer.shadowMap.needsUpdate = renderer.shadowMap.needsUpdate || high;
-  if (high) fx.frame(Math.min(56, Math.max(0.2, r * 0.0078)));
+  if (high && !economy) fx.frame(Math.min(56, Math.max(0.2, r * 0.0078)));
   else renderer.render(scene, camera);
 }
 function snap(az, alt, d, t = [0, 0, 0], fine = true) {

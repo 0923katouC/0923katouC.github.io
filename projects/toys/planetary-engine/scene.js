@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import {
   T,
   TAU,
@@ -72,7 +73,7 @@ export function init(host, bytes, { lite = false } = {}) {
   });
   r.toneMapping = T.ACESFilmicToneMapping;
   r.toneMappingExposure = 1.015;
-  r.shadowMap.enabled = true;
+  r.shadowMap.enabled = !economy;
   r.shadowMap.type = T.PCFSoftShadowMap;
   r.shadowMap.autoUpdate = false;
   r.domElement.id = 'model';
@@ -91,7 +92,12 @@ export function init(host, bytes, { lite = false } = {}) {
   scene.add(assembly);
   const syncLight = lighting(scene, r, lite),
     plume = flame(scene);
-  const fx = finish(r, scene, lite);
+  const fx = economy
+    ? (cam) => {
+        r.render(scene, cam);
+        return r.info.render;
+      }
+    : finish(r, scene, lite);
   const ortho = new T.OrthographicCamera(-32000, 32000, 16000, -16000, 2, 300000);
   const perspective = new T.PerspectiveCamera(34, 2, 6, 246000);
   let camera = ortho,

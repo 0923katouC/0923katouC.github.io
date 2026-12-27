@@ -174,9 +174,11 @@ body.clean .shelf,
   color: #ffcb7c;
   text-decoration: underline;
 }
+body.preview #backupView,
 body.failed #backupView {
   display: grid;
 }
+body.preview #viewerRoot > :not(#backupView),
 body.failed #viewerRoot > :not(#backupView) {
   visibility: hidden;
 }
@@ -350,5 +352,55 @@ body.failed #viewerRoot > :not(#backupView) {
   }
   #viewerRoot #app nav button {
     padding-inline: 5px;
+  }
+}
+
+#backupView[hidden] {
+  display: none;
+}
+#backupView p[hidden] {
+  display: none;
+}
+#previewAction {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 18px 0;
+}
+#previewAction strong {
+  font:
+    550 clamp(18px, 2.4vw, 29px) -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: #f1f8ff;
+}
+#previewAction p {
+  color: #b9cce0;
+  margin: 8px 0 16px;
+}
+#previewAction #open3D {
+  font:
+    560 14px -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: #0c1621;
+  background: #ffc577;
+  border: 0;
+  min-height: 42px;
+  padding: 8px 25px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+#previewAction #open3D:disabled {
+  opacity: 0.75;
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  body.preview #backupView {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 33%);
   }
 }

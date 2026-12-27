@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import {
   T,
   pi,
@@ -27,12 +28,12 @@ import { RoomEnvironment } from '../model-kit/render.js';
 const $ = (id) => document.getElementById(id),
   stage = $('stage');
 const renderer = new T.WebGLRenderer({
-  antialias: true,
+  antialias: !economy,
   alpha: true,
   preserveDrawingBuffer: true,
   powerPreference: 'high-performance',
 });
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !economy;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.89;
@@ -106,7 +107,9 @@ const fx = makeAO(renderer, scene, camera);
 function resize() {
   let w = stage.clientWidth,
     h = stage.clientHeight;
-  renderer.setPixelRatio(Math.min(1.65, devicePixelRatio, Math.sqrt(2800000 / Math.max(1, w * h))));
+  renderer.setPixelRatio(
+    Math.min(1.65, devicePixelRatio, Math.sqrt((economy ? 350000 : 2800000) / Math.max(1, w * h)))
+  );
   renderer.setSize(w, h);
   fx.setPixelRatio(renderer.getPixelRatio());
   fx.setSize(w, h);
@@ -116,7 +119,8 @@ function resize() {
 const lightJets = exhaust(scene);
 function render() {
   lightJets();
-  fx.render();
+  if (economy) renderer.render(scene, camera);
+  else fx.render();
 }
 window.sev = {
   three: T,

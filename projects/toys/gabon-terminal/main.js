@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import { T, D, v, assets, ropes, engine } from './works.js';
 import { foundation, mainTowers } from './foundation.js';
 import { bays, updateShips, details, manifest, deckHeight } from './bays.js';
@@ -11,7 +12,7 @@ import { start } from './controls.js';
 const stage = document.querySelector('.model-stage');
 async function boot() {
   const renderer = new T.WebGLRenderer({
-    antialias: true,
+    antialias: !economy,
     logarithmicDepthBuffer: true,
     powerPreference: 'high-performance',
     preserveDrawingBuffer: true,
@@ -19,7 +20,7 @@ async function boot() {
   stage.prepend(renderer.domElement);
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !economy;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   const camera = new T.PerspectiveCamera(39, 1, 0.45, 337000),
@@ -68,14 +69,16 @@ async function boot() {
     air.plumes.visible = ropes.visible && altitude < 4900;
     // The comparative view spans tens of kilometres. The near-field AO pass
     // would introduce false edges around the horizon and the luminous exhaust.
-    if (fine && engine.visible)
+    if (fine && !economy && engine.visible)
       fx.frame(Math.min(92, Math.max(3.1, (camera.position.length() - 445) * 0.019)));
     else renderer.render(scene, camera);
   }
   function resize() {
     let w = stage.clientWidth,
       h = stage.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(3050000 / (w * h))));
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, 1.65, Math.sqrt((economy ? 350000 : 3050000) / (w * h)))
+    );
     renderer.setSize(w, h);
     fx.size(renderer.domElement.width, renderer.domElement.height);
     camera.aspect = w / h;

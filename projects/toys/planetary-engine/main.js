@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import { init, defaults, presets } from './scene.js';
 import {
   dimensions,
@@ -171,7 +172,8 @@ function guides(lab, host) {
 async function start() {
   const host = $('stage'),
     notice = $('note'),
-    small = matchMedia('(pointer:coarse),(max-width:820px)').matches || navigator.deviceMemory <= 4;
+    small =
+      economy || matchMedia('(pointer:coarse),(max-width:820px)').matches || navigator.deviceMemory <= 4;
   for (const b of all('[data-i]')) b.insertAdjacentHTML('afterbegin', sprite(b.dataset.i));
   const bytes = await getData();
   await frame();
@@ -190,7 +192,7 @@ async function start() {
   let marksKey = '',
     resume = false,
     saved;
-  const lowMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const lowMotion = economy || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const unitNames = sectionNames.map((x) => x[1]).concat('珠穆朗玛峰');
   function note(t) {
     clearTimeout(toastID);
@@ -293,6 +295,7 @@ async function start() {
     stop();
     saved = null;
     Object.assign(q, defaults());
+    if (lowMotion) q.vehicles = false;
     preset('both', false);
   }
   function isolate(i) {
@@ -567,7 +570,11 @@ async function start() {
     let w = host.clientWidth,
       h = host.clientHeight;
     if (!w || !h) return;
-    const px = Math.min(devicePixelRatio, small ? 1.6 : 2, Math.sqrt((small ? 1270000 : 3250000) / (w * h)));
+    const px = Math.min(
+      devicePixelRatio,
+      small ? 1.6 : 2,
+      Math.sqrt((economy ? 350000 : small ? 1270000 : 3250000) / (w * h))
+    );
     lab.resize(w, h, px);
     marksKey = '';
     invalidate();
@@ -579,7 +586,7 @@ async function start() {
   function draw(now) {
     raf = 0;
     if (document.hidden || manual) return;
-    const dt = last ? clamp((now - last) / 1000, 0, 0.13) : 0;
+    const dt = last ? clamp((now - last) / 1000, 0, economy ? 2 : 0.13) : 0;
     last = now;
     if (automatic) {
       program = Math.min(36, program + dt);
@@ -597,12 +604,14 @@ async function start() {
         automatic = false;
         program = 0;
         moment = -1;
+        if (lowMotion) q.vehicles = false;
         ui();
       }
     }
     let active =
       q.engine &&
-      ((q.power > 0.002 && (q.solo < 0 || q.solo === 7)) || (q.vehicles && (q.solo < 0 || q.solo === 4)));
+      ((!lowMotion && q.power > 0.002 && (q.solo < 0 || q.solo === 7)) ||
+        (q.vehicles && (q.solo < 0 || q.solo === 4)));
     if (active || dirty || lab.moving || automatic) {
       q.time += dt;
       q.spin += dt * (q.power * 0.32);
@@ -631,6 +640,7 @@ async function start() {
   resize();
   reset();
   lab.tick();
+  dirty = false;
   guides(lab, host);
   const info = lab.describe();
   $('stats').textContent =

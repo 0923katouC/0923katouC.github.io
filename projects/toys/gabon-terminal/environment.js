@@ -1,9 +1,11 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import { T, PI, v, xz, mix, random, map, coast, geo } from './works.js';
 
 import { Water } from '../model-kit/render.js';
 export const sun = v(-0.77, 0.726, -0.34).normalize();
 const media = new URL('../../pond/space-elevator/media/', import.meta.url);
 const small =
+  economy ||
   matchMedia('(pointer: coarse),(max-width:820px)').matches ||
   navigator.deviceMemory <= 4 ||
   navigator.connection?.saveData;

@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import { T, D, PI, TAU, cradle, group, Forge, use, halo, v, around } from './base.js';
 import { blend, clamp, interpolate, SUMMIT, EARTH_RADIUS } from './scale.mjs';
 // The summit cell is surveyed separately. All other cells change by at most
@@ -54,7 +55,7 @@ export function mountain(bytes, lite = false) {
     ? new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2)
     : new Uint16Array(bytes);
   if (dem.length !== (N + 1) ** 2) throw Error('Height field unavailable');
-  const step = lite ? 2 : 1,
+  const step = economy ? 4 : lite ? 2 : 1,
     n = N / step,
     w = n + 1,
     count = w * w;

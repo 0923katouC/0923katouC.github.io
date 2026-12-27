@@ -1,3 +1,4 @@
+const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
 import {
   T,
   PI,
@@ -24,13 +25,13 @@ import { controlsUI } from './orbit-ui.js';
 export function startStation(nav, build) {
   const host = document.querySelector('.model-stage');
   const renderer = new T.WebGLRenderer({
-    antialias: true,
+    antialias: !economy,
     alpha: true,
     preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   });
   renderer.setClearColor(0, 0);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !economy;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -174,7 +175,9 @@ export function startStation(nav, build) {
   function resize() {
     const w = host.clientWidth,
       h = host.clientHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.68, Math.sqrt(3400000 / (w * h))));
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, 1.68, Math.sqrt((economy ? 350000 : 3400000) / (w * h)))
+    );
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -204,7 +207,7 @@ export function startStation(nav, build) {
     Object.assign(key.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius });
     key.shadow.camera.updateProjectionMatrix();
     renderer.shadowMap.needsUpdate = high;
-    if (high) fx.frame(Math.min(18, Math.max(0.24, r * 0.0064)));
+    if (high && !economy) fx.frame(Math.min(18, Math.max(0.24, r * 0.0064)));
     else renderer.render(scene, camera);
   }
   function snap(az, alt, d, t = [0, 0, 0], fine = true) {
