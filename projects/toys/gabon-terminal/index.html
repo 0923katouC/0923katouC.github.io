@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#08121e">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="description" content="GABON">
+    <link rel="canonical" href="https://0923katouC.github.io/projects/toys/gabon-terminal/">
+    <meta property="og:title" content="太空电梯始发站 · 小玩具">
+    <meta property="og:description" content="GABON">
+    <meta property="og:url" content="https://0923katouC.github.io/projects/toys/gabon-terminal/">
+    <meta property="og:image" content="https://0923katouC.github.io/projects/toys/gabon-terminal/cover.webp">
+    <title>太空电梯始发站 | CMC 小玩具</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+    <link rel="stylesheet" href="./view.css">
+    <link rel="stylesheet" href="../model-kit/shelf.css">
+    <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.module.min.js">
+    <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.core.min.js">
+    <script type="module" src="../model-kit/shelf.js"></script>
+  </head>
+  <body class="ui-page glass-ui project-app project-dark project-shell">
+    <a class="skip-link" href="#viewerRoot" data-zh="跳到模型" data-en="Skip to model">跳到模型</a>
+    <div class="site-header shelf" role="banner">
+     <div class="container nav-wrap">
+      <div class="nav-brand">
+        <a class="site-title" href="/">CMC</a>
+        <a class="back-link project-back shelf-back" href="/projects/toys/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="小玩具" data-en="Little Toys">小玩具</span></a>
+      </div>
+      <div class="shelf-tabs">
+        <a href="/projects/toys/planetary-engine/" data-page="0"><span class="sn">01</span><span data-zh="发动机" data-en="Engine">发动机</span></a>
+        <a href="/projects/toys/elevator-cabin/" data-page="1"><span class="sn">02</span><span data-zh="轿厢" data-en="Cabin">轿厢</span></a>
+        <a href="/projects/toys/gabon-terminal/" data-page="2" aria-current="page"><span class="sn">03</span><span data-zh="始发站" data-en="Terminal">始发站</span></a>
+        <a href="/projects/toys/navigator/" data-page="3"><span class="sn">04</span><span data-zh="领航员" data-en="Navigator">领航员</span></a>
+        <a href="/projects/toys/ark/" data-page="4"><span class="sn">05</span><span data-zh="方舟" data-en="Ark">方舟</span></a>
+        <a href="/projects/toys/counterweight/" data-page="5"><span class="sn">06</span><span data-zh="配重站" data-en="Ballast">配重站</span></a>
+      </div>
+      <div class="shelf-compact">
+        <a href="/projects/toys/elevator-cabin/" aria-label="上一个模型">‹</a>
+        <label><select id="viewerMenu" aria-label="切换模型">
+          <option value="0" data-zh="01　发动机" data-en="01  Engine">01　发动机</option>
+          <option value="1" data-zh="02　轿厢" data-en="02  Cabin">02　轿厢</option>
+          <option value="2" selected data-zh="03　始发站" data-en="03  Terminal">03　始发站</option>
+          <option value="3" data-zh="04　领航员" data-en="04  Navigator">04　领航员</option>
+          <option value="4" data-zh="05　方舟" data-en="05  Ark">05　方舟</option>
+          <option value="5" data-zh="06　配重站" data-en="06  Ballast">06　配重站</option>
+          <option value="flight" data-zh="全程飞行 ↗" data-en="Full flight ↗">全程飞行 ↗</option>
+        </select></label>
+        <a href="/projects/toys/navigator/" aria-label="下一个模型">›</a>
+      </div>
+      <a class="tour" href="/projects/pond/space-elevator/" data-zh="全程飞行 ↗" data-en="Full flight ↗">全程飞行 ↗</a>
+      <div role="navigation" class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </div>
+     </div>
+    </div>
+    <main id="viewerRoot" lang="zh-CN" tabindex="-1">
+      <div class="model-stage"></div>
+    <div id="header">
+      <div id="brand">
+        <svg viewBox="0 0 74 40" aria-hidden="true">
+          <g fill="currentColor" stroke="none">
+            <path
+              d="M0 10H19L17 14H5ZM6 16H17V20H11ZM12 22H17L19 26H17ZM74 10H55L57 14H69ZM68 16H57V20H63ZM62 22H57L55 26H57Z"
+            />
+            <circle cx="37" cy="20" r="18" />
+          </g>
+          <g stroke="#2f4252" stroke-width="1.2">
+            <path d="M37 4V35M23 30Q36 25 36 12M51 30Q38 25 38 12M28 34Q32 27 37 27T46 34M33 35L37 22 41 35" />
+            <circle fill="#2f4252" cx="37" cy="10" r="1.9" />
+          </g>
+        </svg>
+        <div>
+          <h1>太空电梯始发站</h1>
+          <small>GABON　/　LIBREVILLE　·　UEG</small>
+        </div>
+      </div>
+      <div id="tools">
+        <button id="toggle" title="选择轿厢泊位" aria-expanded="true">
+          <i class="signal"></i>9 / 9 待命<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg>
+        </button>
+        <button id="guide" aria-label="设计与操作" title="设计与操作">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 10v7M12 7.1v.1" />
+          </svg>
+        </button>
+        <button id="full" aria-label="切换全屏" title="切换全屏">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M21 15v6h-6" /></svg>
+        </button>
+      </div>
+    </div>
+    <aside id="fleet" class="glass">
+      <div class="row">
+        <h2>待命轿厢</h2>
+        <small>SEV / 01–09</small>
+      </div>
+      <div id="slots"></div>
+      <button id="fleetView">
+        查看全部泊位<svg viewBox="0 0 24 24"><path d="M4 12h16M15 7l5 5-5 5" /></svg>
+      </button>
+    </aside>
+    <div id="tags"></div>
+    <div id="zones" class="glass" hidden>
+      <button data-zone="estuary">利伯维尔</button><button data-zone="aerial">加蓬河口</button
+      ><button data-zone="engine">试验机</button><button data-zone="drive">发动机同框</button>
+    </div>
+    <div id="caption">
+      <div class="eng" id="identifier"></div>
+      <h2 id="sceneTitle"></h2>
+      <div id="height"></div>
+    </div>
+    <nav class="glass">
+      <button data-cam="station">总览</button><button data-cam="deck">发射区</button
+      ><button data-cam="berths">九舱俯视</button><button data-cam="port">港区</button
+      ><button data-cam="estuary">海岸</button><i></i>
+      <button id="pilot" title="切换为自由漫游">
+        <svg viewBox="0 0 24 24"><path d="m3 12 18-9-7 18-3-8Z" /></svg>漫游
+      </button>
+    </nav>
+    <div id="hint"></div>
+    <div id="orbit">
+      <div id="heading">
+        <div>
+          <span>N</span
+          ><svg viewBox="0 0 16 24">
+            <path fill="#f3ae54" d="M1 12 8 1l7 11-7-2Z" />
+            <path fill="#e1e4e5" d="M1 12l7 2 7-2-7 11Z" />
+          </svg>
+        </div>
+      </div>
+      <div id="zoom" class="glass">
+        <button id="minus" aria-label="拉远" title="拉远">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+        </button>
+        <button id="plus" aria-label="拉近" title="拉近">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
+        </button>
+        <button id="reset" aria-label="复位" title="复位 R">
+          <svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7" /></svg>
+        </button>
+      </div>
+    </div>
+    <div id="flykeys" class="glass" hidden></div>
+    <div id="load">正在装配加蓬始发站…</div>
+    <dialog id="about">
+      <div class="row">
+        <h2>加蓬太空电梯始发站</h2>
+        <button id="close" title="关闭">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <h3>观察与漫游</h3>
+      <p>点「海岸」后选「发动机同框」，在试验机的位置换入高 11,000 米、底盘直径 30 公里的推进型，和海上始发站作同尺度对照。此处只比较体量，位置为演示设定。返回「总览」会恢复原布置。</p>
+      <p>
+        拖动旋转，右键平移，滚轮或双指缩放。点击待命编号定位轿厢。九舱俯视会临时隐藏主塔、发射塔及缆索，点击标记恢复完整结构。
+      </p>
+      <p>
+        按 F 或点“漫游”，拖动改变朝向。W、S 前后移动，A、D 横移，Q 下降，E 升高。按住 Shift
+        加速。自由镜头以站心为中心，水平半径 7.5 公里，可穿过模型查看结构。按 1 至 9 可直接转到对应泊位，R 复位。
+      </p>
+      <h3>还原依据</h3>
+      <p>
+        <a href="https://www.gcores.com/articles/161691" target="_blank" rel="noreferrer"
+          >电影《流浪地球 2》美术设定</a
+        >给出三座主塔、十二组发射塔、九部轿厢及 216
+        根导缆。站区按概念图拟合，塔间距、附属建筑、城市和远处试验机为建模推定。只保留靠近地表的缆索段。
+      </p>
+      <h3>区域数据</h3>
+      <p>
+        地形覆盖约 328 × 328
+        公里。分类数据经着色后与高程合成，近岸结合电影设定重建。航空视角使用不同精度的场景层次。
+      </p>
+      <span class="data"
+        >©
+        <a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noreferrer">ESA WorldCover</a>
+        project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium ·
+        CC BY 4.0<br />
+        <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noreferrer">Terrain Tiles</a> —
+        Mapzen / SRTM / GMTED / ETOPO ·
+        <a href="https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky" target="_blank" rel="noreferrer"
+          >Poly Haven</a
+        >
+        — Greg Zaal &amp; Jarod Guest · CC0</span
+      >
+    </dialog>
+      <div id="backupView" hidden>
+        <p>此处显示模型预览。三维交互需要支持 WebGL 2 的浏览器和图形加速。<a href="./">重新加载</a></p>
+      </div>
+      <noscript>请启用 JavaScript，或<a href="./cover.webp">查看模型预览</a>。</noscript>
+    </main>
+  </body>
+</html>

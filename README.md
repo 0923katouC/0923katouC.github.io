@@ -244,7 +244,7 @@ blueprints, favorites, reproducible links and downloadable SVG posters.
 Radio audio begins only after an explicit Play action and pauses when the page
 becomes hidden. Returning to the page does not resume it automatically.
 
-Each project keeps its application code and illustration in its own directory.
+The radio and invention generator each keep their code and illustrations in their own directory.
 They use native browser features, require no build step or third-party scripts,
 and store progress or favorites only in the current browser. Blocked storage
 does not prevent the current session from working. The bilingual collection
@@ -258,6 +258,35 @@ site, and exercises desktop and mobile pages in headless Chromium. It uploads
 screenshots and a JSON report as a GitHub Actions artifact. The application
 pages themselves have no npm dependencies.
 
+
+### The Wandering Earth · Engineering models
+
+[Six interactive viewers](https://0923katouC.github.io/projects/toys/#planetary-models)
+share navigation, the site's Three.js r180 distribution and locally hosted rendering
+passes. Each model loads in its own page. The controls include assemblies, cutaways,
+individual motion controls and flight around Gabon. The terminal's coastal menu
+can place the propulsion engine and the launch station at the same scale. This
+comparison is a layout study.
+
+The [planetary engine](https://0923katouC.github.io/projects/toys/planetary-engine/)
+has a selectable 11,000 m propulsion configuration and an 8,614 m steering
+configuration. The elevation view uses an orthographic camera and a common zero
+plane, excluding exhaust. The two versions share an interpretive mechanical design.
+See the in-viewer notes for the film and visual-effects references.
+
+The Everest section samples four Copernicus GLO-30 tiles around the summit.
+A local correction falls to zero 600 m from the peak. The cylindrical stand
+represents elevations below 4,000 m. [Copernicus Digital Elevation Model
+(DEM)](https://registry.opendata.aws/copernicus-dem/) accessed 2026-12-27.
+Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the
+European Union and ESA; all rights reserved.
+
+Run `node --test tests/planetary-models.test.mjs` for the six links, survey grid,
+physical dimensions, and joint demonstration. The viewer modules run directly
+on static hosting. The shared `model-kit/render.js` contains the Three.js r180
+postprocessing passes, RoomEnvironment and Water, with its MIT license in that
+directory.
 
 ## Pond experiment 002: The Orbit Atlas
 

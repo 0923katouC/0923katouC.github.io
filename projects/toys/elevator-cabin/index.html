@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#08121e">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="description" content="SEV-03">
+    <link rel="canonical" href="https://0923katouC.github.io/projects/toys/elevator-cabin/">
+    <meta property="og:title" content="太空电梯轿厢 · 小玩具">
+    <meta property="og:description" content="SEV-03">
+    <meta property="og:url" content="https://0923katouC.github.io/projects/toys/elevator-cabin/">
+    <meta property="og:image" content="https://0923katouC.github.io/projects/toys/elevator-cabin/cover.webp">
+    <title>太空电梯轿厢 | CMC 小玩具</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+    <link rel="stylesheet" href="./view.css">
+    <link rel="stylesheet" href="../model-kit/shelf.css">
+    <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.module.min.js">
+    <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.core.min.js">
+    <script type="module" src="../model-kit/shelf.js"></script>
+  </head>
+  <body class="ui-page glass-ui project-app project-dark project-shell">
+    <a class="skip-link" href="#viewerRoot" data-zh="跳到模型" data-en="Skip to model">跳到模型</a>
+    <div class="site-header shelf" role="banner">
+     <div class="container nav-wrap">
+      <div class="nav-brand">
+        <a class="site-title" href="/">CMC</a>
+        <a class="back-link project-back shelf-back" href="/projects/toys/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="小玩具" data-en="Little Toys">小玩具</span></a>
+      </div>
+      <div class="shelf-tabs">
+        <a href="/projects/toys/planetary-engine/" data-page="0"><span class="sn">01</span><span data-zh="发动机" data-en="Engine">发动机</span></a>
+        <a href="/projects/toys/elevator-cabin/" data-page="1" aria-current="page"><span class="sn">02</span><span data-zh="轿厢" data-en="Cabin">轿厢</span></a>
+        <a href="/projects/toys/gabon-terminal/" data-page="2"><span class="sn">03</span><span data-zh="始发站" data-en="Terminal">始发站</span></a>
+        <a href="/projects/toys/navigator/" data-page="3"><span class="sn">04</span><span data-zh="领航员" data-en="Navigator">领航员</span></a>
+        <a href="/projects/toys/ark/" data-page="4"><span class="sn">05</span><span data-zh="方舟" data-en="Ark">方舟</span></a>
+        <a href="/projects/toys/counterweight/" data-page="5"><span class="sn">06</span><span data-zh="配重站" data-en="Ballast">配重站</span></a>
+      </div>
+      <div class="shelf-compact">
+        <a href="/projects/toys/planetary-engine/" aria-label="上一个模型">‹</a>
+        <label><select id="viewerMenu" aria-label="切换模型">
+          <option value="0" data-zh="01　发动机" data-en="01  Engine">01　发动机</option>
+          <option value="1" selected data-zh="02　轿厢" data-en="02  Cabin">02　轿厢</option>
+          <option value="2" data-zh="03　始发站" data-en="03  Terminal">03　始发站</option>
+          <option value="3" data-zh="04　领航员" data-en="04  Navigator">04　领航员</option>
+          <option value="4" data-zh="05　方舟" data-en="05  Ark">05　方舟</option>
+          <option value="5" data-zh="06　配重站" data-en="06  Ballast">06　配重站</option>
+          <option value="flight" data-zh="全程飞行 ↗" data-en="Full flight ↗">全程飞行 ↗</option>
+        </select></label>
+        <a href="/projects/toys/gabon-terminal/" aria-label="下一个模型">›</a>
+      </div>
+      <a class="tour" href="/projects/pond/space-elevator/" data-zh="全程飞行 ↗" data-en="Full flight ↗">全程飞行 ↗</a>
+      <div role="navigation" class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </div>
+     </div>
+    </div>
+    <main id="viewerRoot" lang="zh-CN" tabindex="-1">
+      <div id="app">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 74 40" aria-hidden="true">
+            <g fill="currentColor" stroke="none">
+              <path
+                d="M0 10H19L17 14H5ZM6 16H17V20H11ZM12 22H17L19 26H17ZM74 10H55L57 14H69ZM68 16H57V20H63ZM62 22H57L55 26H57Z"
+              />
+              <circle cx="37" cy="20" r="18" />
+            </g>
+            <g stroke="white">
+              <path d="M37 4V35M23 30Q36 25 36 12M51 30Q38 25 38 12M28 34Q32 27 37 27T46 34M33 35L37 22 41 35" />
+              <circle fill="white" cx="37" cy="10" r="1.9" />
+            </g>
+          </svg>
+          <h1>太空电梯轿厢</h1>
+          <span class="design">SEV-03</span>
+        </div>
+        <div class="tools">
+          <button id="reset" title="复位视角和全部机构" data-svg="reset"><span>复位</span></button
+          ><button id="refs" title="参考资料及还原范围" data-svg="info"><span>设计依据</span></button>
+          <div class="spacer"></div>
+          <button id="full" class="square" title="切换全屏" data-svg="full"></button>
+        </div>
+      </header>
+      <div class="model-stage" id="stage">
+        <div id="busy">正在装配轿厢…</div>
+        <div class="nav" aria-label="装配模式">
+          <button data-mode="all" class="on" data-svg="cube">总装</button
+          ><button data-mode="split" data-svg="layers">分解</button
+          ><button data-mode="cut" data-svg="cut">舱内</button>
+        </div>
+        <div id="explode" hidden>
+          <span>分解距离</span
+          ><input aria-label="分解距离" type="range" id="separate" min="0" max="100" value="100" /><output
+            id="ratio"
+            >100%</output
+          >
+        </div>
+        <button id="chip" data-svg="lead" title="显示导缆套中的短缆样段">导缆示意</button>
+        <div id="inspect" hidden>
+          <div><strong></strong> <small></small></div>
+          <button id="focus">单独查看</button><button id="clear" data-svg="x" title="结束选取"></button>
+        </div>
+        <svg id="axis" viewBox="0 0 76 76"></svg>
+        <div id="hint">拖动旋转　·　滚轮缩放　·　右键平移　·　单击选择部件</div>
+        <div id="viewnav" class="view" aria-label="视角"></div>
+        <div id="zoom">
+          <button id="out" data-svg="minus" title="缩小"></button><span>100%</span
+          ><button id="in" data-svg="plus" title="放大"></button>
+        </div>
+      </div>
+      <aside>
+        <div class="asidehead">
+          <div class="row">
+            <h2>机构控制</h2>
+            <div class="line">
+              <button id="demo" data-svg="play"><span>联动演示</span></button
+              ><button id="mini" data-svg="down" title="折叠控制区"></button>
+            </div>
+          </div>
+          <p id="bartext">点名称定位，拖动滑块或按右侧按钮操作。</p>
+        </div>
+        <div id="controls" class="controls"></div>
+        <div id="note">
+          <div class="row"><b>冰盾机构</b><span class="grade ok">动态演示</span></div>
+          <p>主框下移，四组冷却翼外展。翼端和中央框的六片网格减速板随后翻出。</p>
+        </div>
+      </aside>
+    </div>
+    <dialog id="sources">
+      <div class="row">
+        <h2>设计依据</h2>
+        <button id="close" data-svg="x" title="关闭"></button>
+      </div>
+      <p>
+        《流浪地球 2》太空电梯轿厢的独立三维重建。外形、涂装、窗带、四角推进器和导缆套参考<a
+          href="https://www.gcores.com/articles/161691"
+          target="_blank"
+          rel="noreferrer"
+          >电影流浪地球发布的美术设定</a
+        >中，王志坚的外观定稿与 0800 的三维效果图。
+      </p>
+      <p>
+        <b>动作依据</b>　冰盾按设定集三段动态演示重建。顶部盖板和扰流板依据收放两态补间。<a
+          href="https://cinehello.com/stream/immerse/147745"
+          target="_blank"
+          rel="noreferrer"
+          >视效团队的制作说明</a
+        >确认先熄火再接驳。此处只展示轿厢侧接口，未加入站端吸盘。
+      </p>
+      <p>
+        <b>结构推定</b
+        >　尺寸、盖板折法、铰链和推杆行程、舱内布置及运动路径按公开图推定。座位数、货盘数和演示时长供模型查看。冰盾只展示机械支架。导缆示意仅用于核对套筒位置。
+      </p>
+      <p>
+        <b>操作</b>　单击模型选择部件，双击单独查看。按 Esc 取消选择，R
+        复位。按空格开始或暂停机构演示。触屏双指可缩放和平移。
+      </p>
+      <div class="foot" id="metrics"></div>
+    </dialog>
+      <div id="backupView" hidden>
+        <p>此处显示模型预览。三维交互需要支持 WebGL 2 的浏览器和图形加速。<a href="./">重新加载</a></p>
+      </div>
+      <noscript>请启用 JavaScript，或<a href="./cover.webp">查看模型预览</a>。</noscript>
+    </main>
+  </body>
+</html>

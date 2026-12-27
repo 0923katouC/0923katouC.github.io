@@ -1,0 +1,354 @@
+/* Use the website's fixed header and let the canvas fill the remaining height. */
+body.ui-page.project-dark {
+  --ui-header-tint: rgba(6, 15, 26, 0.98);
+  --line: #d4e7ff26;
+}
+#viewerRoot {
+  position: absolute;
+  inset: var(--ui-header-space, 67px) 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  outline: none;
+}
+body.clean #viewerRoot,
+:fullscreen #viewerRoot {
+  top: 0;
+}
+body.clean .shelf,
+:fullscreen .shelf {
+  display: none;
+}
+.shelf .nav-wrap {
+  width: calc(100% - clamp(30px, 4vw, 76px));
+  max-width: 1720px;
+  gap: 14px;
+}
+.shelf .nav-brand {
+  gap: 12px;
+}
+.shelf .site-title,
+.shelf .shelf-back,
+.shelf a {
+  text-decoration: none;
+}
+.shelf .site-title {
+  font-size: 17px;
+}
+.shelf .shelf-tabs,
+.shelf-tabs a,
+.shelf-compact a,
+.shelf a.tour {
+  display: flex;
+  align-items: center;
+}
+.shelf a:focus-visible,
+.shelf select:focus-visible {
+  outline: 2px solid #ffc579;
+  outline-offset: 2px;
+}
+.shelf-tabs a,
+.shelf-compact a,
+.shelf a.tour {
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 clamp(8px, 0.74vw, 14px);
+  border-radius: 6px;
+  color: #c2d3e4;
+  text-decoration: none;
+  white-space: nowrap;
+  font:
+    13px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+}
+.shelf-tabs a:hover,
+.shelf a.tour:hover,
+.shelf-compact a:hover {
+  background: #34445665;
+  color: white;
+}
+.shelf-tabs a[aria-current='page'] {
+  background: #d7eaff1a;
+  color: #fff;
+}
+.shelf-tabs a[aria-current='page']::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffbd67;
+}
+.shelf a.tour {
+  color: #ffca83;
+  padding: 0 6px;
+}
+.shelf .sn {
+  font:
+    10px 'SF Mono',
+    Menlo,
+    monospace;
+  color: #a3b6c9;
+}
+.shelf-tabs a[aria-current='page'] .sn,
+.shelf .shelf-compact {
+  display: none;
+}
+.shelf .shelf-compact select {
+  font:
+    500 13px/1.2 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  outline-offset: 1px;
+  appearance: none;
+  color: #edf3fa;
+  border-radius: 6px;
+  border: 1px solid #afc5db3b;
+  background: transparent;
+  padding: 0 21px 0 9px;
+  height: 32px;
+  min-width: 107px;
+  max-width: 138px;
+  cursor: pointer;
+}
+.shelf-compact label {
+  position: relative;
+}
+.shelf-compact label:after {
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: 39%;
+  width: 5px;
+  height: 5px;
+  border-bottom: 1px solid #ced6db;
+  border-right: 1px solid #ced6db;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.shelf .shelf-compact option {
+  color: black;
+  background: white;
+}
+.shelf .shelf-compact a {
+  font-size: 21px;
+  padding: 0 9px;
+}
+.shelf .main-nav {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+#backupView {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: #0a1421;
+  z-index: 76;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  padding: 16px 3vw;
+  color: #eaf2fd;
+  text-align: center;
+}
+#backupView img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+#backupView p {
+  font:
+    14px/1.8 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  margin: 16px 0;
+}
+#backupView a {
+  color: #ffcb7c;
+  text-decoration: underline;
+}
+body.failed #backupView {
+  display: grid;
+}
+body.failed #viewerRoot > :not(#backupView) {
+  visibility: hidden;
+}
+@media (max-width: 1450px) {
+  .shelf .sn {
+    display: none;
+  }
+}
+@media (max-width: 1270px) {
+  .shelf .shelf-tabs {
+    display: none;
+  }
+  .shelf .shelf-compact {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+  }
+}
+@media (max-width: 1050px) {
+  .shelf a.tour {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .shelf .nav-wrap {
+    width: calc(100% - 32px);
+    gap: 5px;
+    padding-block: 7px;
+  }
+  .shelf .shelf-compact {
+    position: absolute;
+    right: 3px;
+    top: 6px;
+  }
+  .shelf a.tour {
+    display: flex;
+    position: absolute;
+    right: 205px;
+    top: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .shelf .nav-wrap {
+    padding-block: 5px;
+    gap: 2px;
+    width: calc(100% - 24px);
+  }
+  .shelf .shelf-compact {
+    right: 52px;
+    top: 6px;
+  }
+  .shelf a.tour {
+    display: none;
+  }
+  .shelf .shelf-compact select {
+    font-size: 12px;
+    width: 100px;
+    min-width: 0;
+    height: 30px;
+  }
+  .shelf .shelf-compact a {
+    padding: 0 6px;
+  }
+  .shelf .nav-brand {
+    gap: 8px;
+  }
+}
+@media (max-width: 395px) {
+  .shelf .shelf-compact a {
+    display: none;
+  }
+  .shelf .shelf-compact {
+    top: 8px;
+    right: 50px;
+  }
+}
+@media (max-width: 352px) {
+  .shelf .shelf-compact select {
+    width: 87px;
+    font-size: 11px;
+  }
+  .shelf .nav-brand {
+    gap: 4px;
+  }
+  .shelf .site-title {
+    font-size: 14px;
+  }
+  body.glass-ui .shelf a.project-back {
+    padding: 3px 6px;
+    font-size: 12px;
+    gap: 4px;
+    min-height: 28px;
+  }
+  .shelf .shelf-compact {
+    right: 46px;
+  }
+}
+@media (max-height: 490px) and (min-width: 610px) {
+  .shelf .nav-wrap {
+    flex-direction: row;
+    align-items: center;
+    min-height: 41px;
+    padding-block: 3px;
+  }
+  .shelf a.tour {
+    display: none;
+  }
+  .shelf .shelf-compact {
+    position: static;
+    display: flex;
+  }
+  .shelf .shelf-compact a {
+    display: none;
+  }
+  .shelf .shelf-compact select {
+    width: 99px;
+    min-width: 0;
+    height: 30px;
+    font-size: 12px;
+  }
+  .shelf .main-nav {
+    width: auto;
+    gap: 1px;
+  }
+  .shelf .main-nav .lang-switch {
+    position: static;
+  }
+  body.glass-ui .shelf .main-nav :is(a, .lang-switch),
+  body.glass-ui .shelf a.project-back {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 4px 7px;
+  }
+}
+
+@media (max-width: 440px) {
+  #viewerRoot #app header .line {
+    min-width: 0;
+    flex: 1;
+    padding-right: 6px;
+  }
+  #viewerRoot #app header .line > div {
+    min-width: 0;
+  }
+  #viewerRoot #app header .actions {
+    flex-shrink: 0;
+  }
+  #viewerRoot #app header .english {
+    max-width: 100%;
+  }
+  #viewerRoot #app header .line h1 {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 358px) {
+  #viewerRoot #app header {
+    padding-inline: 9px;
+  }
+  #viewerRoot #app header #logo {
+    width: 23px;
+    height: 29px;
+  }
+  #viewerRoot #app header .actions {
+    gap: 2px;
+  }
+  #viewerRoot #app header .actions button {
+    padding-inline: 3px;
+  }
+  #viewerRoot #app header .line h1 {
+    font-size: 14px;
+  }
+  #viewerRoot #app nav button {
+    padding-inline: 5px;
+  }
+}

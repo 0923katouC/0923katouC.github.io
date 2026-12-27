@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#08121e">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="description" content="TWO VARIANTS">
+    <link rel="canonical" href="https://0923katouC.github.io/projects/toys/planetary-engine/">
+    <meta property="og:title" content="行星发动机与珠峰 · 小玩具">
+    <meta property="og:description" content="TWO VARIANTS">
+    <meta property="og:url" content="https://0923katouC.github.io/projects/toys/planetary-engine/">
+    <meta property="og:image" content="https://0923katouC.github.io/projects/toys/planetary-engine/cover.webp">
+    <title>行星发动机与珠峰 | CMC 小玩具</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+    <link rel="stylesheet" href="./view.css">
+    <link rel="stylesheet" href="../model-kit/shelf.css">
+    <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.module.min.js">
+    <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.core.min.js">
+    <script type="module" src="../model-kit/shelf.js"></script>
+  </head>
+  <body class="ui-page glass-ui project-app project-dark project-shell">
+    <a class="skip-link" href="#viewerRoot" data-zh="跳到模型" data-en="Skip to model">跳到模型</a>
+    <div class="site-header shelf" role="banner">
+     <div class="container nav-wrap">
+      <div class="nav-brand">
+        <a class="site-title" href="/">CMC</a>
+        <a class="back-link project-back shelf-back" href="/projects/toys/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="小玩具" data-en="Little Toys">小玩具</span></a>
+      </div>
+      <div class="shelf-tabs">
+        <a href="/projects/toys/planetary-engine/" data-page="0" aria-current="page"><span class="sn">01</span><span data-zh="发动机" data-en="Engine">发动机</span></a>
+        <a href="/projects/toys/elevator-cabin/" data-page="1"><span class="sn">02</span><span data-zh="轿厢" data-en="Cabin">轿厢</span></a>
+        <a href="/projects/toys/gabon-terminal/" data-page="2"><span class="sn">03</span><span data-zh="始发站" data-en="Terminal">始发站</span></a>
+        <a href="/projects/toys/navigator/" data-page="3"><span class="sn">04</span><span data-zh="领航员" data-en="Navigator">领航员</span></a>
+        <a href="/projects/toys/ark/" data-page="4"><span class="sn">05</span><span data-zh="方舟" data-en="Ark">方舟</span></a>
+        <a href="/projects/toys/counterweight/" data-page="5"><span class="sn">06</span><span data-zh="配重站" data-en="Ballast">配重站</span></a>
+      </div>
+      <div class="shelf-compact">
+        <a href="/projects/toys/counterweight/" aria-label="上一个模型">‹</a>
+        <label><select id="viewerMenu" aria-label="切换模型">
+          <option value="0" selected data-zh="01　发动机" data-en="01  Engine">01　发动机</option>
+          <option value="1" data-zh="02　轿厢" data-en="02  Cabin">02　轿厢</option>
+          <option value="2" data-zh="03　始发站" data-en="03  Terminal">03　始发站</option>
+          <option value="3" data-zh="04　领航员" data-en="04  Navigator">04　领航员</option>
+          <option value="4" data-zh="05　方舟" data-en="05  Ark">05　方舟</option>
+          <option value="5" data-zh="06　配重站" data-en="06  Ballast">06　配重站</option>
+          <option value="flight" data-zh="全程飞行 ↗" data-en="Full flight ↗">全程飞行 ↗</option>
+        </select></label>
+        <a href="/projects/toys/elevator-cabin/" aria-label="下一个模型">›</a>
+      </div>
+      <a class="tour" href="/projects/pond/space-elevator/" data-zh="全程飞行 ↗" data-en="Full flight ↗">全程飞行 ↗</a>
+      <div role="navigation" class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </div>
+     </div>
+    </div>
+    <main id="viewerRoot" lang="zh-CN" tabindex="-1">
+      <div id="engineLab">
+ <svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+  <symbol id="ico-logo" viewBox="0 0 48 48">
+   <path d="M4 37h40l-3-4H7zm6-4 7-10h14l7 10M8 31l8-11h16l8 11M14 16h20v4H14zm3 0V9l3-2h8l3 2v7M21 7v5m6-5v5M19 33l2-9m8 9-2-9M24 1v14"/>
+   <path d="M3 41h42M15 33h18M13 12h3m16 0h3"/>
+  </symbol>
+  <symbol id="ico-reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-5.6-.5a8.6 8.6 0 1 1 1.5 7"/></symbol>
+  <symbol id="ico-light" viewBox="0 0 24 24"><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/><circle cx="12" cy="12" r="4.8"/></symbol>
+  <symbol id="ico-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+  <symbol id="ico-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v.38m0 3.2v6"/></symbol>
+  <symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="ico-eye" viewBox="0 0 24 24"><path d="M2 12Q12-2 22 12 12 26 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ico-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="ico-ruler" viewBox="0 0 24 24"><path d="M2 8h20v9H2zM6 8v4m4-4v2m4-2v4m4-4v2"/></symbol>
+  <symbol id="ico-truck" viewBox="0 0 24 24"><path d="M3 17V6h11v11H8m6 0h2m4 0h2v-5l-4-4h-4M4 17h1"/><circle cx="6.6" cy="17" r="1.9"/><circle cx="18" cy="17" r="1.9"/></symbol>
+  <symbol id="ico-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.5a1 1 0 0 1 1.5-.86l13.4 8.49a1 1 0 0 1 0 1.74l-13.4 8.49a1 1 0 0 1-1.5-.86Z"/></symbol>
+  <symbol id="ico-stop" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="4.3"/></symbol>
+  <symbol id="ico-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="ico-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="ico-mount" viewBox="0 0 24 24"><path d="m2 19 7-12 4 6 3-8 6 14zM7 11l2 1 2-1"/></symbol>
+ </defs></svg>
+ <header class="engineHeader">
+  <div class="brand"><svg class="symbol"><use href="#ico-logo"/></svg><div><h1>行星发动机</h1><small>PLANETARY ENGINE</small></div></div>
+  <div class="tools">
+    <button id="play" class="gold" data-i="play" title="联动演示，空格键"><span>联动演示</span></button>
+    <button id="reset" data-i="reset" title="复位 R" aria-label="复位"><span>复位</span></button>
+    <button id="sun" data-i="light" title="切换背景" aria-label="切换背景"></button>
+    <button id="about" data-i="info" title="模型和比例依据" aria-label="模型和比例依据"></button>
+    <button id="full" data-i="full" title="全屏 F" aria-label="全屏"></button>
+  </div>
+ </header>
+ <div class="model-stage" id="stage">
+   <div id="marks" aria-hidden="true"><svg id="guides"></svg></div>
+   <div class="stage-top">
+    <div class="modes glass" aria-label="型号"><button data-type="drive">推进型</button><button data-type="steer">转向型</button></div>
+    <div class="icons glass">
+      <button id="peak" data-i="mount" aria-pressed="true" aria-label="显示珠峰" title="显示或隐藏珠峰"><span>珠峰</span></button>
+      <button id="scale" data-i="ruler" aria-pressed="true" aria-label="高度标尺" title="切换标尺 G"><span>标尺</span></button>
+      <button id="openLayers" data-i="layers" aria-expanded="false" aria-controls="drawer" title="九个工程模块"><span>模块</span></button>
+    </div>
+   </div>
+   <div id="focusBar" class="glass" hidden><span id="selected"></span><button id="isolate">单独查看</button><button id="unselect" data-i="close" aria-label="取消选择"></button></div>
+   <div id="scaleRead"><div class="reading"><small id="measureName">机体高度</small><strong id="engineH">11,000 <i>m</i></strong></div>
+    <div class="reading"><small id="diaName">底盘直径</small><strong id="engineW">30,000 <i>m</i></strong></div>
+    <div class="reading" id="deltaField"><small id="highlow">比珠峰高</small><strong id="delta">2,151.14 <i>m</i></strong></div>
+   </div>
+   <div class="zoom glass"><button id="plus" data-i="plus" aria-label="放大"></button><button id="minus" data-i="minus" aria-label="缩小"></button></div>
+   <div id="note" hidden></div>
+   <aside id="drawer" class="glass" hidden>
+     <div class="drawerHeading"><h2>装配模块</h2><button id="restore">全部显示</button><button id="closeLayers" data-i="close" aria-label="关闭面板"></button></div>
+     <div id="units"></div>
+     <p>点击名称定位，眼睛控制显隐。双击部件单独查看，按 Esc 返回。</p>
+   </aside>
+ </div>
+ <div id="actions">
+   <nav id="views" aria-label="观察机位"></nav>
+   <div id="driveBar">
+    <div class="slider"><div><label for="power">点火功率</label><output id="powerOut" for="power"></output></div><input type="range" id="power" min="0" max="100" value="23"></div>
+    <div class="slider"><div><label for="flaps">散热叶开度</label><output id="flapsOut" for="flaps"></output></div><input type="range" id="flaps" min="0" max="100" value="27"></div>
+    <div class="slider"><div><label for="split">分解距离</label><output id="splitOut" for="split"></output></div><input type="range" id="split" min="0" max="100" value="0"></div>
+    <button id="truck" data-i="truck" aria-pressed="true"><span>进料车</span></button>
+   </div>
+ </div>
+ <div id="boot"><svg class="symbol"><use href="#ico-logo"/></svg><span id="status">正在装配行星发动机与珠峰…</span></div>
+</div>
+<dialog id="manual">
+ <div class="drawerHeading"><h2>比例与模型依据</h2><button id="closeManual" data-i="close" aria-label="关闭"></button></div>
+ <article>
+  <h3>先看高度</h3>
+  <p>选择「等比正视」，两座模型以同一水平面为 0 米，采用正交投影。发动机从基底量到喷口上缘，光柱不计入机体。珠峰按海拔测量，深色底座表示海拔 0 至 4,000 米的高度区间。并列位置仅供比较。</p>
+  <p><a href="https://ent.cri.cn/20181203/4ecef703-23ca-ee29-d10b-f9e986c2df92.html" target="_blank" rel="noopener">电影宣传资料</a>给出的发动机高度为 11,000 米，<a href="https://chinasf.com/main/documentdetail.php?DocumentID=7443&amp;language=chinese_simplified" target="_blank" rel="noopener">制作报道</a>给出的底盘直径为 30 公里。本页以这组尺寸表示推进型。切换到转向型后，按 <a href="https://www.morevfx.com/showcase/流浪地球/" target="_blank" rel="noopener">MOREVFX 对苏拉威西三号的制作解析</a>，机高约 8,614 米，外径约 32,570 米，发射器参考直径约 10,303 米。</p>
+  <h3>珠穆朗玛峰</h3>
+  <p>峰顶使用<a href="https://www.mfa.gov.cn/gjhdq_676201/gj_676203/yz_676205/1206_676812/xgxw_676818/202012/t20201208_9301006.shtml" target="_blank" rel="noopener">中尼共同公布的雪面高程 8,848.86 米</a>。地形来自 <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>，截取直径 24.576 公里的圆形区域。原网格最高点约 8,737.79 米。校正量从峰顶向外平滑递减，到 600 米处归零。模型各轴使用同一比例。</p>
+  <h3>观察与操作</h3>
+  <p>拖动旋转，滚轮或双指缩放，右键拖动或双指平移。数字键 1 至 8 切换机位，空格播放演示，H 隐藏界面，R 复位。机体分解后暂停高度标注。散热叶、磁约束机构、矿石运输路线和点火序列属于机械演示设计。</p>
+  <p id="stats"></p>
+  <p class="credit">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+ </article>
+</dialog>
+      <div id="backupView" hidden>
+        <p>此处显示模型预览。三维交互需要支持 WebGL 2 的浏览器和图形加速。<a href="./">重新加载</a></p>
+      </div>
+      <noscript>请启用 JavaScript，或<a href="./cover.webp">查看模型预览</a>。</noscript>
+    </main>
+  </body>
+</html>

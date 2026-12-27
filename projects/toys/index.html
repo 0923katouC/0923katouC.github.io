@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-  <meta name="description" content="CMC 的奇怪项目：不赶时间的小游戏，与没什么用的小玩具。">
+  <meta name="description" content="CMC 的小玩具，包含流浪地球工程模型、声音玩具和发明生成器。">
   <title>小玩具 | CMC</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/playground.css?v=20261213-ui1">
+  <link rel="stylesheet" href="./model-kit/collection.css">
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/playground.js?v=20261213-ui1" defer></script>
 </head>
@@ -46,7 +47,7 @@
       <span class="eyebrow" data-zh="没什么用，也很好" data-en="CMC / AFTER HOURS">没什么用，也很好</span>
       <div class="playground-title-row"><h1  data-zh="小玩具" data-en="Little Toys">小玩具</h1><button class="pick-button" id="pick-something" type="button" hidden><span  data-zh="替我挑一个 ↗" data-en="Pick one for me ↗">替我挑一个 ↗</span></button></div>
       <p  data-zh="有的东西负责解决问题，有的东西负责让今天变得有点不同。" data-en="Some things solve problems. These are here to make today a little different.">有的东西负责解决问题，有的东西负责让今天变得有点不同。</p>
-      <div class="playground-notes"><span  data-zh="不用登录" data-en="NO SIGN-IN">不用登录</span><span  data-zh="没有广告" data-en="NO ADS">没有广告</span><span  data-zh="手机也能玩" data-en="PHONE FRIENDLY">手机也能玩</span></div>
+      <div class="playground-notes"><a class="model-jump" href="#planetary-models" data-zh="流浪地球 · 六个模型 ↓" data-en="Six Wandering Earth models ↓">流浪地球 · 六个模型 ↓</a><span  data-zh="不用登录" data-en="NO SIGN-IN">不用登录</span><span  data-zh="没有广告" data-en="NO ADS">没有广告</span><span  data-zh="手机也能玩" data-en="PHONE FRIENDLY">手机也能玩</span></div>
     </section>
     <section class="container play-grid" aria-label="Little Toys">
       <a class="play-card" href="/projects/toys/rain-radio/" data-play-card>
@@ -65,6 +66,71 @@
           <div class="play-foot"><span  data-zh="可收藏 · 导出专利海报" data-en="Save favorites · Export SVG">可收藏 · 导出专利海报</span><span class="play-arrow" aria-hidden="true">↗</span></div>
         </div>
       </a>
+    </section>
+    <section class="container exhibits" id="planetary-models" aria-labelledby="exhibit-title">
+      <div class="exhibit-heading">
+        <div>
+          <span class="eyebrow" data-zh="三维模型 · 01 至 06" data-en="SIX INTERACTIVE 3D MODELS">三维模型 · 01 至 06</span>
+          <h2 id="exhibit-title" data-zh="流浪地球 · 工程模型" data-en="The Wandering Earth · Engineering models">流浪地球 · 工程模型</h2>
+        </div>
+        <a class="trip" href="/projects/pond/space-elevator/" data-zh="搭乘太空电梯 ↗" data-en="Ride the space elevator ↗">搭乘太空电梯 ↗</a>
+      </div>
+      <div class="play-grid">
+        <a class="play-card" href="/projects/toys/planetary-engine/" data-play-card>
+          <div class="play-cover"><img src="/projects/toys/planetary-engine/cover.webp" width="1200" height="616" alt="" loading="lazy" decoding="async"><span class="play-number">M 01</span></div>
+          <div class="play-copy">
+            <div class="play-kicker"><span data-zh="地表工程" data-en="GROUND ENGINEERING">地表工程</span><span data-zh="两种型号" data-en="TWO VARIANTS">两种型号</span></div>
+            <h2 data-zh="行星发动机与珠峰" data-en="Planetary engine and Everest">行星发动机与珠峰</h2>
+            <p class="play-description" data-zh="把珠穆朗玛峰放在发动机旁边。切换推进型和转向型，用同一把标尺量高度，再展开散热叶，点亮喷口。" data-en="Set Mount Everest beside a planetary engine. Compare two versions at the same scale, open the cooling vanes and ignite the emitter.">把珠穆朗玛峰放在发动机旁边。切换推进型和转向型，用同一把标尺量高度，再展开散热叶，点亮喷口。</p>
+            <div class="play-foot"><span data-zh="等比正视 · 9 组模块" data-en="True-scale elevation · 9 assemblies">等比正视 · 9 组模块</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+          </div>
+        </a>
+        <a class="play-card" href="/projects/toys/elevator-cabin/" data-play-card>
+          <div class="play-cover"><img src="/projects/toys/elevator-cabin/cover.webp" width="1200" height="616" alt="" loading="lazy" decoding="async"><span class="play-number">M 02</span></div>
+          <div class="play-copy">
+            <div class="play-kicker"><span data-zh="轿厢机构" data-en="CABIN MECHANISMS">轿厢机构</span><span data-zh="SEV-03" data-en="SEV-03">SEV-03</span></div>
+            <h2 data-zh="太空电梯轿厢" data-en="Space elevator cabin">太空电梯轿厢</h2>
+            <p class="play-description" data-zh="打开轿厢外壳，看看乘客座椅、货舱吊具与对接机构。翻到底部，逐步展开冰盾。" data-en="Open the hull to inspect the passenger deck, cargo hoist and docking assembly. Look underneath to deploy the ice shield.">打开轿厢外壳，看看乘客座椅、货舱吊具与对接机构。翻到底部，逐步展开冰盾。</p>
+            <div class="play-foot"><span data-zh="舱内查看 · 机构联动" data-en="Cutaway · Moving parts">舱内查看 · 机构联动</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+          </div>
+        </a>
+        <a class="play-card" href="/projects/toys/gabon-terminal/" data-play-card>
+          <div class="play-cover"><img src="/projects/toys/gabon-terminal/cover.webp" width="1200" height="616" alt="" loading="lazy" decoding="async"><span class="play-number">M 03</span></div>
+          <div class="play-copy">
+            <div class="play-kicker"><span data-zh="海上基地" data-en="OFFSHORE TERMINAL">海上基地</span><span data-zh="加蓬" data-en="GABON">加蓬</span></div>
+            <h2 data-zh="太空电梯始发站" data-en="Space elevator terminal">太空电梯始发站</h2>
+            <p class="play-description" data-zh="九部轿厢已就位。选一座发射台近看，再从海上主塔飞向港区和利伯维尔海岸。" data-en="Nine cabins are standing by. Pick a launch berth, then fly from the towers to the harbour and the coast of Libreville.">九部轿厢已就位。选一座发射台近看，再从海上主塔飞向港区和利伯维尔海岸。</p>
+            <div class="play-foot"><span data-zh="9 个泊位 · 自由飞行" data-en="9 berths · Free flight">9 个泊位 · 自由飞行</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+          </div>
+        </a>
+        <a class="play-card" href="/projects/toys/navigator/" data-play-card>
+          <div class="play-cover"><img src="/projects/toys/navigator/cover.webp" width="1200" height="616" alt="" loading="lazy" decoding="async"><span class="play-number">M 04</span></div>
+          <div class="play-copy">
+            <div class="play-kicker"><span data-zh="轨道设施" data-en="ORBITAL FACILITY">轨道设施</span><span data-zh="领航员号" data-en="NAVIGATOR">领航员号</span></div>
+            <h2 data-zh="领航员国际空间站" data-en="Navigator Space Station">领航员国际空间站</h2>
+            <p class="play-description" data-zh="转动外环，打开运输艇出发台。切换到环舱与食堂机位，近看舷窗、气密门和餐桌。" data-en="Rotate the habitat ring and extend the departure platform. Step inside the curved corridor and visit the dining hall.">转动外环，打开运输艇出发台。切换到环舱与食堂机位，近看舷窗、气密门和餐桌。</p>
+            <div class="play-foot"><span data-zh="环舱与食堂 · 12 组模块" data-en="Interiors · 12 assemblies">环舱与食堂 · 12 组模块</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+          </div>
+        </a>
+        <a class="play-card" href="/projects/toys/ark/" data-play-card>
+          <div class="play-cover"><img src="/projects/toys/ark/cover.webp" width="1200" height="616" alt="" loading="lazy" decoding="async"><span class="play-number">M 05</span></div>
+          <div class="play-copy">
+            <div class="play-kicker"><span data-zh="在轨建造" data-en="ORBITAL ASSEMBLY">在轨建造</span><span data-zh="方舟号" data-en="ARK">方舟号</span></div>
+            <h2 data-zh="方舟国际空间站" data-en="Ark Space Station">方舟国际空间站</h2>
+            <p class="play-description" data-zh="分开主环与建造船坞，沿环轨跟随作业车。选择接驳泊位，控制吸盘、锁靴与伸缩廊桥。" data-en="Separate the station from its construction yard, follow a rail cart and operate the capture head, clamps and boarding bridge.">分开主环与建造船坞，沿环轨跟随作业车。选择接驳泊位，控制吸盘、锁靴与伸缩廊桥。</p>
+            <div class="play-foot"><span data-zh="9 个接驳位 · 17 组模块" data-en="9 berths · 17 assemblies">9 个接驳位 · 17 组模块</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+          </div>
+        </a>
+        <a class="play-card" href="/projects/toys/counterweight/" data-play-card>
+          <div class="play-cover"><img src="/projects/toys/counterweight/cover.webp" width="1200" height="616" alt="" loading="lazy" decoding="async"><span class="play-number">M 06</span></div>
+          <div class="play-copy">
+            <div class="play-kicker"><span data-zh="缆索端站" data-en="TETHER TERMINAL">缆索端站</span><span data-zh="配重 B 型" data-en="TYPE B">配重 B 型</span></div>
+            <h2 data-zh="顶部配重站" data-en="Counterweight station">顶部配重站</h2>
+            <p class="play-description" data-zh="沿主塔向下检查配重列与缆索端接座，分别操纵两层摆臂，观察连杆如何保持配重姿态。" data-en="Follow the tower down to its ballast and cable terminal. Operate both levels of arms to see how the links preserve orientation.">沿主塔向下检查配重列与缆索端接座，分别操纵两层摆臂，观察连杆如何保持配重姿态。</p>
+            <div class="play-foot"><span data-zh="双层摆锤 · 12 组模块" data-en="Twin pendulum banks · 12 assemblies">双层摆锤 · 12 组模块</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+          </div>
+        </a>
+      </div>
     </section>
     <footer class="container playground-footer">
       <p  data-zh="还想逛逛？" data-en="Wander a little more?">还想逛逛？</p><a href="/projects/games/" data-zh="游戏" data-en="Games">游戏</a><a href="/projects/toys/" data-zh="小玩具" data-en="Little Toys">小玩具</a><a href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>

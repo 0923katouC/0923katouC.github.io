@@ -1,0 +1,23 @@
+{
+  "source": "Copernicus DEM GLO-30 Public",
+  "tiles": [
+    "N27E086",
+    "N27E087",
+    "N28E086",
+    "N28E087"
+  ],
+  "longitude": 86.92555555555556,
+  "latitude": 27.989166666666666,
+  "raw_summit_m": 8737.7880859375,
+  "summit_m": 8848.86,
+  "calibration_radius_m": 600,
+  "radius_m": 12288,
+  "samples_per_side": 769,
+  "minimum_m": 4497.54,
+  "maximum_m": 8848.86,
+  "post_m": [
+    27.325473128586,
+    30.78313222451982
+  ],
+  "step_m": 32.0
+}

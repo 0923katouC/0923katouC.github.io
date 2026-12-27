@@ -17,7 +17,7 @@ const pages = [
   { name: 'projects', path: '/projects.html', links: ['/projects/games/', '/projects/toys/', '/projects/ai/'], interact: switchDirectoryLanguage },
   { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/'], interact: switchDirectoryLanguage },
   { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor', 'fog-letter', 'from-shenzhen'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
-  { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
+  { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions', 'planetary-engine', 'elevator-cabin', 'gabon-terminal', 'navigator', 'ark', 'counterweight'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
   { name: 'from-shenzhen', path: '/projects/games/from-shenzhen/', interact: exploreShenzhen },
   { name: 'rooftop-reunion', path: '/projects/games/rooftop-reunion/', interact: exploreRooftop },
   { name: 'rain-reel', path: '/projects/games/rain-reel/', interact: investigate },
