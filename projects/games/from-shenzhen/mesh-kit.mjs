@@ -1,6 +1,6 @@
-import {City} from './model.mjs?v=5';
-import {halfWidth,farLimit,platformY,roadRadius} from './route.mjs?v=5';
-import {layers,themes} from './guide.mjs?v=5';
+import {City} from './model.mjs?v=6';
+import {halfWidth,farLimit,platformY,roadRadius} from './route.mjs?v=6';
+import {layers,themes} from './guide.mjs?v=6';
 
 export const {sin,cos,PI,abs,min,max,hypot}=Math;
 export const TAU=PI*2;
@@ -124,8 +124,14 @@ export class Quarter {
         }
         this.bar(q(-1,1.1),q(1,1.1),.07,white);
         this.bar(q(-1,.57),q(1,.57),.038,this.color);
-        const a=q(0,0);
-        this.solid(a[0],a[1],axis==='x'?w:.12,axis==='x'?.12:l,abs(high-low)+1.22,min(low,high)-.1,'rail');
+        // Resist lateral movement at handrail height only. A full-height
+        // box reaching the foot of the ramp would seal the street beneath.
+        const pieces=low===high?1:Math.ceil(abs(high-low)/.18);
+        for(let j=0;j<pieces;j++){
+          const center=q(2*(j+.5)/pieces-1,0),dy=abs(high-low)/pieces;
+          this.solid(center[0],center[1],axis==='x'?w/pieces:.12,axis==='x'?.12:l/pieces,
+            dy+1.22,center[2]-.1-dy/2,'rail');
+        }
       }
     }
   }

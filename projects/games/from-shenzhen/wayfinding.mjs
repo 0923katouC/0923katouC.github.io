@@ -1,5 +1,5 @@
-import {halfWidth,farLimit} from './route.mjs?v=5';
-import {stationFloor} from './explore.mjs?v=5';
+import {halfWidth,farLimit} from './route.mjs?v=6';
+import {stationFloor} from './explore.mjs?v=6';
 const {floor,round,abs,min,max,hypot}=Math;
 
 // A walking survey uses the same 35 cm clearance as the player. The grid
@@ -12,6 +12,7 @@ export class Footpaths {
     this.width=width;this.height=height;
     this.walkable=new Uint8Array(width*height);
     this.prev=new Int32Array(width*height);
+    this.edges=new Uint8Array(2*width*height);
     this.queue=new Int32Array(width*height);
     for(let v=0;v<height;v++)for(let u=0;u<width;u++){
       const x=u*step+this.left,d=v*step+this.top;
@@ -50,11 +51,22 @@ export class Footpaths {
       for(const offset of offsets){
         const z=q+offset;
         if(!walkable[z]||prev[z]!==-1)continue;
-        if(step>1) {
-          const x=(((q%width)+(z%width))/2)*step+this.left;
-          const d=(floor(q/width)+floor(z/width))*.5*step+this.top;
-          if(!this.area.canStand(x,d,stationFloor(this.area.i,x,d)??.27))continue;
+        // Check the complete link, even when both grid nodes lie on
+        // opposite sides of a narrow post. Cache each undirected edge.
+        const horizontal=Math.abs(offset)===1;
+        if(horizontal&&floor(q/width)!==floor(z/width))continue;
+        const edge=2*min(q,z)+(horizontal?0:1);
+        if(!this.edges[edge]){
+          const base=min(q,z),u=(base%width)*step+this.left,v=floor(base/width)*step+this.top;
+          this.edges[edge]=1;
+          for(let k=.5;k<step;k+=.5){
+            const x=u+(horizontal?k:0),d=v+(horizontal?0:k);
+            if(!this.area.canStand(x,d,stationFloor(this.area.i,x,d)??.27)){
+              this.edges[edge]=2;break;
+            }
+          }
         }
+        if(this.edges[edge]!==1)continue;
         prev[z]=q;queue[end++]=z;
       }
     }
@@ -77,7 +89,7 @@ export class Footpaths {
     }
     // Remove unnecessary corners, but never steer through a wall.
     const clear=(p,q)=>{
-      const n=Math.ceil(hypot(q.x-p.x,q.d-p.d)*2.7);
+      const n=Math.ceil(hypot(q.x-p.x,q.d-p.d)*4);
       for(let j=1;j<n;j++){
         const x=p.x+(q.x-p.x)*j/n,d=p.d+(q.d-p.d)*j/n;
         if(!this.area.canStand(x,d,stationFloor(this.area.i,x,d)??.27))return false;
@@ -91,6 +103,18 @@ export class Footpaths {
         if(clear(line[line.length-1],pts[k])){far=k;break}
       }
       line.push(pts[far]);j=far+1;
+    }
+    // The centre of a keepsake is inside its plinth. Approach as close
+    // as the body allows instead of stopping a whole grid cell away.
+    const tail=line.at(-1),l=hypot(tx-tail.x,td-tail.d);
+    if(l>.21&&l<3.2){
+      let lastPoint=tail;
+      for(let k=1;k<=16;k++){
+        const x=tail.x+(tx-tail.x)*k/16,d=tail.d+(td-tail.d)*k/16;
+        if(!this.area.canStand(x,d,stationFloor(this.area.i,x,d)??.27))break;
+        lastPoint={x,d};
+      }
+      if(lastPoint!==tail)line.push(lastPoint);
     }
     return line;
   }

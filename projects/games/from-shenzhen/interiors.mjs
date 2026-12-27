@@ -1,4 +1,4 @@
-import {PI,TAU,sin,cos,brass,white,red,mint,steel,ink,teal} from './mesh-kit.mjs?v=5';
+import {PI,TAU,sin,cos,brass,white,red,mint,steel,ink,teal} from './mesh-kit.mjs?v=6';
 
 // Doorways face the cross streets. The map leads past the jambs to a
 // reachable position in the middle of the room, not into the service counter.

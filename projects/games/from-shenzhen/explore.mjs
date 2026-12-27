@@ -1,10 +1,10 @@
-import {rooms} from './interiors.mjs?v=5';
-import {upper,onDeck} from './elevations.mjs?v=5';
+import {rooms} from './interiors.mjs?v=6';
+import {upper,onDeck} from './elevations.mjs?v=6';
 // Player simulation. All distances and velocities are metres and m/s.
 // The walk mesh, district map and physics use the same local x,d axes.
 import {azimuth,clamp,depth,district,edgeWidth,farLimit,halfWidth,lanes,local,platformY,sections,
-  point,roadRadius,routes,smooth,stationLine,turn,tunnelAt} from './route.mjs?v=5';
-import {themes,entryPoints,layers} from './guide.mjs?v=5';
+  point,roadRadius,routes,smooth,stationLine,turn,tunnelAt} from './route.mjs?v=6';
+import {themes,entryPoints,layers} from './guide.mjs?v=6';
 
 const {sin,cos,PI,abs,hypot,atan2,max,min,floor}=Math;
 const floorY=.27,bodyRadius=.35,eye=1.66,bodyHeight=1.79;

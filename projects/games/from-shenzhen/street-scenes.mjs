@@ -1,4 +1,4 @@
-import {ink,white,teal,red,steel,brass,mint,shade,PI,TAU,cos,sin,abs} from './mesh-kit.mjs?v=5';
+import {ink,white,teal,red,steel,brass,mint,shade,PI,TAU,cos,sin,abs} from './mesh-kit.mjs?v=6';
 
 function scooter(b,x,d,a,c) {
   const at=(u,v,y)=>[x+u*cos(a)-v*sin(a),d+u*sin(a)+v*cos(a),y];

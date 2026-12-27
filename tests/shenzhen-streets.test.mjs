@@ -138,29 +138,47 @@ test('Cumulative road and rail distances preserve the selected metre across a tu
     }
   }
 });
-test('Each street leads through a real doorway to a readable object',()=>{
+test('All 63 walking routes reach their actual interaction or sight on foot',()=>{
   const s=new Expedition(parts);
+  let walks=0;
   for(let i=0;i<7;i++) {
-    s.start(i);
-    const area=s.areas[i],r=rooms[i];
-    const path=new Footpaths(area).path(s.x,s.d,r.x,r.d);
-    assert.ok(path.length>=2);
-    // Use physical input on every segment, so a false route through a
-    // counter, shopfront or closed window fails this test.
-    for(const point of path.slice(1)){
-      for(let j=0;j<1300;j++){
-        const dx=point.x-s.x,dd=point.d-s.d;
-        const remaining=Math.hypot(dx,dd);
-        if(remaining<.16)break;
-        s.yaw=Math.atan2(dx,dd);
-        s.tick({...run,forward:Math.min(1,remaining*.78)},1/50);
+    const grid=new Footpaths(s.areas[i]),room=rooms[i],lift=upper[i];
+    const points=[
+      [0,-10,'board'],[12,17,'drive'],[...themes[i].at,'find'],
+      [room.x,room.d,'read'],...entryPoints[i],
+      ...(lift?[[lift.x,lift.d,'lift']]:[])
+    ];
+    for(const [x,d,expected] of points){
+      s.start(i);
+      const path=grid.path(s.x,s.d,x,d);
+      assert.ok(path.length>=2);
+      // Use the movement solver at every waypoint. A path through a
+      // counter, a closed window or a handrail must fail this check.
+      for(const point of path.slice(1)){
+        for(let j=0;j<3400;j++){
+          const dx=point.x-s.x,dd=point.d-s.d;
+          const remaining=Math.hypot(dx,dd);
+          if(remaining<.16)break;
+          s.yaw=Math.atan2(dx,dd);
+          s.tick({...run,forward:Math.min(1,remaining*.78)},1/50);
+        }
+        s.u=0;s.v=0;
+        assert.ok(Math.hypot(point.x-s.x,point.d-s.d)<.4,'blocked at '+i+' '+JSON.stringify(point));
       }
-      s.u=0;s.v=0;
-      assert.ok(Math.hypot(point.x-s.x,point.d-s.d)<.4,'blocked at '+i+' '+JSON.stringify(point));
+      assert.ok(Math.hypot(x-s.x,d-s.d)<2);
+      if(expected==='read')assert.ok(s.interior());
+      if(expected)assert.equal(s.interact(),expected);
+      walks++;
     }
-    assert.equal(s.interior(),true);
-    assert.equal(s.interact(),'read');
   }
+  assert.equal(walks,63);
+});
+
+test('The street passes under the high end of the Baishizhou stairs',()=>{
+  const s=new Expedition(parts);
+  s.place(1,0,194,.27,Math.PI/2);
+  advance(s,{...emptyInput,forward:1},3.2);
+  assert.ok(s.x>14&&s.y<.6);
 });
 
 test('Requesting a nearer stop on an express trip works both ways',()=>{

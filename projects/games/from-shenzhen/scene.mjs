@@ -1,15 +1,15 @@
-import {waymarks} from './waymarks.mjs?v=5';
-import {geometry} from './geometry.mjs?v=5';
-import {rollingStock} from './rolling-stock.mjs?v=5';
-import {life} from './life.mjs?v=5';
+import {waymarks} from './waymarks.mjs?v=6';
+import {geometry} from './geometry.mjs?v=6';
+import {rollingStock} from './rolling-stock.mjs?v=6';
+import {life} from './life.mjs?v=6';
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {buildWorld} from './world.mjs?v=5';
-import {City} from './model.mjs?v=5';
-import {buildQuarter} from './districts.mjs?v=5';
-import {textureFor,materialFor,instances,makeShadows,quarterGroup} from './city-art.mjs?v=5';
-import {themes} from './guide.mjs?v=5';
-import {layers,vistas} from './guide.mjs?v=5';
-import {azimuth,clamp,depth,district,lerp,point,polar,routes,sections,smooth,turn,roadRadius} from './route.mjs?v=5';
+import {buildWorld} from './world.mjs?v=6';
+import {City} from './model.mjs?v=6';
+import {buildQuarter} from './districts.mjs?v=6';
+import {textureFor,materialFor,instances,makeShadows,quarterGroup} from './city-art.mjs?v=6';
+import {themes} from './guide.mjs?v=6';
+import {layers,vistas} from './guide.mjs?v=6';
+import {azimuth,clamp,depth,district,lerp,point,polar,routes,sections,smooth,turn,roadRadius} from './route.mjs?v=6';
 
 const V=(...p)=>new T.Vector3(...p);
 const TAU=2*Math.PI;
@@ -137,7 +137,7 @@ const yieldFrame=()=>globalThis.scheduler?.yield?.()||new Promise(resolve=>setTi
 function incoming(){
   if(!globalThis.Worker)return null;
   let worker;
-  try{worker=new Worker(new URL('./build-worker.mjs?v=5',import.meta.url),{type:'module'})}
+  try{worker=new Worker(new URL('./build-worker.mjs?v=6',import.meta.url),{type:'module'})}
   catch{return null}
   const accept=[];
   const jobs=Array.from({length:8},()=>new Promise(done=>accept.push(done)));

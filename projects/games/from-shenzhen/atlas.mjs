@@ -1,7 +1,7 @@
-import {mountExplore} from './play.mjs?v=5';
-import {paintSky} from './sky.mjs?v=5';
-import {layers,number,ordinal,vistas,themes} from './guide.mjs?v=5';
-import {clamp,depth,routes,tunnelAt,stopRange} from './route.mjs?v=5';
+import {mountExplore} from './play.mjs?v=6';
+import {paintSky} from './sky.mjs?v=6';
+import {layers,number,ordinal,vistas,themes} from './guide.mjs?v=6';
+import {clamp,depth,routes,tunnelAt,stopRange} from './route.mjs?v=6';
 
 const $=id=>document.getElementById(id);
 const stamps={
@@ -383,7 +383,7 @@ window.addEventListener('keyup',e=>{
 });
 readLocation();
 try {
-  const {createScene}=await import('./scene.mjs?v=5');
+  const {createScene}=await import('./scene.mjs?v=6');
   // Let the poster and route picker reach the screen before starting the GPU.
   if(!document.hidden)await new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)));
   scene=await createScene({canvas:$('city'),select:i=>visit(i,true),markers:$('markers'),failure:showFallback});

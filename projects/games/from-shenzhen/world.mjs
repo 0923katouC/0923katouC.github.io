@@ -1,6 +1,6 @@
-import {City} from './model.mjs?v=5';
+import {City} from './model.mjs?v=6';
 import {radius,period,interval,first,last,polar,point,depth,roadRadius,azimuth,turn,edgeWidth,halfWidth,farLimit,
-  stopRange,tau,smooth,lerp,clamp,tunnelAt,nearPortal} from './route.mjs?v=5';
+  stopRange,tau,smooth,lerp,clamp,tunnelAt,nearPortal} from './route.mjs?v=6';
 
 const {sin,cos,PI,abs,floor,max,min}=Math;
 const mint=0x60ffe8, lamp=0xffdc82, ivory=0xfff6d6, mist=0xb4d7d7, rail=0x9bbdcc;

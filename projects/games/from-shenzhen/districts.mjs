@@ -1,9 +1,9 @@
-import {addInterior} from './interiors.mjs?v=5';
-import {streetScenes,forecourt} from './street-scenes.mjs?v=5';
-import {addElevation} from './elevations.mjs?v=5';
-import {Quarter,concourse,ink,white,brass,red,teal,mint,steel,leaf,shade,sin,cos,PI,TAU,abs,max,min,hypot} from './mesh-kit.mjs?v=5';
-import {themes} from './guide.mjs?v=5';
-import {roadRadius,halfWidth,farLimit} from './route.mjs?v=5';
+import {addInterior} from './interiors.mjs?v=6';
+import {streetScenes,forecourt} from './street-scenes.mjs?v=6';
+import {addElevation} from './elevations.mjs?v=6';
+import {Quarter,concourse,ink,white,brass,red,teal,mint,steel,leaf,shade,sin,cos,PI,TAU,abs,max,min,hypot} from './mesh-kit.mjs?v=6';
+import {themes} from './guide.mjs?v=6';
+import {roadRadius,halfWidth,farLimit} from './route.mjs?v=6';
 
 const timber=0x986143,concrete=0xb7b0a0,brick=0xbe6043,pearl=0xd5e5df,glass=0x498594;
 const lantern=0xff6035,violet=0x795be6,cyan=0x72e9ff,pink=0xff558f;

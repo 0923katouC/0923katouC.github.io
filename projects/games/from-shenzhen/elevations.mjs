@@ -1,4 +1,4 @@
-import {white,brass,steel,ink,mint,teal,red,PI,TAU,abs,sin,cos} from './mesh-kit.mjs?v=5';
+import {white,brass,steel,ink,mint,teal,red,PI,TAU,abs,sin,cos} from './mesh-kit.mjs?v=6';
 
 // Second storeys are built from the same rectangles used by the walk solver.
 // The projected square is the lift cabin. The rest is an open terrace.

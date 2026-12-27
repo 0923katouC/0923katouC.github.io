@@ -1,9 +1,9 @@
-import {rooms} from './interiors.mjs?v=5';
-import {upper,onDeck} from './elevations.mjs?v=5';
-import {themes,layers,entryPoints} from './guide.mjs?v=5';
-import {Footpaths} from './wayfinding.mjs?v=5';
-import {railMark} from './explore.mjs?v=5';
-import {roadRadius} from './route.mjs?v=5';
+import {rooms} from './interiors.mjs?v=6';
+import {upper,onDeck} from './elevations.mjs?v=6';
+import {themes,layers,entryPoints} from './guide.mjs?v=6';
+import {Footpaths} from './wayfinding.mjs?v=6';
+import {railMark} from './explore.mjs?v=6';
+import {roadRadius} from './route.mjs?v=6';
 
 export const $=id=>document.getElementById(id);
 const {PI,atan2,hypot,sin,cos}=Math;

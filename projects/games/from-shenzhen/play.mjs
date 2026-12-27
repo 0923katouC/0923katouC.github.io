@@ -1,9 +1,9 @@
-import {rooms} from './interiors.mjs?v=5';
-import {upper} from './elevations.mjs?v=5';
-import {Expedition,railMark,shortest,tangent} from './explore.mjs?v=5';
-import {azimuth,clamp,depth,platformY,routes,tunnelAt} from './route.mjs?v=5';
-import {layers,number,ordinal,themes} from './guide.mjs?v=5';
-import {$,DirectionMap} from './street-map.mjs?v=5';
+import {rooms} from './interiors.mjs?v=6';
+import {upper} from './elevations.mjs?v=6';
+import {Expedition,railMark,shortest,tangent} from './explore.mjs?v=6';
+import {azimuth,clamp,depth,platformY,routes,tunnelAt} from './route.mjs?v=6';
+import {layers,number,ordinal,themes} from './guide.mjs?v=6';
+import {$,DirectionMap} from './street-map.mjs?v=6';
 
 const controls={
   foot:'<kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 跑　<kbd>空格</kbd> 跳　<kbd>E</kbd> 互动　<kbd>R</kbd> 地铁　<kbd>P</kbd> 停车位',

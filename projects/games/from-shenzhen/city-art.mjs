@@ -1,5 +1,5 @@
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {azimuth,depth,district} from './route.mjs?v=5';
+import {azimuth,depth,district} from './route.mjs?v=6';
 
 const maps=new Map();
 // Each tile covers real metres of facade. Local canvas textures avoid network

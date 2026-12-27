@@ -1,6 +1,6 @@
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {City} from './model.mjs?v=5';
-import {geometry} from './geometry.mjs?v=5';
+import {City} from './model.mjs?v=6';
+import {geometry} from './geometry.mjs?v=6';
 
 const {sin,cos,PI}=Math;
 function groupPart(g,m,material){
