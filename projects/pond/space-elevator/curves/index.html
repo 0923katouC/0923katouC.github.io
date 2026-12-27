@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111c">
+  <meta name="description" content="同步查看飞行距离、速度、加速度和过载，选取时刻可回到对应的三维场景。">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://0923katouC.github.io/projects/pond/space-elevator/curves/">
+  <meta property="og:title" content="太空电梯 · 飞行曲线">
+  <meta property="og:description" content="同步查看飞行距离、速度、加速度和过载，选取时刻可回到对应的三维场景。">
+  <meta property="og:image" content="https://0923katouC.github.io/projects/pond/space-elevator/cover.webp">
+  <meta property="og:url" content="https://0923katouC.github.io/projects/pond/space-elevator/curves/">
+  <title>太空电梯 · 飞行曲线 | CMC 池沼仿真</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./profiles.js"></script>
+</head>
+<body>
+<main>
+<nav aria-label="选择时间范围">
+ <div class="group" id="modes"><a class="back" href="../">← 太空电梯</a><button>全程 70 分钟</button><button>放映 10 分钟</button><button>弹射 4 秒</button><button>进站 120 秒</button></div>
+ <div class="group"><select aria-label="定位至阶段" id="events"></select><a id="jump" href="../">在三维场景中查看</a><button id="save">导出 SVG</button><a href="./flight.csv" download="太空电梯飞行记录.csv">下载 CSV</a></div>
+</nav>
+<section>
+ <div>飞行时间<span id="physical"></span></div><div>放映时间<span id="film"></span></div><div>距起点<span id="dist"></span></div><div>沿缆速度<span id="speed"></span></div><div>沿缆加速度<span id="acc"></span></div><div>乘员过载<span id="force"></span></div>
+</section>
+<svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="飞行距离、速度、加速度与过载随时间的变化"></svg>
+<input aria-label="选取飞行时刻" id="scrub" type="range" min="0" max="100000" step="1">
+</main>
+</body>
+</html>

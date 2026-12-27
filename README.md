@@ -275,6 +275,24 @@ also runs `tests/orbits-browser.mjs` with desktop/mobile screenshots.
 
 
 
+## Pond experiment 005 · Space elevator
+
+[Fly from Gabon to Ark](https://0923katouC.github.io/projects/pond/space-elevator/)
+or [inspect the flight plots](https://0923katouC.github.io/projects/pond/space-elevator/curves/).
+The player follows car 02 for 35,786 km. Its ten-minute cut and 70-minute
+real-time mode use the same trajectory. The plots link back to the selected
+instant with `#s=` in presentation seconds. Press H for a clean view, 4 for
+the cabin, W for the drive or 1 to return to the tracking camera.
+
+The project serves native modules and reuses the site's Three.js r180 files.
+The model uses a moving origin. Small screens and reduced-data connections
+load smaller textures. A one-minute video is available on demand in the guide
+and on browsers without WebGL 2. Earth imagery, terrain credits and modeling
+assumptions are in the flight guide.
+
+Run `node --test tests/space-elevator.test.mjs` to verify the clocks,
+trajectory, docking sequence and downloadable telemetry.
+
 ## AI tool 001: Reactor
 
 [Open Reactor](https://0923katouC.github.io/projects/ai/reactor/) from
