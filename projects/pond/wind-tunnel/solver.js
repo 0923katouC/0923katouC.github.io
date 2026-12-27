@@ -361,37 +361,41 @@ function vortex(z, y, core, circ) {
 function wake(x, y, z, dx, dz) {
   // The transverse vortex pair and velocity deficit below are visual guides.
   // These are superposed after the potential solve. They do not predict loads.
-  const { sf, straight, maxX, height, width } = shape;
+  const { rig, straight, maxX, height, width } = shape;
   let q = x - maxX,
     side = z - (Math.max(0, q) * dz) / dx;
-  if (sf) {
+  if (rig) {
     const strength = straight ? 0.36 : 1;
-    let scale = smooth(-1.02, -0.32, x) * Math.exp(-Math.max(0, x - 0.42) * 1.8);
+    const frontStrength = rig.system === 'active' ? strength : 1;
+    let scale = smooth(rig.tip + 0.17, -0.32, x) * Math.exp(-Math.max(0, x - 0.42) * 1.8);
     if (scale > 0.001) {
-      for (let sign of [-1, 1]) vortex(z - sign * 0.618, y - 0.242, 0.106, 0.023 * sign * scale * strength);
+      for (let sign of [-1, 1])
+        vortex(z - sign * rig.frontCore, y - rig.frontHeight, 0.106, 0.023 * sign * scale * frontStrength);
     }
     if (x > 0) {
-      for (let axle of [0, 3.4]) {
+      for (let wheel = 0; wheel < 2; ++wheel) {
+        const axle = wheel * rig.base;
+        const radius = rig.radius[wheel];
         let k = x - axle,
           a = smooth(0.12, 0.56, k) * Math.exp(-0.75 * Math.max(0, k - 0.65));
         if (a < 0.001) continue;
         let t = z - (dz / dx) * Math.max(0, k - 0.28);
         for (let sign of [-1, 1]) {
-          let b = t - sign * (0.79 + 0.021 * k),
-            r = 0.17 + 0.054 * k;
-          let f = Math.exp((-b * b) / (r * r) - (y - 0.35) ** 2 / 0.112);
+          let b = t - sign * (rig.track[wheel] + 0.021 * k),
+            r = rig.tyres[wheel] * 0.48 + 0.054 * k;
+          let f = Math.exp((-b * b) / (r * r) - (y - radius) ** 2 / (radius * radius * 0.91));
           sam[0] *= 1 - 0.36 * f * a;
-          vortex(b - 0.064 * sign, y - 0.41, 0.133 + 0.016 * k, 0.028 * a * sign);
-          vortex(b + 0.03 * sign, y - 0.15, 0.115 + 0.012 * k, -0.018 * a * sign);
+          vortex(b - 0.064 * sign, y - radius * 1.17, 0.133 + 0.016 * k, 0.028 * a * sign);
+          vortex(b + 0.03 * sign, y - radius * 0.43, 0.115 + 0.012 * k, -0.018 * a * sign);
         }
       }
     }
     if (q > -0.86) {
       let k = Math.max(0, q),
         a = smooth(-0.73, 0.26, q) * Math.exp(-0.27 * k) * strength;
-      const rise = 0.86 + strength * 0.32 * (1 - Math.exp(-k * 0.94));
+      const rise = rig.rearHeight + strength * 0.32 * (1 - Math.exp(-k * 0.94));
       for (let sign of [-1, 1]) {
-        let d = side - sign * (0.559 + 0.038 * k);
+        let d = side - sign * (rig.rearSpan * 0.955 + 0.038 * k);
         vortex(d, y - rise, 0.1 + 0.026 * k, 0.061 * a * sign);
       }
       let w =

@@ -46,7 +46,7 @@ const vert = `
   attribute vec4 info;
   attribute vec4 strip;
   uniform vec2 viewport;
-  uniform float clock,px,density,mode,outlet,fade;
+  uniform float clock,px,density,mode,inlet,outlet,fade;
   varying vec4 traj;
   varying vec4 style;
   varying float rear;
@@ -72,7 +72,7 @@ const vert = `
     gl_Position=P;
     vec3 cam=normalize(cameraPosition-vec3(1.45,.43,0.));
     float foreground=dot(vec3(0.,pos.y-.44,pos.z),cam);
-    float car=smoothstep(-1.9,-.88,pos.x)*(1.-smoothstep(3.96,4.72,pos.x));
+    float car=smoothstep(inlet-.7,inlet+.32,pos.x)*(1.-smoothstep(outlet-.13,outlet+.63,pos.x));
     float alpha=1.-.81*car*smoothstep(-.02,.91,foreground);
     float sceneFade=smoothstep(-8.13,-3.83,pos.x)*(1.-smoothstep(7.09,11.46,pos.x));
     float distFade=smoothstep(.15,1.31,-a.z);
@@ -220,6 +220,7 @@ export class Wind {
       density: { value: 0.42 },
       heat: { value: 0 },
       mode: { value: 0 },
+      inlet: { value: -1.2 },
       outlet: { value: 4.08 },
       fade: { value: 1 },
     };
@@ -247,6 +248,7 @@ export class Wind {
     this.map.clear();
     this.events('solving');
     this.opts = opts;
+    this.u.inlet.value = shape.maxX - shape.length;
     this.u.outlet.value = shape.maxX;
     const w = (this.worker = new Worker(this.url));
     w.onerror = (err) => {

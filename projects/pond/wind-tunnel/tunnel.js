@@ -91,7 +91,7 @@ varying vec3 wp;
 uniform sampler2D mirror,contact;
 uniform mat4 projection;
 uniform vec2 resolution;
-uniform float reflectStrength;
+uniform float reflectStrength, rearAxle;
 float line(float x,float w){
   float d=fwidth(x);
   return 1.-smoothstep(max(0.,w-d*.58),w+d*.58,abs(x));
@@ -125,7 +125,7 @@ void main(){
   c+=exp(-abs(a-2.68)*11.)*vec3(.0,.05,.079);
   c+=line(a-2.734,.0028)*vec3(.032,.094,.109);
   c+=vec3(.041,.071,.091)*line(z,.0034)*step(.5,fract(x*2.5));
-  float marks=max(line(x,.004),line(x-3.4,.004))*step(1.14,a)*step(a,1.39);
+  float marks=step(.1,rearAxle)*max(line(x,.004),line(x-rearAxle,.004))*step(1.14,a)*step(a,1.39);
   c+=vec3(.27,.51,.54)*marks;
   vec2 tc=(vec2(x-1.45,z)*vec2(.125,.25)+.5);
   float ao=texture2D(contact,tc).r;
@@ -223,15 +223,15 @@ function shadowTexture(packed, shape) {
     a = new Uint8Array(N);
   for (let n = 0; n < N; n++)
     a[n] = Math.round(255 * clamp(1 - (1 - soft[n] * 0.88) * (1 - near[n] * 0.7) * (1 - tight[n] * 0.62)));
-  if (shape.sf)
-    for (let x of [0, 3.4])
+  if (shape.rig)
+    for (let x of [0, shape.rig.base])
       for (let s of [-1, 1]) {
         const cx = (x - 1.45) * scale + W * 0.5,
-          cy = H * 0.5 + scale * s * (x ? 0.756 : 0.792);
+          cy = H * 0.5 + scale * s * shape.rig.track[x ? 1 : 0];
         for (let j = -22; j <= 22; j++)
           for (let i = -17; i <= 17; i++) {
             let n = (Math.round(cy) + j) * W + Math.round(cx) + i;
-            const q = Math.sqrt((i / 14) ** 2 + (j / (x ? 21 : 18)) ** 2);
+            const q = Math.sqrt((i / 14) ** 2 + (j / (7 + shape.rig.tyres[x ? 1 : 0] * scale * 0.48)) ** 2);
             a[n] = Math.max(a[n], Math.round(ease(1, 0.42, q) * 255));
           }
       }
@@ -354,6 +354,15 @@ function buildChamber(S) {
     for (let [s, g] of ends) g.visible = (camera.position.x - 1.45) * s < 9.3;
   };
 }
+// Avoid leaving the previous car's colour textures in the shared depth pass.
+// Cutout surfaces still use their alpha texture to cast the correct silhouette.
+function prepareShadow(_renderer, _object, _camera, _shadowCamera, _geometry, depth) {
+  if (!depth.alphaTest) {
+    depth.map = null;
+    depth.alphaMap = null;
+  }
+}
+
 export class Tunnel {
   constructor(canvas) {
     const renderer = (this.r = new T.WebGLRenderer({
@@ -414,6 +423,7 @@ export class Tunnel {
       projection: { value: new T.Matrix4() },
       resolution: { value: new T.Vector2() },
       reflectStrength: { value: 1 },
+      rearAxle: { value: 0 },
     };
     this.floor = mesh(
       scene,
@@ -457,6 +467,7 @@ export class Tunnel {
   }
   mount(root, shape, packed) {
     this.shape = shape;
+    this.groundUniforms.rearAxle.value = shape.rig?.base || 0;
     // Save a compact set of real vertices for perspective fitting before the
     // full buffers are transferred to the flow worker.
     let points = [];
@@ -467,6 +478,7 @@ export class Tunnel {
     this.positions = new Float32Array(points);
     root.traverse((o) => {
       o.layers.enable(1);
+      if (o.isMesh) o.onBeforeShadow = prepareShadow;
     });
     if (this.root) this.scene.remove(this.root);
     this.root = root;
@@ -538,7 +550,10 @@ export class Tunnel {
         (document.querySelector('.views').getBoundingClientRect().bottom -
           this.r.domElement.getBoundingClientRect().top || 0) + 11
       );
-    if (y2 - y1 < 0.275 * H) {
+    if (portrait && H < 565 && !this.clean) {
+      y1 = top + (H < 460 ? 47 : 68);
+      y2 = Math.max(y1 + 77, deck - 36);
+    } else if (y2 - y1 < 0.275 * H) {
       y1 = top + 15;
       y2 = deck - 9;
     }
@@ -573,25 +588,32 @@ export class Tunnel {
   }
   preset(view, instant = false) {
     this.fitted = view;
-    let sh = this.shape || { sf: true, height: 1.1, width: 1.9, length: 5.29, maxX: 4.09 };
+    let sh = this.shape || { height: 1.1, width: 1.9, length: 5.29, maxX: 4.09 };
     const H = sh.height * 0.428,
-      D = sh.sf ? 1 : Math.max(0.57, sh.length / 5.3, sh.height / 1.88, sh.width / 3.12);
+      D = sh.rig ? 1 : Math.max(0.57, sh.length / 5.3, sh.height / 1.88, sh.width / 3.12);
     let presets = {
-      main: [-34.5, 15.6, 8.71 * D, sh.sf ? 1.28 : 1.45, sh.sf ? 0.381 : H, 0],
+      main: [-34.5, 15.6, 8.71 * D, sh.rig ? 1.28 : 1.45, sh.rig ? 0.381 : H, 0],
       side: [0, 1.2, 8.79 * D, 1.45, H, 0],
       top: [0, 89.94, 8.89 * D, 1.45, H, 0],
-      rear: [128, 14.8, 8.92 * D, sh.sf ? 1.873 : 1.45, H + 0.06, 0],
+      rear: [128, 14.8, 8.92 * D, sh.rig ? 1.873 : 1.45, H + 0.06, 0],
       front: [-90, 6.1, 5.82 * D, 1.07, H - 0.01, 0],
       wake: [97, 14, 8.69 * D, sh.maxX + 0.16, H + 0.07, 0],
-      cockpit: [41, 43, 3.06, 1.307, 0.701, 0],
-      wing: [-56, 23.8, 4.06, -0.642, 0.217, 0],
-      tail: [53, 18, 3.93, 3.6, 0.589, 0],
+      cockpit: [41, 43, 3.06, sh.rig?.seat ?? 1.307, sh.rig?.year < 2018 ? 0.636 : 0.701, 0],
+      wing: [
+        -56,
+        23.8,
+        (4.06 * (sh.rig?.frontSpan ?? 0.894)) / 0.894,
+        (sh.rig?.tip ?? -1.198) + 0.499,
+        0.217,
+        0,
+      ],
+      tail: [53, 18, 3.93, (sh.rig?.base ?? 3.4) + 0.24, 0.589, 0],
     };
     let [theta, beta, r, x, y, z] = presets[view] || presets.main;
     if (((this.w <= 680 && this.h >= 480) || this.w < 500) && this.w / this.h < 0.87) {
       if (view === 'main') {
-        theta = -56;
-        beta = 32.5;
+        theta = this.h < 565 ? -38 : -56;
+        beta = this.h < 565 ? 19 : 32.5;
       }
       if (view === 'rear') {
         theta = 144;

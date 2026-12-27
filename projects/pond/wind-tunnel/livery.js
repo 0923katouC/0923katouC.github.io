@@ -416,8 +416,8 @@ function sidewallTexture() {
     }
   });
 }
-export function paints() {
-  const mark = atlas();
+export function paints(standard = true) {
+  const mark = standard ? atlas() : null;
   const coat = (color, name) => {
     let m = new T.MeshPhysicalMaterial({
       color,
@@ -493,7 +493,7 @@ export function paints() {
     bumpScale: 0.0017,
     side: T.DoubleSide,
   });
-  const wall = material('Slick | white print', 0xffffff, 0.02, 0.65, {
+  const wall = standard && material('Slick | white print', 0xffffff, 0.02, 0.65, {
     map: sidewallTexture(),
     side: T.DoubleSide,
   });
@@ -504,3 +504,5 @@ export function paints() {
   const belt = material('Belts | textile', 0x343740, 0, 0.8, { side: T.DoubleSide });
   return { red, white, carbon, satin, black, metal, gun, gold: goldM, blue, tyre, wall, led, mark, belt };
 }
+
+export { path, circle, type, shellMark, crest };

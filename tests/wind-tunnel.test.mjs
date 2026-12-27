@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Worker } from 'node:worker_threads';
 import { once } from 'node:events';
+import { catalogue, lookup } from '../projects/pond/wind-tunnel/fleet/catalogue.js';
+import { blueprint } from '../projects/pond/wind-tunnel/fleet/sections.js';
 
 const lab = new URL('../projects/pond/wind-tunnel/', import.meta.url);
 
@@ -46,7 +48,7 @@ test('The flow worker follows the imported obstacle and responds to yaw', async 
   ]);
   const ready = await send({
     type: 'init', meshes: [{ pos, idx }],
-    shape: { sf: false, height: 1, width: 1, maxX: 2 },
+    shape: { height: 1, width: 1, maxX: 2 },
   });
   assert.equal(ready.type, 'ready');
   for (const yaw of [-12, 0, 12]) {
@@ -64,4 +66,49 @@ test('The flow worker follows the imported obstacle and responds to yaw', async 
     const slope = (values[8] - values[2]) / (values[6] - values[0]);
     assert.ok(Math.abs(slope - Math.tan(yaw * Math.PI / 180)) < 1e-5);
   }
+});
+
+test('The garage exposes seven deep links and the correct generation of wing controls', async () => {
+  const expected = [
+    ['F2005', 2005, 'fixed'], ['RB7', 2011, 'drs'], ['W06', 2015, 'drs'],
+    ['W11', 2020, 'drs'], ['RB21', 2025, 'drs'], ['MCL39', 2025, 'drs'], ['SF-26', 2026, 'active'],
+  ];
+  assert.equal(catalogue.length, expected.length);
+  assert.equal(new Set(catalogue.map(car => car.id)).size, expected.length);
+  assert.equal(lookup('unknown'), undefined);
+  for (const [name, year, system] of expected) {
+    const car = lookup(name);
+    assert.equal(lookup(car.id), car);
+    assert.deepEqual([car.name, car.year, car.system], [name, year, system]);
+    const thumb = await readFile(new URL('fleet/thumbs/' + car.id + '.webp', lab));
+    assert.equal(thumb.toString('ascii', 8, 12), 'WEBP');
+    const path = car.id === 'sf26' ? 'occlusion.bin' : 'fleet/ao/' + car.id + '.bin';
+    const shading = await readFile(new URL(path, lab));
+    const vertexCount = shading.reduce((sum, n) => sum + (n < 128 ? 1 : n - 127), 0);
+    assert.ok(vertexCount > 200000, name + ' is missing shading samples');
+  }
+});
+
+test('Each chassis has its own sections, rolling gear and cockpit', () => {
+  const models = catalogue.filter(car => car.id !== 'sf26').map(blueprint);
+  for (const key of ['nose', 'pods', 'cowl']) {
+    const outlines = new Set();
+    for (const model of models) {
+      const rows = model[key];
+      outlines.add(JSON.stringify(rows));
+      for (let i = 0; i < rows.length; i++) {
+        assert.ok(rows[i].every(Number.isFinite));
+        if (i > 0) assert.ok(rows[i][0] > rows[i-1][0], model.id + ' ' + key + ' station ordering');
+      }
+      assert.equal(model.halo, model.year >= 2018);
+      assert.equal(!model.spokes, model.year === 2025);
+      assert.ok(model.seat < model.roll && model.roll < model.base);
+      assert.ok(model.tip < model.nose[0][0]);
+    }
+    assert.equal(outlines.size, models.length);
+  }
+  const v10 = blueprint(lookup('F2005'));
+  assert.equal(v10.rubber, 'bridgestone');
+  assert.equal(v10.base, 3.05);
+  assert.ok(blueprint(lookup('RB7')).nose[0][1] > v10.nose[0][1]);
 });

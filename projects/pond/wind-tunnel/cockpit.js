@@ -164,44 +164,7 @@ export function cockpit(car, M) {
   );
   ball(g, M.red, [1.23, 0.464, 0], [0.038, 0.009, 0.043], 16);
   axle(g, M.gun, [1.23, 0.46, 0], [1.23, 0.477, 0], 0.024, 0.022, 12);
-  const steer = group(g, 'Steering wheel | display, switches and paddles');
-  steer.position.set(1.108, 0.583, 0);
-  steer.rotation.z = 0.104;
-  axle(steer, M.satin, [-0.126, 0, 0], [0.014, 0, 0], 0.029, 0.022);
-  box(steer, M.carbon, [0, 0, 0], [0.032, 0.142, 0.224], 0.017);
-  box(steer, M.gun, [0.016, 0.013, 0], [0.011, 0.087, 0.124], 0.005);
-  box(steer, M.black, [0.023, 0.013, 0], [0.008, 0.078, 0.113], 0.004);
-  const mats = [M.red, M.gold, M.blue, M.white, material('Switch | green', 0x13cb7a, 0.21, 0.29)];
-  for (let s of [-1, 1]) {
-    pipe(
-      steer,
-      M.black,
-      [
-        [0, 0.05, 0.091 * s],
-        [0.005, 0.057, 0.124 * s],
-        [0.005, 0.042, 0.138 * s],
-        [0.003, -0.046, 0.125 * s],
-        [0, -0.059, 0.092 * s],
-      ],
-      0.016,
-      24,
-      10
-    );
-    box(steer, M.gun, [-0.03, 0, 0.095 * s], [0.006, 0.117, 0.046], 0.002);
-    for (let i = 0; i < 5; i++) {
-      let pos = [0.014, 0.047 - 0.021 * i, (i < 2 ? 0.09 : 0.079) * s];
-      axle(steer, M.gun, pos, [0.023, pos[1], pos[2]], 0.009, 0.009, 12);
-      axle(steer, mats[i], [0.023, pos[1], pos[2]], [0.027, pos[1], pos[2]], 0.006, 0.006, 10);
-    }
-  }
-  for (let i = 0; i < 3; i++) {
-    let z = (i - 1) * 0.047;
-    axle(steer, M.metal, [0.016, -0.047, z], [0.02, -0.047, z], 0.017, 0.017, 20);
-    axle(steer, mats[(i + 1) % 3], [0.02, -0.047, z], [0.028, -0.047, z], 0.013, 0.013, 12);
-    box(steer, M.black, [0.03, -0.047, z], [0.008, 0.021, 0.006], 0.001, [0.3 + i * 1.48, 0, 0]);
-  }
-  for (let i = 0; i < 15; i++)
-    ball(steer, mats[Math.floor(i / 5)], [0.017, 0.065, (i - 7) * 0.007], 0.0023, 8);
+  steeringAssembly(g, M);
 
   const halo = group(car, 'Halo | carbon fairings and mirrors');
   const orbit = stations([
@@ -312,4 +275,47 @@ export function cockpit(car, M) {
     24,
     18
   );
+}
+
+export function steeringAssembly(g, M) {
+  const steer = group(g, 'Steering wheel | display, switches and paddles');
+  steer.position.set(1.108, 0.583, 0);
+  steer.rotation.z = 0.104;
+  axle(steer, M.satin, [-0.126, 0, 0], [0.014, 0, 0], 0.029, 0.022);
+  box(steer, M.carbon, [0, 0, 0], [0.032, 0.142, 0.224], 0.017);
+  box(steer, M.gun, [0.016, 0.013, 0], [0.011, 0.087, 0.124], 0.005);
+  box(steer, M.black, [0.023, 0.013, 0], [0.008, 0.078, 0.113], 0.004);
+  const mats = [M.red, M.gold, M.blue, M.white, material('Switch | green', 0x13cb7a, 0.21, 0.29)];
+  for (let s of [-1, 1]) {
+    pipe(
+      steer,
+      M.black,
+      [
+        [0, 0.05, 0.091 * s],
+        [0.005, 0.057, 0.124 * s],
+        [0.005, 0.042, 0.138 * s],
+        [0.003, -0.046, 0.125 * s],
+        [0, -0.059, 0.092 * s],
+      ],
+      0.016,
+      24,
+      10
+    );
+    box(steer, M.gun, [-0.03, 0, 0.095 * s], [0.006, 0.117, 0.046], 0.002);
+    for (let i = 0; i < 5; i++) {
+      let pos = [0.014, 0.047 - 0.021 * i, (i < 2 ? 0.09 : 0.079) * s];
+      axle(steer, M.gun, pos, [0.023, pos[1], pos[2]], 0.009, 0.009, 12);
+      axle(steer, mats[i], [0.023, pos[1], pos[2]], [0.027, pos[1], pos[2]], 0.006, 0.006, 10);
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    let z = (i - 1) * 0.047;
+    axle(steer, M.metal, [0.016, -0.047, z], [0.02, -0.047, z], 0.017, 0.017, 20);
+    axle(steer, mats[(i + 1) % 3], [0.02, -0.047, z], [0.028, -0.047, z], 0.013, 0.013, 12);
+    box(steer, M.black, [0.03, -0.047, z], [0.008, 0.021, 0.006], 0.001, [0.3 + i * 1.48, 0, 0]);
+  }
+  for (let i = 0; i < 15; i++)
+    ball(steer, mats[Math.floor(i / 5)], [0.017, 0.065, (i - 7) * 0.007], 0.0023, 8);
+
+  return steer;
 }

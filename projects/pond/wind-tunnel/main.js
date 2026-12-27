@@ -3,7 +3,8 @@ import { exportCar } from './export.js';
 import { icon, mountIcons } from './icons.js';
 import { Tunnel } from './tunnel.js';
 import { Wind, packModel } from './flow.js';
-import { buildSF26 } from './sf26.js';
+import { loadRaceCar, linkCar } from './fleet/load.js';
+import { cars, setupGarage, openGarage, renderCar } from './fleet/garage.js';
 import { fromFile, disposeModel, orient } from './import.js';
 import { clamp, ease } from './geometry.js';
 
@@ -59,7 +60,7 @@ const defaults = () => ({
 });
 let opts = defaults(),
   lab,
-  sf,
+  racer,
   wind,
   custom = null,
   working = 'solving',
@@ -69,9 +70,13 @@ let opts = defaults(),
   wingMotion = null;
 let lastTime = 0,
   busyImport = false;
+let pending = null;
 function status() {
   let txt, state;
-  if (busyImport) {
+  if (pending) {
+    txt = '正在载入 ' + pending.name;
+    state = 'pending';
+  } else if (busyImport) {
     txt = '读取模型';
     state = 'pending';
   } else if (working === 'error') {
@@ -127,7 +132,14 @@ function sync() {
   $('play').setAttribute('aria-label', opts.playing ? '暂停' : '播放');
   $('rateRead').textContent = opts.rate + '×';
   toggleSet('rate', opts.rate);
-  $('wingLabel').textContent = opts.straight ? '直道翼位' : '弯道翼位';
+  $('wingLabel').textContent =
+    racer.info.system === 'drs'
+      ? opts.straight
+        ? 'DRS 开启'
+        : 'DRS 关闭'
+      : opts.straight
+        ? '直道翼位'
+        : '弯道翼位';
   $('wing').querySelector('svg').outerHTML = icon(opts.straight ? 'flat' : 'wing');
   toggleSet('wing', opts.straight ? 'straight' : 'curve');
   toggleSet('mode', opts.visible ? opts.mode : 'car');
@@ -156,36 +168,92 @@ function selectView(next, instant = false) {
   lab.preset(next, instant || reduced.matches);
   dismiss();
 }
-function setModelUI() {
-  $('sfName').hidden = !!custom;
-  $('customName').hidden = !custom;
-  $('objectControl').hidden = !custom;
-  $('wingControl').hidden = !!custom;
-  for (const el of all('.sfOnly')) el.hidden = !!custom;
-  if (custom) {
-    $('team').textContent = custom.ext.toUpperCase() + '  /  本地模型';
-    $('customName').textContent = custom.name;
-    $('customName').title = custom.name;
-  } else $('team').innerHTML = '<span class="flag"></span>SCUDERIA FERRARI';
+function renderShape(root) {
+  // Use the assembled world bounds, including the actual wing position.
+  const box = new T.Box3().setFromObject(root, true);
+  const span = box.getSize(new T.Vector3());
+  return {
+    rig: racer.info,
+    height: span.y,
+    length: span.x,
+    width: span.z,
+    maxX: box.max.x,
+    straight: opts.straight,
+  };
 }
 function runModel(orientation) {
   if (orientation) opts.probe = null;
-  const shape = custom
-    ? orient(custom, orientation)
-    : { sf: true, height: 1.101, length: 5.29, width: 1.898, maxX: 4.09, straight: opts.straight };
-  const root = custom ? custom.root : sf.car;
+  const root = custom ? custom.root : racer.car;
+  const shape = custom ? orient(custom, orientation) : renderShape(root);
   const packed = packModel(root);
   lab.mount(root, shape, packed);
   wind.init(root, shape, opts, packed);
-  setModelUI();
+  renderCar(racer.info, custom);
   sync();
+}
+function browse() {
+  dismiss();
+  openGarage();
+}
+function stepCar(direction) {
+  const i = cars.indexOf(pending || racer.info);
+  selectCar(cars[(i + direction + cars.length) % cars.length]);
+}
+async function selectCar(info) {
+  dismiss();
+  const token = ++generation;
+  busyImport = false;
+  pending = null;
+  if (info === racer.info) {
+    if (custom) restore();
+    status();
+    return;
+  }
+  pending = info;
+  status();
+  let next;
+  const previous = racer,
+    previousCustom = custom;
+  try {
+    next = await loadRaceCar(info, () => token === generation);
+    if (!next) return;
+    if (token !== generation) {
+      disposeModel(next.car);
+      return;
+    }
+    wingMotion = null;
+    opts.probe = null;
+    if (info.system === 'fixed') opts.straight = false;
+    for (const p of next.pivots) p.g.rotation.z = opts.straight ? p.deflection : 0;
+    racer = next;
+    custom = null;
+    runModel();
+    if (view !== 'free') selectView(view, true);
+    linkCar(info);
+    disposeModel(previous.car);
+    if (previousCustom) disposeModel(previousCustom.root);
+  } catch (error) {
+    if (token !== generation) return;
+    if (next && lab.root !== next.car) {
+      racer = previous;
+      custom = previousCustom;
+      disposeModel(next.car);
+    }
+    console.error(error);
+    say('车型载入失败，请检查网络后再试。', 3700);
+  } finally {
+    if (token === generation) {
+      pending = null;
+      status();
+    }
+  }
 }
 function changeWing(straight, instant = false) {
   dismiss();
-  if (custom || opts.straight === straight) return;
+  if (custom || !racer.pivots.length || opts.straight === straight) return;
   opts.straight = straight;
   wingMotion = {
-    from: sf.pivots.map((p) => p.g.rotation.z),
+    from: racer.pivots.map((p) => p.g.rotation.z),
     to: straight ? 1 : 0,
     start: performance.now(),
     duration: instant || reduced.matches ? 0 : 420,
@@ -219,7 +287,7 @@ function reset() {
   wingMotion = null;
   if (custom) runModel('reset');
   else if (change) {
-    for (let p of sf.pivots) p.g.rotation.z = 0;
+    for (let p of racer.pivots) p.g.rotation.z = 0;
     runModel();
   }
   sync();
@@ -237,6 +305,7 @@ async function uploadFile(file) {
   if (!file) return;
   const token = ++generation;
   dismiss();
+  pending = null;
   busyImport = true;
   status();
   let incoming,
@@ -250,7 +319,7 @@ async function uploadFile(file) {
     custom = incoming;
     opts.probe = null;
     wingMotion = null;
-    for (let p of sf.pivots) p.g.rotation.z = 0;
+    for (let p of racer.pivots) p.g.rotation.z = 0;
     opts.straight = false;
     opts.visible = true;
     runModel();
@@ -292,7 +361,7 @@ function snapshot() {
     lab.refresh = true;
     lab.render();
     const title =
-      (custom ? 'Model' : 'SF-26') +
+      (custom ? 'Model' : racer.info.name) +
       '-' +
       (opts.visible ? opts.mode : 'studio') +
       '-' +
@@ -395,6 +464,7 @@ function nozzle() {
 function wire() {
   controls();
   nozzle();
+  setupGarage(selectCar, stepCar, browse);
   for (let id of ['speed', 'yaw', 'density', 'height']) {
     $(id).addEventListener('input', (e) => {
       const n = e.target.valueAsNumber;
@@ -416,16 +486,17 @@ function wire() {
   on('exportModel', async () => {
     let button = $('exportModel'),
       label = button.querySelector('span');
+    const exported = racer;
     button.disabled = true;
     label.textContent = '正在生成模型…';
     try {
-      await exportCar(sf);
-      label.textContent = '已生成 SF-26.glb';
+      await exportCar(exported);
+      label.textContent = '已生成 ' + exported.info.name + '.glb';
     } catch {
       label.textContent = '生成失败，点击重试';
     } finally {
       button.disabled = false;
-      setTimeout(() => (label.textContent = '导出 SF-26 模型 · GLB'), 3200);
+      setTimeout(() => (label.textContent = '导出 ' + racer.info.name + ' 模型 · GLB'), 3200);
     }
   });
   on('snapshot', snapshot);
@@ -484,6 +555,7 @@ function wire() {
       return;
     }
     if ($('manual').open) $('manual').close();
+    if ($('garage').open) $('garage').close();
     uploadFile(e.dataTransfer.files[0]);
   });
   const updateFullscreen = () => {
@@ -499,7 +571,7 @@ function wire() {
   resizeWatcher.observe($('deck'));
   resizeWatcher.observe(document.querySelector('.lab-header'));
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.altKey || e.ctrlKey || e.repeat || $('manual').open) return;
+    if (e.metaKey || e.altKey || e.ctrlKey || e.repeat || $('manual').open || $('garage').open) return;
     const key = e.key.toLowerCase();
     if (e.key === 'Escape') {
       dismiss();
@@ -510,6 +582,14 @@ function wire() {
       if (e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible')) return;
       e.preventDefault();
       play();
+      return;
+    }
+    if (key === 'g') {
+      browse();
+      return;
+    }
+    if (key === '[' || key === ']') {
+      stepCar(key === ']' ? 1 : -1);
       return;
     }
     if (key === '?') $('manual').showModal();
@@ -554,14 +634,16 @@ function loop(time) {
   if (wingMotion) {
     const { start, duration, from, to } = wingMotion;
     let t = duration ? ease(0, 1, (time - start) / duration) : 1;
-    sf.pivots.forEach(({ g, deflection }, i) => (g.rotation.z = from[i] + t * (deflection * to - from[i])));
+    racer.pivots.forEach(
+      ({ g, deflection }, i) => (g.rotation.z = from[i] + t * (deflection * to - from[i]))
+    );
     lab.relight();
     if (t >= 1) {
       wingMotion = null;
       runModel();
     }
   }
-  if (opts.playing && opts.visible && opts.speed && !$('manual').open) {
+  if (opts.playing && opts.visible && opts.speed && !$('manual').open && !$('garage').open) {
     simTime += (((dt * opts.speed) / 3.6) * opts.rate) / 30;
     lab.dirty = true;
   }
@@ -571,12 +653,12 @@ function loop(time) {
     lab.render();
   }
 }
-export function start(baked) {
+export function start(initialModel) {
   mountIcons();
   on('reload', () => location.reload());
   try {
     lab = new Tunnel($('world'));
-    sf = buildSF26(baked);
+    racer = initialModel;
     wind = new Wind(lab.scene, (s) => {
       working = s;
       status();

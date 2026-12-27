@@ -322,18 +322,33 @@ assumptions are in the flight guide.
 Run `node --test tests/space-elevator.test.mjs` to verify the clocks,
 trajectory, docking sequence and downloadable telemetry.
 
-## Pond experiment 006 · Virtual wind tunnel
+## Pond experiment 006 · F1 wind tunnel
 
-[Open AEROLAB](https://0923katouC.github.io/projects/pond/wind-tunnel/).
-Select smoke mode and click the front wheel or rear wing to follow nearby
-airflow. Use the wing selector to compare corner and straight configurations.
-The guide includes an export button for the built-in SF-26 model. Imported GLB,
-OBJ and STL files are processed locally in the browser.
+[Open AEROLAB](https://0923katouC.github.io/projects/pond/wind-tunnel/) and press
+G to open the garage. Use the bracket keys to change cars while retaining
+wind speed, yaw, camera and display settings. In smoke mode, click a wing or
+a wheel to find an upstream stream close to that part. The guide exports the
+selected car in its reference pose as a self-contained GLB. Local GLB, OBJ
+and STL imports stay in the browser.
 
-The SF-26 is a visual reconstruction based on [launch photographs](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS).
-A worker voxelizes the active geometry, computes a coarse potential flow and
-adds illustrative wakes. The trajectories show flow patterns and cannot be
-used to estimate drag or downforce.
+| Season | Car | Wing control | Visual references |
+| --- | --- | --- | --- |
+| 2005 | [Ferrari F2005](https://0923katouC.github.io/projects/pond/wind-tunnel/?car=f2005) | Fixed | [Silverstone](https://commons.wikimedia.org/wiki/File:Michael_Schumacher_2005_Britain.jpg), [dimensions](https://www.crash.net/f1/news/51287/1/ferrari-f2005-technical-specifications) |
+| 2011 | [Red Bull RB7](https://0923katouC.github.io/projects/pond/wind-tunnel/?car=rb7) | Rear DRS | [Red Bull](https://www.redbullracing.com/int-en/cars/rb7), [launch photos](https://www.ausmotive.com/2011/02/01/red-bull-racing-unveils-2011-f1-car.html) |
+| 2015 | [Mercedes W06](https://0923katouC.github.io/projects/pond/wind-tunnel/?car=w06) | Rear DRS | [F1 launch](https://www.formula1.com/en/latest/article/mercedes-officially-unveil-their-title-defender.7KV1jxWBuOzzuRSMbt0wTA) |
+| 2020 | [Mercedes W11](https://0923katouC.github.io/projects/pond/wind-tunnel/?car=w11) | Rear DRS | [Mercedes race livery](https://www.mercedesamgf1.com/news/5-questions-about-our-new-2020-f1-livery-answered) |
+| 2025 | [Red Bull RB21](https://0923katouC.github.io/projects/pond/wind-tunnel/?car=rb21) | Rear DRS | [Red Bull](https://www.redbullracing.com/int-en/cars/rb21) |
+| 2025 | [McLaren MCL39](https://0923katouC.github.io/projects/pond/wind-tunnel/?car=mcl39) | Rear DRS | [McLaren](https://www.mclaren.com/racing/formula-1/2025/mclaren-racing-unveils-mcl39-livery-for-2025/) |
+| 2026 | [Ferrari SF-26](https://0923katouC.github.io/projects/pond/wind-tunnel/) | Front and rear flaps | [F1 gallery](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS) |
+
+These visual reconstructions use approximate sections and representative liveries.
+The browser generates the geometry and paint. Only the selected car needs its
+baked vertex shading. A worker voxelizes each new shape on a 36 mm grid and
+combines potential flow with illustrative wheel wakes and tip vortices. Wind
+speed sets tracer travel speed. The display cannot predict drag or downforce.
+
+Run `node --test tests/wind-tunnel.test.mjs` to check the catalogue, model
+stations, assets and worker.
 
 ## AI tool 001: Reactor
 

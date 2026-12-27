@@ -124,7 +124,6 @@ export function orient(loaded, axis) {
   root.position.set(1.45 - s * centre.x, 0.002 - bb.min.y * s, -s * centre.z);
   root.updateMatrixWorld(true);
   return {
-    sf: false,
     length: size.x * s,
     width: size.z * s,
     height: size.y * s,
@@ -140,8 +139,10 @@ export function disposeModel(root) {
       for (let a of Object.values(m)) if (a?.isTexture) entries.add(a);
     }
   });
+  const images = new Set();
   for (let item of entries) {
+    if (item.isTexture && item.image?.close) images.add(item.image);
     item.dispose();
-    if (item.isTexture) item.image?.close?.();
   }
+  for (const image of images) image.close();
 }

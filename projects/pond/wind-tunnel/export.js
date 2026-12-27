@@ -30,18 +30,19 @@ function tyreNormals(texture) {
     true
   );
 }
-export async function exportCar(sf) {
-  const copy = sf.car.clone(true);
-  // Export the launch reference pose even if the live flaps are moving.
-  for (let p of sf.pivots) copy.getObjectByName(p.g.name).rotation.z = 0;
-  const tyre = sf.materials.tyre.clone();
+export async function exportCar(model) {
+  const { info } = model;
+  const copy = model.car.clone(true);
+  // Export the reference pose even if the live flaps are moving.
+  for (let p of model.pivots) copy.getObjectByName(p.g.name).rotation.z = 0;
+  const tyre = model.materials.tyre.clone();
   tyre.normalMap = tyreNormals(tyre.map);
   tyre.bumpMap = null;
   tyre.bumpScale = 1;
   const temporary = [];
   copy.traverse((o) => {
     if (!o.isMesh) return;
-    if (o.material === sf.materials.tyre) {
+    if (o.material === model.materials.tyre) {
       o.material = tyre;
       o.geometry = o.geometry.clone();
       temporary.push(o.geometry);
@@ -53,11 +54,11 @@ export async function exportCar(sf) {
     }
   });
   copy.userData = {
-    model: 'SF-26 · 16',
-    version: 'Launch livery study',
+    model: info.name + ' · ' + info.number,
+    season: info.year,
+    team: info.team,
     units: 'metre',
-    reference:
-      'https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS',
+    reference: info.reference,
     note: 'Independent visual reconstruction from public images. Approximate dimensions.',
   };
   try {
@@ -65,7 +66,7 @@ export async function exportCar(sf) {
     const url = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'SF-26.glb';
+    link.download = info.name + '.glb';
     document.body.append(link);
     link.click();
     link.remove();

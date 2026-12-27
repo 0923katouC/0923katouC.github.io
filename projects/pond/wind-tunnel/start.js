@@ -1,12 +1,9 @@
-// The ambient shading is optional. A texture failure should not stop the experiment.
-const shading = fetch(new URL('./occlusion.bin', import.meta.url))
-  .then((response) => (response.ok ? response.arrayBuffer() : null))
-  .then((bytes) => bytes && new Uint8Array(bytes))
-  .catch(() => null);
+import { carFromURL, loadRaceCar } from './fleet/load.js';
 
+// A shared entry point for every deep link. Only load shading for the chosen car.
 try {
-  const [{ start }, baked] = await Promise.all([import('./main.js'), shading]);
-  start(baked);
+  const [{ start }, model] = await Promise.all([import('./main.js'), loadRaceCar(carFromURL())]);
+  start(model);
 } catch (error) {
   console.error(error);
   document.getElementById('fallback').hidden = false;

@@ -1,4 +1,9 @@
 const icons = {
+  garage: '<path d="m2.5 9 9.5-6 9.5 6v11.5h-19zM6 20V10h12v10M7 14h10M7 17h10"/>',
+  prev: '<path d="m15 5-7 7 7 7" stroke-width="2"/>',
+  next: '<path d="m9 5 7 7-7 7" stroke-width="2"/>',
+  tick: '<path d="m5 12 4.5 4.7L19 7.4" stroke-width="2.4"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
   aim: '<circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
   upload: '<path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
   camera:
