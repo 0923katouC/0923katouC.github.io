@@ -176,6 +176,7 @@ for Ping An Finance Centre, and `#view-5` for the Ferris wheel.
 | Shift / Space / C | Run, jump, or swim up and dive. |
 | M | Open the street plan, choose a waypoint, or return to the atlas. |
 | R / P / L / Q | Turn towards the platform, car, lift or keepsake. Hold W to follow, turn the mouse to leave the guide. |
+| I | Find the walk-in room on this level, then use E to inspect its desk, receipt or message. |
 | E | Board at the platform, confirm a stop, get out, use a lift, or pick up an item. |
 | 1–7 / Enter | Select a destination on board and depart. V switches cameras and F changes travel time. |
 | W / S / A / D in the car | Accelerate, brake or reverse, and steer left or right. Space brakes, X turns around at rest and G toggles steering assistance. |
@@ -189,12 +190,17 @@ The rim is 1,000 m across. Station districts are at 0, 180, 304, 428, 552,
 676 and 800 m below the surface. The current rail and road centre lines
 measure approximately 12.52 and 12.88 km. Each district has a principal
 584 × 440 m street plan beyond the curved edge. These are game dimensions.
-The stations and the city landmarks share the same continuous world.
+The stations and the city landmarks share the same continuous world. The six lifts
+lead to other walkable levels, including the underside of a hanging gallery.
+In the seventh district the player can leave the seabed and swim freely.
 
 In `projects/games/from-shenzhen/`, `route.mjs` defines metre coordinates,
 gradients, tunnel limits and distance tables. `world.mjs` builds the shaft.
 `districts.mjs`, `street-scenes.mjs` and `elevations.mjs` provide architecture,
-interiors and elevated walks. `explore.mjs` handles walking, swimming, the
+interiors and elevated walks. Each of the seven rooms in `interiors.mjs` has
+a reachable interaction point. `build-worker.mjs` sends typed geometry
+buffers to the renderer, with a main-thread fallback for browsers without
+module workers. `explore.mjs` handles walking, swimming, the
 bicycle steering model, train stops and transfers. `wayfinding.mjs` derives
 pedestrian routes from the collision footprints. Run
 `node --test tests/*shenzhen*.test.mjs` for geometry and gameplay tests.

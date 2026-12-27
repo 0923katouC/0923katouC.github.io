@@ -23,11 +23,11 @@
   <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
-  <link rel="stylesheet" href="./style.css?v=4">
-  <link rel="stylesheet" href="./play.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./play.css?v=5">
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <script type="module" src="./atlas.mjs?v=4"></script>
+  <script type="module" src="./atlas.mjs?v=5"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#map" lang="zh-CN">跳到探窟图</a>
@@ -63,10 +63,11 @@
       <section class="stage" aria-label="深圳立体探窟图">
         <div id="viewport">
           <div id="fallback" hidden></div>
+          <img id="welcome" width="1440" height="900" fetchpriority="high" src="./views/all.webp?v=5" alt="">
           <canvas id="city" tabindex="0" aria-label="三维深圳地图，可拖动旋转、双指或滚轮缩放，数字键 1 至 7 选层"></canvas>
           <div id="markers"></div>
 
-          <div id="loading" role="status">正在下潜…</div>
+          <div id="loading" role="status">正在铺设街道…</div>
         </div>
         <div id="landmarks" hidden>
           <div id="sights" aria-label="本层地标"></div>

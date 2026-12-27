@@ -227,3 +227,22 @@ body.project-shell > #map.exploring .stage {height:100%;inset:0}
   .game-actions {gap:4px}
   #map #compat {font-size:11px}
 }
+@media(max-width:725px),(pointer:coarse) {
+  #walk-links button {font-size:11px;padding-inline:7px}
+  #walk-links #items-count {font-size:10px}
+  #to-item {gap:4px}
+}
+@media(max-width:390px) {
+  #walk-links button {font-size:11px;padding-inline:6px}
+  #to-item #items-count {display:none}
+  #walk-links {max-width:calc(100vw - 132px)}
+}
+@media(max-width:610px) {
+  #city-panel .directory {max-height:97dvh}
+  #city-panel .directory header {padding-bottom:7px}
+  #pins {gap:1px 4px}
+}
+
+#welcome {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#map #loading {top:auto;bottom:88px;font-size:13px;padding:9px 16px;letter-spacing:.08em;z-index:2}
+#map.exploring :is(#welcome,#loading) {display:none}

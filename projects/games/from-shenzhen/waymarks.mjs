@@ -1,6 +1,6 @@
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {district} from './route.mjs?v=4';
-import {stationFloor} from './explore.mjs?v=4';
+import {district} from './route.mjs?v=5';
+import {stationFloor} from './explore.mjs?v=5';
 
 // The trail follows the sloping entrance to each platform. Wall depth is
 // tested as usual, so markers around a corner do not shine through buildings.

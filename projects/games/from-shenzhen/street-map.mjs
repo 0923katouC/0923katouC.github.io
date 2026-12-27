@@ -1,8 +1,9 @@
-import {upper,onDeck} from './elevations.mjs?v=4';
-import {themes,layers,entryPoints} from './guide.mjs?v=4';
-import {Footpaths} from './wayfinding.mjs?v=4';
-import {railMark} from './explore.mjs?v=4';
-import {roadRadius} from './route.mjs?v=4';
+import {rooms} from './interiors.mjs?v=5';
+import {upper,onDeck} from './elevations.mjs?v=5';
+import {themes,layers,entryPoints} from './guide.mjs?v=5';
+import {Footpaths} from './wayfinding.mjs?v=5';
+import {railMark} from './explore.mjs?v=5';
+import {roadRadius} from './route.mjs?v=5';
 
 export const $=id=>document.getElementById(id);
 const {PI,atan2,hypot,sin,cos}=Math;
@@ -45,14 +46,15 @@ function mapPaper(area,i){
   return paper;
 }
 function icon(g,x,y,type,size) {
-  const n=type==='metro'?'M':type==='car'?'P':type==='find'?'◆':type==='lift'?'⇅':String(Number(type.slice(4))+1);
-  g.beginPath();g.arc(x,y,size,0,2*PI);g.fillStyle=type==='metro'?'#65efdd':type==='car'?'#99c8ff':type==='find'?'#ffd46d':type==='lift'?'#e1adff':'#f6f0d7';
+  const n=type==='metro'?'M':type==='car'?'P':type==='find'?'◆':type==='lift'?'⇅':type==='room'?'屋':String(Number(type.slice(4))+1);
+  g.beginPath();g.arc(x,y,size,0,2*PI);g.fillStyle=type==='metro'?'#65efdd':type==='car'?'#99c8ff':type==='find'?'#ffd46d':type==='lift'?'#e1adff':type==='room'?'#ffaa91':'#f6f0d7';
   g.strokeStyle='#152635';g.lineWidth=1.3;g.fill();g.stroke();g.fillStyle='#112737';g.textAlign='center';g.textBaseline='middle';
   g.font='bold '+size*1.24+'px sans-serif';g.fillText(n,x,y+.3);
 }
 export const goals=(p)=>[
   {id:'metro',x:0,d:railMark,name:'地铁站台'},
   {id:'car',...p.parkPlace(),name:'停车位'},
+  {id:'room',x:rooms[p.i].x,d:rooms[p.i].d,name:rooms[p.i].name},
   {id:'find',x:themes[p.i].at[0],d:themes[p.i].at[1],name:themes[p.i].find},
   ...(upper[p.i]?[{id:'lift',x:upper[p.i].x,d:upper[p.i].d,name:upper[p.i].name}]:[]),
   ...entryPoints[p.i].map(([x,d],j)=>({id:'site'+j,x,d,name:layers[p.i].sites[j][0]}))
@@ -165,7 +167,7 @@ export class DirectionMap {
     this.list.forEach(q=>{
       if(this.p.onDeck&&q.id!=='lift')return;
       const b=document.createElement('button');
-      b.textContent=({metro:'M',car:'P',find:'◆',lift:'⇅'}[q.id]||String(Number(q.id.slice(4))+1))+'　'+q.name;
+      b.textContent=({metro:'M',car:'P',find:'◆',lift:'⇅',room:'屋'}[q.id]||String(Number(q.id.slice(4))+1))+'　'+q.name;
       b.setAttribute('aria-pressed',q.id===this.p.goal);
       b.addEventListener('click',()=>pick(q.id));
       $('pins').append(b);

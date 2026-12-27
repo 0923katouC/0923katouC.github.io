@@ -4,6 +4,7 @@ import {buildQuarter} from '../projects/games/from-shenzhen/districts.mjs';
 import {Expedition,driveCar,vehicle,emptyInput,tangent,stationFloor} from '../projects/games/from-shenzhen/explore.mjs';
 import {entryPoints,themes} from '../projects/games/from-shenzhen/guide.mjs';
 import {upper,onDeck} from '../projects/games/from-shenzhen/elevations.mjs';
+import {rooms} from '../projects/games/from-shenzhen/interiors.mjs';
 import {Footpaths} from '../projects/games/from-shenzhen/wayfinding.mjs';
 import {district,local,azimuth,platformY,depth,edgeWidth,routes,tunnelAt} from '../projects/games/from-shenzhen/route.mjs';
 
@@ -36,7 +37,7 @@ test('All landmarks, keepsakes, lifts, curbside bays and platforms are connected
     }
     total+=cells;
     const s=upper[i];
-    for(const [x,d] of [[0,-10],[12,17],themes[i].at,...entryPoints[i],...(s?[[s.x,s.d]]:[])]){
+    for(const [x,d] of [[0,-10],[12,17],[rooms[i].x,rooms[i].d],themes[i].at,...entryPoints[i],...(s?[[s.x,s.d]]:[])]){
       const id=grid.nearest(x,d,true),p=grid.xy(id);
       assert.ok(id>=0&&Math.hypot(x-p.x,d-p.d)<1.5,'Walkable arrival at '+i+' / '+x+' / '+d);
     }
@@ -136,4 +137,54 @@ test('Cumulative road and rail distances preserve the selected metre across a tu
       assert.ok(Math.abs(route.at(t)-metres)<1e-7);
     }
   }
+});
+test('Each street leads through a real doorway to a readable object',()=>{
+  const s=new Expedition(parts);
+  for(let i=0;i<7;i++) {
+    s.start(i);
+    const area=s.areas[i],r=rooms[i];
+    const path=new Footpaths(area).path(s.x,s.d,r.x,r.d);
+    assert.ok(path.length>=2);
+    // Use physical input on every segment, so a false route through a
+    // counter, shopfront or closed window fails this test.
+    for(const point of path.slice(1)){
+      for(let j=0;j<1300;j++){
+        const dx=point.x-s.x,dd=point.d-s.d;
+        const remaining=Math.hypot(dx,dd);
+        if(remaining<.16)break;
+        s.yaw=Math.atan2(dx,dd);
+        s.tick({...run,forward:Math.min(1,remaining*.78)},1/50);
+      }
+      s.u=0;s.v=0;
+      assert.ok(Math.hypot(point.x-s.x,point.d-s.d)<.4,'blocked at '+i+' '+JSON.stringify(point));
+    }
+    assert.equal(s.interior(),true);
+    assert.equal(s.interact(),'read');
+  }
+});
+
+test('Requesting a nearer stop on an express trip works both ways',()=>{
+  const s=new Expedition(parts);
+  for(const [from,to,next] of [[0,6,1],[6,0,5]]) {
+    s.start(from);s.place(from,0,-10,platformY);
+    s.interact();s.choose(to);s.interact();
+    advance(s,emptyInput,3);
+    assert.equal(s.interact(),'requestStop');assert.equal(s.train.target,next);
+    s.train.rate=10;advance(s,emptyInput,14);
+    assert.equal(s.interact(),'exitTrain');assert.equal(s.i,next);
+    assert.equal(s.kind,'foot');
+  }
+});
+
+test('A parking bay is reachable from every concourse and the lift reverses lateral input on its underside',()=>{
+  const s=new Expedition(parts);
+  for(let i=0;i<7;i++){
+    s.start(i);s.place(i,12,17.5);
+    assert.equal(s.interact(),'drive');s.interact();assert.equal(s.action(),'drive');
+  }
+  s.place(1,upper[1].x,upper[1].d);
+  s.interact();advance(s,emptyInput,5);
+  assert.ok(s.inverted);
+  s.tick({...emptyInput,side:1},.15);
+  assert.ok(s.x<upper[1].x);
 });

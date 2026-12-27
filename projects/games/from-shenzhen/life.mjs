@@ -1,6 +1,6 @@
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {City} from './model.mjs?v=4';
-import {geometry} from './geometry.mjs?v=4';
+import {City} from './model.mjs?v=5';
+import {geometry} from './geometry.mjs?v=5';
 
 const {sin,cos,PI}=Math;
 function groupPart(g,m,material){
@@ -206,6 +206,10 @@ function quadcopter(material){
 export function life(groups,quarters,material){
   const sea=seaLife(quarters[6],material),visitors=people(),flies=sparks(860,2,0xe3ff74);
   const drone=quadcopter(material);groups[5].add(drone.rig);
+  const testUnit=quadcopter(material),testStand=quarters[5].animated.find(a=>a.kind==='test');
+  testUnit.rig.scale.setScalar(.42);groups[5].add(testUnit.rig);
+  const tenants=school(material,1),flat=quarters[6].animated.find(a=>a.kind==='home');
+  tenants.scale.setScalar(.47);groups[6].add(tenants);
   groups[6].add(sea.scene);groups[2].add(flies);
   const relics=[];
   for(const data of quarters){
@@ -220,12 +224,19 @@ export function life(groups,quarters,material){
     const i=st?.i;
     const x=st?.x||0,d=st?.d||0;
     visitors.scene.visible=st?.kind==='foot'&&i!==6;
+    testUnit.rig.visible=i===5;tenants.visible=i===6;
     if(visitors.scene.visible){
       if(visitors.scene.parent!==groups[i])groups[i].add(visitors.scene);
       visitors.move(i,t,x,d);
     }
     drone.rig.visible=i===5;
-    if(drone.rig.visible)drone.animate(t);
+    if(drone.rig.visible){
+      drone.animate(t);
+      testUnit.animate(t);
+      const lift=Math.sin(Math.PI*Math.min(1,(st?.readFor||10)/5.7));
+      testUnit.rig.position.set(testStand.x,1.91+lift*2.1,-testStand.d);
+    }
+    if(i===6)tenants.position.set(flat.x-1.9+Math.sin(t*.45)*2.69,1.61,-flat.d-4.55);
     sea.scene.visible=i===6;
     if(i===6)sea.move(t,x,d);
     flies.visible=i===2;

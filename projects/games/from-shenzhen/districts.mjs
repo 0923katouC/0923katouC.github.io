@@ -1,8 +1,9 @@
-import {streetScenes,forecourt} from './street-scenes.mjs?v=4';
-import {addElevation} from './elevations.mjs?v=4';
-import {Quarter,concourse,ink,white,brass,red,teal,mint,steel,leaf,shade,sin,cos,PI,TAU,abs,max,min,hypot} from './mesh-kit.mjs?v=4';
-import {themes} from './guide.mjs?v=4';
-import {roadRadius,halfWidth,farLimit} from './route.mjs?v=4';
+import {addInterior} from './interiors.mjs?v=5';
+import {streetScenes,forecourt} from './street-scenes.mjs?v=5';
+import {addElevation} from './elevations.mjs?v=5';
+import {Quarter,concourse,ink,white,brass,red,teal,mint,steel,leaf,shade,sin,cos,PI,TAU,abs,max,min,hypot} from './mesh-kit.mjs?v=5';
+import {themes} from './guide.mjs?v=5';
+import {roadRadius,halfWidth,farLimit} from './route.mjs?v=5';
 
 const timber=0x986143,concrete=0xb7b0a0,brick=0xbe6043,pearl=0xd5e5df,glass=0x498594;
 const lantern=0xff6035,violet=0x795be6,cyan=0x72e9ff,pink=0xff558f;
@@ -174,7 +175,9 @@ function village(b){
     for(const k of [-1,1])for(const p of [-1,1]){
       const u=x+k*9.92+b.range(-.7,.7),v=d+p*10.43;
       const w=b.range(12.2,17.6),l=b.range(13,17.6);
-      villageHouse(b,u,v,w,l,4+Math.floor(b.rand()*6),i+j+k+p);
+      const n=4+Math.floor(b.rand()*6);
+      if(i===0&&j===1&&k===-1&&p===-1)continue;
+      villageHouse(b,u,v,w,l,n,i+j+k+p);
     }
     if((i+j)%3!==0){
       const y=b.range(6,13);
@@ -269,7 +272,7 @@ function inverted(b){
       }
     }
     // Lower-level arcade under each hanging street.
-    if(b.rand()>.46){
+    if(b.rand()>.46&&!(i===-1&&j===1)){
       b.pave('timber',x,d,.24,34,31,4.2,0xc29274);
       for(let p of [-1,1])for(let q of [-1,1]){
         b.post(x+p*14,d+q*12,.19,.37,5.71,brick,7);
@@ -379,7 +382,7 @@ function forest(b){
       if(j%4===2)bench(b,x+6,d+3.4);
     }
   }
-  const free=[[0,205,65,59],[-119,126,24,25],[100,121,25,24],[96,321,27,27],[0,37,40,55],[-63,302,68,44]];
+  const free=[[35,120,29,28],[0,205,65,59],[-119,126,24,25],[100,121,25,24],[96,321,27,27],[0,37,40,55],[-63,302,68,44]];
   const enough=(x,d,r)=>![0,96,-108,-216,216].some(v=>abs(v-x)<r+4.86)&&abs(Math.sin((d-211-8.5*sin(x*.027))*PI/54))*17>r+2.9&&!free.some(([a,e,w,l])=>abs(x-a)<w*.5+r&&abs(d-e)<l*.5+r);
   for(let j=0;j<1070;j++){
     const x=b.range(-279,279),d=b.range(24,445);
@@ -631,8 +634,8 @@ function finance(b){
   b.solid(-89,92,30,30,99);b.light(-89,92,100,7.4,white);
   b.panel('平安金融中心',-89,75.4,5.6,18,2.32,ink,brass);
   // Exchange's floating podium and recessed entry plaza.
-  b.facade('stack',-157,158,0,26,26,57,6.5,6.5,0x899ca7);
-  b.solid(-157,158,26,26,57);
+  b.facade('stack',-157,158,10,26,26,47,6.5,6.5,0x899ca7);
+  b.solid(-157,158,26,26,47,10);
   b.facade('lobby',-157,158,14,52,48,11,6.1,11,0xd9d3bf);
   b.box(-157,158,13.6,53,48,.53,steel);b.box(-157,158,25,53,48,.44,pearl);
   b.panel('深圳证券交易所',-157,133.6,17,24,2.93,ink,brass);
@@ -828,7 +831,7 @@ function undersea(b){
   });
   for(let j=0;j<790;j++){
     const x=b.range(-285,285),d=b.range(26,450);
-    if(abs(x)<15||d<59&&abs(x)<38)continue;
+    if(abs(x)<15||d<59&&abs(x)<38||abs(x+45)<13&&abs(d-181)<11)continue;
     if(j%3===0)coralFan(b,x,d,b.range(1.1,6),b.pick([0xfc8367,0xf45b8d,0xffc562,0x49ddc9]));
     else for(let k=0;k<6;k++){
       const h=b.range(1.4,5.7);
@@ -908,7 +911,7 @@ function boundaries(b){
 export function buildQuarter(i){
   const b=new Quarter(i);
   [village,inverted,forest,electronics,finance,campus,undersea][i](b);
-  forecourt(b,roadRadius(i));streetScenes(b);boundaries(b);concourse(b);addElevation(b);
+  forecourt(b,roadRadius(i));streetScenes(b);boundaries(b);concourse(b);addElevation(b);addInterior(b);
   const t=themes[i];
   const [x,d]=t.at;
   // A hollow golden marker on a plinth at each walk-only discovery.

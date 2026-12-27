@@ -1,15 +1,15 @@
-import {waymarks} from './waymarks.mjs?v=4';
-import {geometry} from './geometry.mjs?v=4';
-import {rollingStock} from './rolling-stock.mjs?v=4';
-import {life} from './life.mjs?v=4';
+import {waymarks} from './waymarks.mjs?v=5';
+import {geometry} from './geometry.mjs?v=5';
+import {rollingStock} from './rolling-stock.mjs?v=5';
+import {life} from './life.mjs?v=5';
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {buildWorld} from './world.mjs?v=4';
-import {City} from './model.mjs?v=4';
-import {buildQuarter} from './districts.mjs?v=4';
-import {textureFor,materialFor,instances,makeShadows,quarterGroup} from './city-art.mjs?v=4';
-import {themes} from './guide.mjs?v=4';
-import {layers,vistas} from './guide.mjs?v=4';
-import {azimuth,clamp,depth,district,lerp,point,polar,routes,sections,smooth,turn,roadRadius} from './route.mjs?v=4';
+import {buildWorld} from './world.mjs?v=5';
+import {City} from './model.mjs?v=5';
+import {buildQuarter} from './districts.mjs?v=5';
+import {textureFor,materialFor,instances,makeShadows,quarterGroup} from './city-art.mjs?v=5';
+import {themes} from './guide.mjs?v=5';
+import {layers,vistas} from './guide.mjs?v=5';
+import {azimuth,clamp,depth,district,lerp,point,polar,routes,sections,smooth,turn,roadRadius} from './route.mjs?v=5';
 
 const V=(...p)=>new T.Vector3(...p);
 const TAU=2*Math.PI;
@@ -130,9 +130,32 @@ const sightLines=[
   [[-108,64,48,6],[0,33,47,38],[131,96,27,16],[89,249,35,19]],
   [[-41,72,29,33],[9,168,14,8],[65,90,21,11],[17,233,22,11]]
 ];
-export function createScene({canvas,markers,select,failure}) {
+const yieldFrame=()=>globalThis.scheduler?.yield?.()||new Promise(resolve=>setTimeout(resolve,0));
+
+// Geometry streams in while the main thread creates the renderer and shaders.
+// Browsers that cannot run module workers use the same builders one at a time.
+function incoming(){
+  if(!globalThis.Worker)return null;
+  let worker;
+  try{worker=new Worker(new URL('./build-worker.mjs?v=5',import.meta.url),{type:'module'})}
+  catch{return null}
+  const accept=[];
+  const jobs=Array.from({length:8},()=>new Promise(done=>accept.push(done)));
+  const stop=()=>{for(const send of accept)send(null);worker.terminate()};
+  worker.onerror=worker.onmessageerror=e=>{e.preventDefault();stop()};
+  worker.onmessage=e=>{
+    const {world,data}=e.data;
+    if(world)accept[0](world);
+    else accept[1+data.i](data);
+    if(data?.i===6)worker.terminate();
+  };
+  return {jobs};
+}
+export async function createScene({canvas,markers,select,failure}) {
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
   if(!context)throw new Error('WebGL 2 unavailable');
+  const queue=incoming();
+  await yieldFrame();
   const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true});
   renderer.setClearColor(0,0);
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.32,4500);
@@ -147,7 +170,9 @@ export function createScene({canvas,markers,select,failure}) {
   const root=new T.Group();scene.add(root);
   const signs=[],lights=[],districts=[];
   const span=new T.Plane(V(0,0,-1),0);
-  for(const part of buildWorld()){
+  await yieldFrame();
+  const terrain=(await queue?.jobs[0])||buildWorld();
+  for(const part of terrain){
     const mesh=new T.Mesh(geometry(part),material);
     mesh.name=part.name;
     mesh.userData.kind=part.kind;
@@ -160,7 +185,8 @@ export function createScene({canvas,markers,select,failure}) {
   panels.material.clippingPlanes=[span];
   root.add(panels,lampField(lights,uniforms));
   for(let i=0;i<7;i++){
-    const data=buildQuarter(i),group=quarterGroup(i);
+    await yieldFrame();
+    const data=(await queue?.jobs[i+1])||buildQuarter(i),group=quarterGroup(i);
     group.name=data.name;scene.add(group);groups.push(group);
     const mass=new T.Mesh(geometry(data),material);
     mass.userData.i=i;districts.push(mass);group.add(mass);
@@ -186,6 +212,7 @@ export function createScene({canvas,markers,select,failure}) {
     group.add(letters,lampField(data.lights,uniforms));
     quarters.push({i,name:data.name,solids:data.solids,surfaces:data.surfaces,streets:data.streets,animated:data.animated,structures:data.structures});
   }
+  await yieldFrame();
   const stock=rollingStock(scene,material),placeTrail=waymarks(scene);
   const moveLife=life(groups,quarters,material);
   const train=vehicle('metro',material),taxi=vehicle('road',material);
@@ -207,13 +234,15 @@ export function createScene({canvas,markers,select,failure}) {
   }
   opposingService(0);
   const ray=new T.Raycaster(),motion=matchMedia('(prefers-reduced-motion:reduce)');
-  let width=0,height=0,frame=0,broken=false,moved=false;
+  let width=0,height=0,frame=0,broken=false,moved=false,density=0;
   let state={mode:'overview',i:0,poi:-1,t:0,transport:'metro',view:'chase',dir:1};
   let yaw=0,pitch=0,zoom=1,transition=null,initialized=false;
   function request(){if(!frame&&!broken)frame=requestAnimationFrame(draw)}
   function resize(){
-    width=maxSize(canvas.clientWidth);height=maxSize(canvas.clientHeight);
-    const dpr=Math.min(devicePixelRatio||1,1.75,2200/Math.max(width,height));
+    const w=maxSize(canvas.clientWidth),h=maxSize(canvas.clientHeight);
+    const dpr=Math.min(devicePixelRatio||1,1.75,2080/Math.max(w,h));
+    if(w===width&&h===height&&density===dpr)return;
+    width=w;height=h;density=dpr;
     renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
     uniforms.pixelHeight.value=dpr*height*.5;
     camera.aspect=width/height;request();
@@ -462,7 +491,7 @@ export function createScene({canvas,markers,select,failure}) {
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();broken=true;observer.disconnect();failure()});
-  resize();draw(performance.now());
+  resize();
   function enter(st) {
     transition=null;street=st;state.mode='street';state.i=st.i;state.t=st.t;
     request();

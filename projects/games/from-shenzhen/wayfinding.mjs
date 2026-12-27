@@ -1,5 +1,5 @@
-import {halfWidth,farLimit} from './route.mjs?v=4';
-import {stationFloor} from './explore.mjs?v=4';
+import {halfWidth,farLimit} from './route.mjs?v=5';
+import {stationFloor} from './explore.mjs?v=5';
 const {floor,round,abs,min,max,hypot}=Math;
 
 // A walking survey uses the same 35 cm clearance as the player. The grid

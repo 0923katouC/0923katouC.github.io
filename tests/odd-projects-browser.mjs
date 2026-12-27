@@ -624,7 +624,8 @@ try {
         });
       }
       const page = await context.newPage();
-      page.setDefaultTimeout(10000);
+      // Headless Linux may render this full 3D scene in software.
+      page.setDefaultTimeout(spec.name === 'from-shenzhen' ? 30000 : 10000);
       const errors = [];
       page.on('pageerror', error => errors.push(`JavaScript: ${error.message}`));
       page.on('console', message => {
@@ -644,6 +645,12 @@ try {
         const response = await page.goto(`${baseURL}${spec.path}`, { waitUntil: 'networkidle' });
         assert.equal(response.status(), 200, `${spec.path} should load`);
         await page.locator('main').waitFor({ state: 'visible' });
+        // The static map can paint before the asynchronous 3D scene on a
+        // software GPU. Check readiness before capturing or starting a trip.
+        if (spec.name === 'from-shenzhen') {
+          await page.locator('#loading').waitFor({ state: 'hidden', timeout: 45000 });
+          assert.equal(await page.locator('#city').isVisible(), true, 'Live WebGL map');
+        }
         assert.ok((await page.locator('h1').innerText()).trim(), 'Page has a visible heading');
         await checkLayout(page);
         for (const path of spec.links || []) {

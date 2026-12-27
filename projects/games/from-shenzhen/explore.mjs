@@ -1,9 +1,10 @@
-import {upper,onDeck} from './elevations.mjs?v=4';
+import {rooms} from './interiors.mjs?v=5';
+import {upper,onDeck} from './elevations.mjs?v=5';
 // Player simulation. All distances and velocities are metres and m/s.
 // The walk mesh, district map and physics use the same local x,d axes.
 import {azimuth,clamp,depth,district,edgeWidth,farLimit,halfWidth,lanes,local,platformY,sections,
-  point,roadRadius,routes,smooth,stationLine,turn,tunnelAt} from './route.mjs?v=4';
-import {themes,entryPoints,layers} from './guide.mjs?v=4';
+  point,roadRadius,routes,smooth,stationLine,turn,tunnelAt} from './route.mjs?v=5';
+import {themes,entryPoints,layers} from './guide.mjs?v=5';
 
 const {sin,cos,PI,abs,hypot,atan2,max,min,floor}=Math;
 const floorY=.27,bodyRadius=.35,eye=1.66,bodyHeight=1.79;
@@ -189,7 +190,7 @@ export class Expedition {
       this.yaw=atan2(px-s.x,pd-s.d);this.pitch=clamp(atan2(py*.4,hypot(px-s.x,pd-s.d)),0,.45);
     }
     this.goal=site>=0?'site'+site:'find';
-    this.elapsed=0;
+    this.elapsed=0;this.readAt=null;
   }
   place(i,x,d,y=floorY,yaw=0){
     this.i=i;this.t=i;this.kind='foot';
@@ -333,6 +334,10 @@ export class Expedition {
     this.toShoulder();
     this.onChange('message','已停靠路边，按 E 可以重新上车');
   }
+  interior(){
+    const r=rooms[this.i];
+    return this.kind==='foot'&&!this.onTrail&&!this.onDeck&&this.y<r.h-1.45&&Math.abs(this.x-r.x)<r.w/2&&Math.abs(this.d-r.d)<r.l/2;
+  }
   action(found=false){
     if(this.kind==='drive')return 'exitCar';
     if(this.lifting)return null;
@@ -353,6 +358,7 @@ export class Expedition {
     if(this.onTrail) {
       if(abs(routes.road.at(this.t)-routes.road.at(c.t))<4.8)return 'drive';
     } else {
+      if(this.interior()&&Math.hypot(this.x-rooms[i].x,this.d-rooms[i].d)<3.72)return 'read';
       const parking=this.parkPlace();
       if(abs(c.t-i)<.14&&hypot(this.x-parking.x,this.d-parking.d)<5.9&&this.y<2.1)return 'drive';
       if(!found&&hypot(this.x-themes[i].at[0],this.d-themes[i].at[1])<3.3&&this.y<3.5)return 'find';
@@ -391,6 +397,7 @@ export class Expedition {
       this.kind='drive';this.t=this.car.t;
       this.pitch=-.036;this.look=0;this.chase=false;
     }else if(action==='exitCar')this.exitCar();
+    else if(action==='read'){this.onChange('message',rooms[this.i].line);this.readAt=this.elapsed}
     else if(action==='find')this.onChange('find',this.i);
     return action;
   }
@@ -468,7 +475,7 @@ export class Expedition {
     }
     pitch=clamp(pitch,-1.48,1.48);
     return {kind,i,t,pos,heading,pitch,fov,roll:reduced?(this.inverted?PI:0):this.roll,car:this.car,train:this.train,chase:this.chase,
-      x:this.x,d:this.d,elapsed:this.elapsed,wet:this.wet?clamp((this.d-46)/7,0,1):0,
+      x:this.x,d:this.d,elapsed:this.elapsed,readFor:this.elapsed-(this.readAt??-10),wet:this.wet?clamp((this.d-46)/7,0,1):0,
       target:[pos[0]+sin(heading),pos[1]+Math.tan(pitch),pos[2]-cos(heading)]};
   }
 }

@@ -1,8 +1,9 @@
-import {upper} from './elevations.mjs?v=4';
-import {Expedition,railMark,shortest,tangent} from './explore.mjs?v=4';
-import {azimuth,clamp,depth,platformY,routes,tunnelAt} from './route.mjs?v=4';
-import {layers,number,ordinal,themes} from './guide.mjs?v=4';
-import {$,DirectionMap} from './street-map.mjs?v=4';
+import {rooms} from './interiors.mjs?v=5';
+import {upper} from './elevations.mjs?v=5';
+import {Expedition,railMark,shortest,tangent} from './explore.mjs?v=5';
+import {azimuth,clamp,depth,platformY,routes,tunnelAt} from './route.mjs?v=5';
+import {layers,number,ordinal,themes} from './guide.mjs?v=5';
+import {$,DirectionMap} from './street-map.mjs?v=5';
 
 const controls={
   foot:'<kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 跑　<kbd>空格</kbd> 跳　<kbd>E</kbd> 互动　<kbd>R</kbd> 地铁　<kbd>P</kbd> 停车位',
@@ -28,6 +29,7 @@ const template=`
     <button id="to-metro">地铁 <kbd>R</kbd></button>
     <button id="to-car">停车位 <kbd>P</kbd></button>
     <button id="to-lift">升降台 <kbd>L</kbd></button>
+    <button id="to-room">探访 <kbd>I</kbd></button>
     <button id="to-item">遗物 <span id="items-count"></span></button>
   </div>
   <div id="crosshair" aria-hidden="true"></div>
@@ -95,7 +97,7 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
       try{localStorage.setItem(storeKey,JSON.stringify([...keepsakes]))}catch{}
       notify('拾得「'+themes[arg].find+'」　'+themes[arg].line,6300);
     }
-    if(event==='message')notify(arg);
+    if(event==='message')notify(arg,arg.length>24?6200:2800);
   };
   function notify(text,ms=3000){
     clearTimeout(tipTimer);set('feedback',text);toggle('feedback',true);
@@ -188,13 +190,13 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
     $('city-panel').classList.toggle('no-plan',!canRoute);
     if(canRoute){
       nav.show(id=>{map(false);pointToGoal(id)});
-      set('field-note',zone.hint);
+      set('field-note',zone.hint+' 选「'+rooms[i].name+'」可步行进屋。');
       set('story',keepsakes.has(i)?'「'+zone.find+'」 '+zone.line:'第 '+(i+1)+' 件遗物还在这一层。');
     }else{
       set('field-note',player.kind==='drive'?'W 加速，S 减速或倒车，A / D 转向。空格刹车，G 开关弯道辅助，X 停车掉头，V 切换视角。停稳后按 E 下车。':player.kind==='rail'?'V 切换视角，F 调整车速。列车到站后按 E 下车。':'沿路肩前行，靠近车站时可以进入城区。');
       set('story',layers[i].burden);
     }
-    set('guide-copy',mobile.matches?'左侧摇杆移动或操控车辆，右侧滑动转动视角。靠近车门和遗物时，点屏幕下方的金色按钮。':'WASD 移动，鼠标环顾，Shift 奔跑，空格跳跃或上浮，C 下潜。E 互动，R 指向地铁，P 指向车辆，Q 寻找遗物，L 指向升降台。Esc 释放鼠标，M 开关地图。');
+    set('guide-copy',mobile.matches?'左侧摇杆移动或操控车辆，右侧滑动转动视角。靠近车门和遗物时，点屏幕下方的金色按钮。':'WASD 移动，鼠标环顾，Shift 奔跑，空格跳跃或上浮，C 下潜。E 互动，R 指向地铁，P 指向车辆，Q 寻找遗物，L 指向升降台，I 探访室内。Esc 释放鼠标，M 开关地图。');
   }
   function assist(){
     const c=player.car;
@@ -246,9 +248,9 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
       lastState=key;
     }
     const act=p.action(keepsakes.has(i));
-    const use=act&&!choosing&&(!drive||Math.abs(p.car.speed)<.6);
+    const use=act&&!choosing&&(!drive||Math.abs(p.car.speed)<.6)&&!(act==='read'&&p.elapsed-p.readAt<5.9&&p.readAt!=null);
     toggle('interact',!!use);
-    if(use)set('interact',(mobile.matches?'':'E　')+(act==='lift'?'前往'+upper[i].name:actions[act])+(act==='find'?'「'+themes[i].find+'」':''));
+    if(use)set('interact',(mobile.matches?'':'E　')+(act==='read'?rooms[i].action:act==='lift'?'前往'+upper[i].name:actions[act])+(act==='find'?'「'+themes[i].find+'」':''));
     set('look-help',document.pointerLockElement===canvas?'Esc 释放鼠标 · M 地图':'点画面锁定鼠标 · 拖动也可环顾');
     set('items-count',keepsakes.size+'/7');
     if(foot&&!p.onTrail){
@@ -257,7 +259,7 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
       set('goal-title',near?'已到达 '+nav.goal.name:nav.goal.name);
       set('to-go',Math.round(nav.distance)+' m');
       $('needle').style.transform='rotate('+(p.inverted?-nav.bearing():nav.bearing())+'rad)';
-      set('zone-note',p.lifting?'升降台运行中':p.onDeck?upper[i].name:p.d< -6?'深环线站台':p.d<36&&Math.abs(p.x)<5?'站内通道':(i===0?'地面':'地表下 '+depth(i)+' m')+'　·　'+themes[i].local);
+      set('zone-note',p.interior()?rooms[i].name:p.lifting?'升降台运行中':p.onDeck?upper[i].name:p.d< -6?'深环线站台':p.d<36&&Math.abs(p.x)<5?'站内通道':(i===0?'地面':'地表下 '+depth(i)+' m')+'　·　'+themes[i].local);
     }else {
       const path=routes[rail?'metro':'road'];
       const stop=rail?tr.target:clamp(Math.round(p.t+.5*Math.sign(Math.cos(p.car.heading-tangent(p.t,p.car.dr)))),0,6);
@@ -337,7 +339,9 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
     canvas.focus({preventScroll:true});
     if(locked)grab();
     sync(true);last=performance.now();request();
-    notify(platform?'已下车，向前走出站':mobile.matches?'左手摇杆移动，右手滑动环顾。点地铁或停车位指路。':'WASD 移动　·　鼠标环顾　·　R 找地铁　·　P 找车',4300);
+    if(platform)notify('已下车，向前走出站',3800);
+    else if(mobile.matches)notify('左手摇杆移动，右手滑动环顾。点地图选择目的地。',3800);
+    else if(!locked)notify('点画面锁定鼠标，按 Esc 释放。按 M 选择目的地。',3800);
   }
 
 
@@ -371,6 +375,7 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
     if(code==='KeyE'||code==='Enter')action();
     if(code==='KeyR')pointToGoal('metro');
     if(code==='KeyP')pointToGoal('car');
+    if(code==='KeyI')pointToGoal('room');
     if(code==='KeyL')pointToGoal('lift');
     if(code==='KeyQ')pointToGoal('find');
     if(code==='KeyV'&&(drive||rail))changeCamera();
@@ -431,6 +436,7 @@ export function mountExplore({scene,canvas,onExit,onArrive}){
   }
   $('to-metro').onclick=()=>pointToGoal('metro');
   $('to-car').onclick=()=>pointToGoal('car');
+  $('to-room').onclick=()=>pointToGoal('room');
   $('to-lift').onclick=()=>pointToGoal('lift');
   $('to-item').onclick=()=>pointToGoal('find');
   $('interact').onclick=action;

@@ -1,7 +1,7 @@
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {City} from './model.mjs?v=4';
-import {point,turn,roadRadius,lanes} from './route.mjs?v=4';
-import {tangent,cabinPose} from './explore.mjs?v=4';
+import {City} from './model.mjs?v=5';
+import {point,turn,roadRadius,lanes} from './route.mjs?v=5';
+import {tangent,cabinPose} from './explore.mjs?v=5';
 
 const black=0x14202a,dark=0x2d4152,pearl=0xe0e8df,mint=0x40eac1,
   teal=0x159e8f,sky=0x86c9da,white=0xfff5dc,orange=0xffae48,red=0xec534b;

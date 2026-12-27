@@ -1,7 +1,7 @@
-import {mountExplore} from './play.mjs?v=4';
-import {paintSky} from './sky.mjs?v=4';
-import {layers,number,ordinal,vistas,themes} from './guide.mjs?v=4';
-import {clamp,depth,routes,tunnelAt,stopRange} from './route.mjs?v=4';
+import {mountExplore} from './play.mjs?v=5';
+import {paintSky} from './sky.mjs?v=5';
+import {layers,number,ordinal,vistas,themes} from './guide.mjs?v=5';
+import {clamp,depth,routes,tunnelAt,stopRange} from './route.mjs?v=5';
 
 const $=id=>document.getElementById(id);
 const stamps={
@@ -18,7 +18,7 @@ function stamp(i) {
   $('stamp').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="42" stroke-dasharray="2 4"/><path d="'+graphic+'" stroke-width="2.6"/><path d="M25 79h50M29 82h42"/></svg>';
 }
 
-let walker,alighting=null;
+let walker,alighting=null,queuedEntry=null,skyReady=false;
 let active=0,mode='overview',point=-1,scene,failed=false;
 let position=0,transport='metro',view='chase',dir=1,speed=1;
 let playing=false,animation=0,clock=0,held=0,screenTick=0;
@@ -87,11 +87,12 @@ function showFallback(){
   $('compat').hidden=false;
   $('map').classList.add('failed');
   $('loading').hidden=$('city').hidden=$('markers').hidden=$('depart').hidden=true;
+  $('welcome').hidden=true;
   if(ride())return visit(active,true);
   $('help').textContent='静态地图 · 可切换城区和地标';
   const img=$('fallback').firstElementChild||new Image();
   const key=mode==='overview'?'all':mode==='section'?'section':mode==='vista'?'v'+point:active+1;
-  img.src='./views/'+key+'.webp?v=4';img.alt='深圳深坑 · '+$('name').textContent;
+  img.src='./views/'+key+'.webp?v=5';img.alt='深圳深坑 · '+$('name').textContent;
   $('fallback').replaceChildren(img);$('fallback').hidden=false;
 }
 function journal(open) {
@@ -131,6 +132,7 @@ function updateBook(i){
 function showMode(){
   $('map').dataset.layer=active+1;
   $('map').dataset.mode=mode;
+  if(mode==='section'&&!skyReady){paintSky($('sky'));skyReady=true}
   $('map').classList.toggle('riding',ride());
   const focused=mode==='layer'||mode==='landmark';
   $('map').classList.toggle('focused',focused);
@@ -147,7 +149,7 @@ function showMode(){
 }
 function visit(i,focus,site=-1,{start=false,update=true,section=false,keep=false}={}) {
   if(!layers[i])return;
-  pause();menu(false);held=0;alighting=null;
+  pause();menu(false);held=0;alighting=null;queuedEntry=null;
   const previous=mode,changed=active!==i||start;
   active=i;
   if(!keep)position=i;
@@ -282,7 +284,8 @@ function toggle(){
   if(playing){pause();hud()}else play();
 }
 function depart(autoplay=true) {
-  if(!scene||failed)return;
+  if(failed)return;
+  if(!scene){queuedEntry=()=>depart(autoplay);return}
   if(position===6&&autoplay)position=0;
   mode='ride';point=-1;dir=1;held=0;alighting=null;
   menu(false);journal(false);showMode();landmarks();
@@ -291,7 +294,8 @@ function depart(autoplay=true) {
   if(autoplay)play();else pause();
 }
 function beginExplore(i,options={}){
-  if(!scene||failed||!walker)return;
+  if(failed)return;
+  if(!scene||!walker){queuedEntry=()=>beginExplore(i,{...options,locked:false});return}
   pause();held=0;alighting=null;menu(false);journal(false);
   if($('map').classList.contains('expanded'))expand();
   mode='street';active=i;position=i;point=-1;
@@ -377,19 +381,25 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{
   if(ride()&&['KeyW','KeyS'].includes(e.code)){held=0;hud()}
 });
-paintSky($('sky'));
 readLocation();
 try {
-  const {createScene}=await import('./scene.mjs?v=4');
-  scene=createScene({canvas:$('city'),select:i=>visit(i,true),markers:$('markers'),failure:showFallback});
+  const {createScene}=await import('./scene.mjs?v=5');
+  // Let the poster and route picker reach the screen before starting the GPU.
+  if(!document.hidden)await new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)));
+  scene=await createScene({canvas:$('city'),select:i=>visit(i,true),markers:$('markers'),failure:showFallback});
   walker=mountExplore({
     scene,canvas:$('city'),
     onArrive:i=>{active=i;logVisit(i)},
     onExit:i=>visit(i,false,-1,{start:true})
   });
-  scene.go(state(),true);
-  $('loading').hidden=true;
-  if(/^#walk-[1-7]$/.test(location.hash))readLocation();
+  if(queuedEntry)queuedEntry();
+  else if(/^#walk-[1-7]$/.test(location.hash))readLocation();
+  else scene.go(state(),true);
+  queuedEntry=null;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $('loading').hidden=true;
+    $('welcome').hidden=true;
+  }));
 } catch(error) {
   console.warn('3D scene not available',error);
   showFallback();
