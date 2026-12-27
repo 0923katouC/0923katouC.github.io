@@ -1,28 +1,34 @@
+import {waymarks} from './waymarks.mjs?v=4';
+import {geometry} from './geometry.mjs?v=4';
+import {rollingStock} from './rolling-stock.mjs?v=4';
+import {life} from './life.mjs?v=4';
 import * as T from '../rooftop-reunion/vendor/three.module.min.js';
-import {buildWorld} from './world.mjs?v=3';
-import {City} from './model.mjs?v=3';
-import {layers,vistas} from './guide.mjs?v=3';
-import {azimuth,clamp,depth,district,lerp,point,polar,routes,sections,smooth,turn,roadRadius} from './route.mjs?v=3';
+import {buildWorld} from './world.mjs?v=4';
+import {City} from './model.mjs?v=4';
+import {buildQuarter} from './districts.mjs?v=4';
+import {textureFor,materialFor,instances,makeShadows,quarterGroup} from './city-art.mjs?v=4';
+import {themes} from './guide.mjs?v=4';
+import {layers,vistas} from './guide.mjs?v=4';
+import {azimuth,clamp,depth,district,lerp,point,polar,routes,sections,smooth,turn,roadRadius} from './route.mjs?v=4';
 
 const V=(...p)=>new T.Vector3(...p);
 const TAU=2*Math.PI;
 const ink=c=>'#'+c.toString(16).padStart(6,'0');
 const unit=V(0,1,0);
-export function geometry(data) {
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.BufferAttribute(data.positions,3));
-  g.setAttribute('color',new T.BufferAttribute(data.colors,3,true));
-  g.computeBoundingSphere();
-  return g;
-}
-
 // Pack the gates, wayfinding panels, shops and platform names on one atlas.
 export function signage(signs) {
-  const size=2048,cols=8,rows=Math.max(32,Math.ceil(signs.length/cols)),w=size/cols,h=64;
+  const tiles=new Map();
+  const ids=signs.map(s=>{
+    const key=[s.label,s.bg,s.ink,Math.round(s.aspect*4)].join('/');
+    if(!tiles.has(key))tiles.set(key,tiles.size);
+    return tiles.get(key);
+  });
+  const size=2048,cols=8,rows=Math.max(1,Math.ceil(tiles.size/cols)),w=size/cols,h=64;
   const atlas=document.createElement('canvas');
   atlas.width=size;atlas.height=rows*h;
   const c=atlas.getContext('2d'),positions=[],uv=[];
-  signs.forEach(({label,ink:fg,bg,corners,aspect},i)=>{
+  signs.forEach(({label,ink:fg,bg,corners,aspect},id)=>{
+    const i=ids[id];
     const x=i%cols*w,y=Math.floor(i/cols)*h;
     c.fillStyle=ink(bg);c.fillRect(x,y,w,h);
     c.fillStyle=ink(fg);c.save();
@@ -63,7 +69,8 @@ function lampField(lights,uniforms) {
         vec4 eye=modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*eye;
         gl_PointSize=clamp(size*pixelHeight*projectionMatrix[1][1]/max(-eye.z,1.),2.,140.);
-        rgb=dot(cut,vec4(position,1.))>0.?vec3(0.):light;
+        rgb=light;
+        if(dot(cut,modelMatrix*vec4(position,1.))>0.)gl_Position=vec4(2.,2.,2.,1.);
       }`,
     fragmentShader:`
       varying vec3 rgb;
@@ -72,44 +79,6 @@ function lampField(lights,uniforms) {
         gl_FragColor=vec4(rgb,.52*pow(max(0.,1.-d),3.)+.66*(1.-smoothstep(0.,.13,d)));
       }`
   }));
-}
-
-function rockMaterial(uniforms) {
-  return new T.ShaderMaterial({
-    uniforms,side:T.DoubleSide,vertexColors:true,
-    vertexShader:`
-      varying vec3 albedo,p;
-      void main(){
-        albedo=color;
-        vec4 world=modelMatrix*vec4(position,1.);
-        p=world.xyz;
-        gl_Position=projectionMatrix*viewMatrix*world;
-      }`,
-    fragmentShader:`
-      varying vec3 albedo,p;
-      uniform vec4 cut;
-      uniform float mapView;
-      void main(){
-        if(dot(cut,vec4(p,1.))>0.)discard;
-        float d=distance(cameraPosition,p);
-        float deep=clamp(-p.y/830.,0.,1.);
-        vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-        float light=.86+.22*max(0.,dot(n,normalize(vec3(-.64,1.,.43))));
-        float emissive=smoothstep(.77,1.,max(albedo.r,max(albedo.g,albedo.b)));
-        vec3 tint=albedo*mix(light,1.13,emissive);
-        float sky=smoothstep(-60.,68.,p.y);
-        tint*=mix(vec3(.95,.99,1.05),vec3(1.08,1.04,.98),sky);
-        tint*=1.-(.26*deep+.055)*(1.-emissive);
-        // Stronger aerial perspective inside the shaft than on the section plate.
-        vec3 mist=mix(vec3(.037,.129,.23),vec3(.58,.794,.816),smoothstep(-170.,130.,p.y));
-        float haze=mix(smoothstep(32.,840.,d)*.9,smoothstep(640.,2150.,d)*.66,mapView);
-        float well=1.-smoothstep(610.,1080.,length(p.xz));
-        haze*=mix(1.,.69,well*mapView);
-        tint=mix(tint,mist,haze);
-        tint=mix(tint,vec3(.024,.076,.146),mapView*(1.-smoothstep(-840.,-32.,p.y))*.45);
-        gl_FragColor=vec4(tint,1.);
-      }`
-  });
 }
 
 // Vehicles are aligned with the sampled rail or road, including the grade.
@@ -150,9 +119,16 @@ function align(mesh,t,offset,h,direction=1) {
   mesh.position.copy(p);
   mesh.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,V().crossVectors(z,x),z));
 }
-const focusYaw=[
-  [-.2,-.31,.05,.31],[-.52,-.05,.08,.36],[-.43,.05,.21,.4],
-  [-.22,-.05,.46,.28],[.65,-.32,.08,.11,.32],[-.38,.28,.07,.61],[.31,.21,.52,.39]
+// Sight lines are local eye (x, d, y) and target elevation, in metres.
+// Hand-selected to frame the subject from an open street or public square.
+const sightLines=[
+  [[-140,111,47,5],[-46,155,18,6],[0,143,31,11],[53,154,24,7]],
+  [[-96,76,6,6],[1,86,3,46],[44,240,9,10],[162,243,5,39]],
+  [[-118,104,11,4],[4,163,34,12],[95,100,9,4],[96,294,11,5]],
+  [[-91,71,17,16],[0,81,6,11],[52,90,58,35],[29,86,2.4,1.85]],
+  [[-148,93,41,25],[-65,-24,61,47],[13,320,29,13],[0,151,34,10],[14,41,25,8]],
+  [[-108,64,48,6],[0,33,47,38],[131,96,27,16],[89,249,35,19]],
+  [[-41,72,29,33],[9,168,14,8],[65,90,21,11],[17,233,22,11]]
 ];
 export function createScene({canvas,markers,select,failure}) {
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
@@ -161,21 +137,57 @@ export function createScene({canvas,markers,select,failure}) {
   renderer.setClearColor(0,0);
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.32,4500);
   const uniforms={pixelHeight:{value:0},cut:{value:new T.Vector4(0,0,0,-1)},mapView:{value:1}};
-  const material=rockMaterial(uniforms);
+  Object.assign(uniforms,{clock:{value:0},ocean:{value:0},atmosphere:{value:0},
+    fogColor:{value:new T.Vector3()},shadows:{value:0},sunDepth:{value:null},sunTransform:{value:new T.Matrix4()}});
+  const material=materialFor(uniforms);
+  const tileMaterials=new Map();
+  const shadeDistrict=makeShadows(renderer,scene,uniforms);
+  const quarters=[],groups=[],fine=[];
+  let street=null;
+  const root=new T.Group();scene.add(root);
   const signs=[],lights=[],districts=[];
   const span=new T.Plane(V(0,0,-1),0);
   for(const part of buildWorld()){
     const mesh=new T.Mesh(geometry(part),material);
     mesh.name=part.name;
     mesh.userData.kind=part.kind;
-    scene.add(mesh);
+    root.add(mesh);
     if(part.kind==='district') { mesh.userData.i=part.i;districts.push(mesh); }
     signs.push(...part.signs);lights.push(...part.lights);
   }
   const panels=signage(signs);
   renderer.localClippingEnabled=true;
   panels.material.clippingPlanes=[span];
-  scene.add(panels,lampField(lights,uniforms));
+  root.add(panels,lampField(lights,uniforms));
+  for(let i=0;i<7;i++){
+    const data=buildQuarter(i),group=quarterGroup(i);
+    group.name=data.name;scene.add(group);groups.push(group);
+    const mass=new T.Mesh(geometry(data),material);
+    mass.userData.i=i;districts.push(mass);group.add(mass);
+    const boxes=instances(data.boxes,material);
+    if(boxes){boxes.userData.i=i;group.add(boxes)}
+    for(const detail of data.details){
+      const mesh=instances(detail,material);
+      if(!mesh)continue;
+      mesh.userData.unlit=true;
+      const center=mesh.boundingSphere.center.clone();
+      group.localToWorld(center);
+      fine.push({i,mesh,center});group.add(mesh);
+    }
+    for(const tile of data.tiles) {
+      if(!tileMaterials.has(tile.key))tileMaterials.set(tile.key,materialFor(uniforms,textureFor(tile.key)));
+      const shape=geometry(tile);
+      shape.setAttribute('uv',new T.BufferAttribute(tile.uv,2));
+      const m=new T.Mesh(shape,tileMaterials.get(tile.key));m.userData.i=i;
+      group.add(m);districts.push(m);
+    }
+    const letters=signage(data.signs);
+    letters.material.clippingPlanes=[span];letters.userData.unlit=true;
+    group.add(letters,lampField(data.lights,uniforms));
+    quarters.push({i,name:data.name,solids:data.solids,surfaces:data.surfaces,streets:data.streets,animated:data.animated,structures:data.structures});
+  }
+  const stock=rollingStock(scene,material),placeTrail=waymarks(scene);
+  const moveLife=life(groups,quarters,material);
   const train=vehicle('metro',material),taxi=vehicle('road',material);
   const player=[train,train.clone(),train.clone(),taxi];
   scene.add(...player);
@@ -188,8 +200,8 @@ export function createScene({canvas,markers,select,failure}) {
       for(let k=0;k<4;k++){
         const offset=d+13.71*k;
         const coach=trains[4*j+k];
-        coach.visible=offset<line.length;
-        align(coach,line.position(offset),-14.05,5.14,-1);
+        coach.userData.onLine=offset<line.length;
+        align(coach,line.position(offset),-18.5,5.14,-1);
       }
     }
   }
@@ -219,7 +231,7 @@ export function createScene({canvas,markers,select,failure}) {
     const clearance=Math.min(...sections.map(s=>Math.max(0,way.at(s.a)-m,m-way.at(s.b))));
     const cover=smooth((clearance-10)/64);
     const cab=view==='cab',watch=view==='rim';
-    const fall=rail?5.13:.32,x=rail?-18.5:-4.98;
+    const fall=rail?5.13:.32,x=rail?-14.05:-4.98;
     for(let k=0;k<4;k++) {
       const mesh=player[k];
       mesh.visible=!cab&&(rail?k<3:k===3);
@@ -235,7 +247,7 @@ export function createScene({canvas,markers,select,failure}) {
     }
     const eye=cab?0:rail?-24:-14;
     const q=t+eye*dir/((roadRadius(t)+x)*turn);
-    const base=rail?(cab?2.83:6.94+cover*6.56):(cab?1.93:4.42+cover*2.14);
+    const base=rail?(cab?2.57:5.54+cover*9.41):(cab?1.91:3.87+cover*1.18);
     const shift=rail&&!cab?-5.4*cover*smooth((Math.abs(q-Math.round(q))-.051)/.031):0;
     const pos=V(...point(q,x+shift,fall+base));
     const look=t+dir*(rail?14:9.5)/((roadRadius(t)+x)*turn);
@@ -245,6 +257,10 @@ export function createScene({canvas,markers,select,failure}) {
   function pose(){
     const {mode,i,poi}=state;
     const aspect=width/height;
+    if(mode==='street'){
+      player.forEach(v=>v.visible=false);
+      return {pos:V(...street.pos),target:V(...street.target),fov:street.fov||72};
+    }
     if(mode==='ride') {
       const {pos,target,fov}=stroll();
       const ray=target.clone().sub(pos);
@@ -265,24 +281,32 @@ export function createScene({canvas,markers,select,failure}) {
     }
     if(mode==='overview'||mode==='section'){
       const section=mode==='section',fov=section?44:49;
-      const theta=(section?.257:.985)+pitch;
-      const anchor=V(0,section?-335:-110,0);
-      const size=section?1260:1080;
+      const theta=(section?.243:1.076)+pitch;
+      const anchor=V(0,section?-357:-115,0);
+      const size=section?1420:1225;
       const range=Math.max(size*.93,size*.97/aspect)*(.5/Math.tan(fov*PI/360))/zoom;
       const pos=V(...polar(PI-yaw,range*cos(theta),range*sin(theta))).add(anchor);
       return {pos,target:anchor,fov};
     }
     const site=layers[i].sites[poi];
-    const center=site?V(...district(i,site[1],site[2]*.51,site[3])):V(...district(i,0,.98,0));
-    const a=azimuth(i),offset=yaw+(site?focusYaw[i][poi]:.14);
-    const elevated=(i===2&&poi===1)||(i===4&&poi===2)||(i===5&&poi===2);
-    const tilt=site?(elevated?.978:site[2]>3.2?.32:.55):.323;
-    const angle=clamp(tilt+pitch,.03,1.28);
-    const d=site?Math.max(site[2]>3.2?151:112,107/aspect):Math.max(248,(width>980&&width<1300?440:356)/aspect);
-    const dist=Math.min(407,d/zoom),h=Math.min(i===0?43:88,dist*sin(angle));
-    const pos=V(...polar(a+PI+offset,dist*cos(angle),h)).add(center);
-    const fov=clamp((site?54:57)+Math.max(0,d/zoom-407)*.08,42,89);
-    return {pos,target:center,fov};
+    const anchor=site?sightLines[i][poi]:null;
+    const target=site?V(...district(i,site[1],anchor[3],site[3])):V(...district(i,0,[16,39,18,22,37,28,23][i],166));
+    let delta;
+    if(site)delta=V(...district(i,anchor[0],anchor[2],anchor[1])).sub(target);
+    else {
+      const radius=i===1?370:492;
+      const tilt=[.58,-.067,.61,.54,.57,.49,.46][i];
+      delta=V(...polar(azimuth(i)+PI+.115,radius*cos(tilt),radius*sin(tilt)));
+    }
+    const spherical=new T.Spherical().setFromVector3(delta);
+    spherical.theta+=yaw;
+    spherical.phi=clamp(spherical.phi-pitch,.038,1.85);
+    const narrow=Math.max(1,Math.min(1.33,1/aspect));
+    spherical.radius*=(site?1:narrow)/zoom;
+    const pos=V().setFromSpherical(spherical).add(target);
+    pos.y=Math.max(pos.y,-depth(i)+1.56);
+    const fov=site?clamp(59/Math.min(1,aspect+.29),59,81):clamp(58/Math.min(1,aspect+.22),58,90);
+    return {pos,target,fov};
   }
   const {sin,cos,PI}=Math;
 
@@ -302,22 +326,54 @@ export function createScene({canvas,markers,select,failure}) {
       if(s<1)request();else transition=null;
     }
     camera.position.copy(view.pos);camera.lookAt(view.target);
-    camera.fov=view.fov;camera.near=all?3:.38;camera.updateProjectionMatrix();
+    if(street?.roll)camera.rotateZ(street.roll);
+    camera.fov=view.fov;camera.near=all?3:street?.055:.28;camera.far=street?1580:4500;camera.updateProjectionMatrix();
     if(mode==='layer'||mode==='landmark'){
       const shift=width>980&&mode==='layer'?width*.048:0;
       const room=mode==='landmark'?.107:.051;
       camera.setViewOffset(width,height,shift,-height*room,width,height);
     }
     if(mode==='vista')camera.setViewOffset(width,height,0,-height*(width<680?.136:.075),width,height);
-    span.normal.set(-sin(yaw),0,-cos(yaw));
-    span.constant=section?59:9000;
-    uniforms.cut.value.set(-span.normal.x,0,-span.normal.z,-span.constant);
-    uniforms.mapView.value=all?1:0;
+    // Lift away the roof when the district camera is above ground level.
+    const lift=mode==='layer'&&state.i>0;
+    if(lift)span.normal.set(0,-1,0);
+    else span.normal.set(-sin(yaw),0,-cos(yaw));
+    span.constant=lift?102-depth(state.i):section?59:9000;
+    uniforms.cut.value.set(-span.normal.x,-span.normal.y,-span.normal.z,-span.constant);
+    uniforms.mapView.value=all?1:mode==='layer'?.76:0;
+    const local=mode==='layer'||mode==='landmark'||mode==='street';
+    const near=local?state.i:-1;
+    const theme=themes[state.i];
+    const ocean=street?.wet||(near===6?(mode==='landmark'?.83:mode==='layer'?.16:0):0);
+    uniforms.ocean.value=ocean;
+    uniforms.clock.value=now*.001;
+    uniforms.fogColor.value.set((theme.sky>>16)/255,(theme.sky>>8&255)/255,(theme.sky&255)/255);
+    uniforms.atmosphere.value=local?(street?.kind==='foot'?.85:mode==='layer'?.09:.31):0;
+    for(const d of fine)d.mesh.visible=d.i===near&&view.pos.distanceToSquared(d.center)<170*170;
+    // When the entire horizontal frustum points into a chamber, the
+    // intervening rock occludes every storey above and below this street.
+    const cone=Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect);
+    const intoTown=street?.kind==='foot'&&street.d>18&&Math.abs(street.pitch)<.68
+      &&Math.cos(street.heading-azimuth(street.i))>Math.sin(Math.min(1.55,cone+.16));
+    for(let k=0;k<groups.length;k++){
+      groups[k].visible=lift?k>=near:!street||k===near||(!intoTown&&Math.abs(near-k)<3);
+    }
+    for(const part of root.children){
+      const kind=part.userData.kind;
+      if(kind==='rim')part.visible=!street||near<2||street.pitch>.34;
+      if(kind==='bay')part.visible=!intoTown;
+      if(kind==='gardens')part.visible=!intoTown||near===0;
+    }
+    shadeDistrict(near,near>=0&&street?.kind!=='drive'&&street?.kind!=='rail'?groups[near]:null);
+    stock(street);placeTrail(street);
+    moveLife(street,now);
+    if(street)opposingService(street.t);
+    for(const mesh of trains)mesh.visible=!intoTown&&mesh.userData.onLine;
     renderer.render(scene,camera);
     initialized=true;
     const used=[];
     if(markers)for(const [i,b] of Array.from(markers.children).entries()){
-      if(transition||mode==='ride'||mode==='landmark'){b.hidden=true;continue}
+      if(transition||mode==='ride'||mode==='landmark'||mode==='street'){b.hidden=true;continue}
       if(all)place(b,V(...point(i,-42,14)));
       else{
         const [,x,y,z]=layers[state.i].sites[i];
@@ -339,6 +395,7 @@ export function createScene({canvas,markers,select,failure}) {
     }
   }
   function go(next,snap=false){
+    street=null;
     const previous=state;
     state={...state,...next};
     const same=previous.mode===state.mode&&previous.i===state.i&&previous.poi===state.poi;
@@ -359,7 +416,7 @@ export function createScene({canvas,markers,select,failure}) {
     transition=null;
     yaw-=dx*.006;pitch+=dy*.005;
     if(state.mode==='layer'||state.mode==='landmark')yaw=clamp(yaw,-1.04,1.04);
-    const limit={overview:[-.53,.57],section:[-.38,.79],ride:[-.99,1.11]}[state.mode]||[-.3,.9];
+    const limit={overview:[-.53,.57],section:[-.38,.79],ride:[-.99,1.11]}[state.mode]||[-.55,1.27];
     pitch=clamp(pitch,...limit);
     request();
   }
@@ -381,7 +438,7 @@ export function createScene({canvas,markers,select,failure}) {
   };
   let pinch=0;
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0||broken)return;
+    if(e.button!==0||broken||street)return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=pointers.size>1;
     if(moved)pinch=gap();
@@ -398,7 +455,7 @@ export function createScene({canvas,markers,select,failure}) {
   canvas.addEventListener('pointerup',e=>{if(pointers.delete(e.pointerId)&&!moved)pick(e)});
   canvas.addEventListener('lostpointercapture',e=>pointers.delete(e.pointerId));
   canvas.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey)return;
+    if(e.ctrlKey||e.metaKey||street)return;
     e.preventDefault();
     magnify(Math.exp(-.0018*clamp(e.deltaY,-170,170)));
   },{passive:false});
@@ -406,5 +463,9 @@ export function createScene({canvas,markers,select,failure}) {
   observer.observe(canvas);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();broken=true;observer.disconnect();failure()});
   resize();draw(performance.now());
-  return {go,drive,rotate,magnify};
+  function enter(st) {
+    transition=null;street=st;state.mode='street';state.i=st.i;state.t=st.t;
+    request();
+  }
+  return {go,drive,rotate,magnify,enter,quarters};
 }

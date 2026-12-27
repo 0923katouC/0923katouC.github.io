@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b212c">
-  <meta name="description" content="直径一公里的城市深坑。从深圳北站出发，搭地铁或沿盘山公路穿越十二段隧道，探索七层城区和深圳湾底。">
+  <meta name="description" content="第一人称游历深圳七层。穿过城中村、倒悬街巷和地下森林，自己进站坐车、驾驶出租车，潜入水下深圳湾。">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="canonical" href="https://0923katouC.github.io/projects/games/from-shenzhen/">
@@ -23,10 +23,11 @@
   <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
-  <link rel="stylesheet" href="./style.css?v=3">
+  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./play.css?v=4">
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <script type="module" src="./atlas.mjs?v=3"></script>
+  <script type="module" src="./atlas.mjs?v=4"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#map" lang="zh-CN">跳到探窟图</a>
@@ -92,6 +93,7 @@
             <button id="speed" title="切换探索速度">1×</button>
             <button id="camera" title="切换跟车、车头、环坑视角">跟车</button>
           </div>
+          <button id="dismount" aria-pressed="false">下车步行</button>
           <button id="inspect" class="go">进站</button>
           <button id="exit" title="退出行程">退出</button>
         </div>
@@ -102,7 +104,8 @@
             <button id="vista" aria-pressed="false">沿线</button>
             <button id="one" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 22 7v10l-10 5.5L2 17V7z M2 7l10 5 10-5M12 12v10"/></svg>城区</button>
           </div>
-          <button id="depart" class="go" title="沿线路连续下行"><svg viewBox="0 0 24 24"><path d="m4 5 8 7 8-7M4 12l8 7 8-7"/></svg><span id="depart-title">沿路下潜</span></button>
+          <button id="walk" class="go" title="以第一人称步行，进站搭车或驾驶"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m5 12 3-4 4-1 3 5 4 1M12 7l-2 7 4 3 2 5m-6-8-1 3-4 4"/></svg>步行探索</button>
+          <button id="depart" title="沿线路自动观光"><svg viewBox="0 0 24 24"><path d="m4 5 8 7 8-7M4 12l8 7 8-7"/></svg><span id="depart-title">沿路下潜</span></button>
         </div>
         <div class="devices">
           <div class="optics">
@@ -140,6 +143,7 @@
       <button id="show-route" aria-expanded="false">七层目录</button>
       <p id="help">拖动旋转 · 滚轮缩放</p>
     </div>
+    <p id="compat" hidden>静态预览 · 步行和驾驶需要 WebGL 2</p>
     <noscript>请开启 JavaScript 浏览七层深界探窟图。</noscript>
     <dialog id="ending" aria-labelledby="ending-title">
       <button id="close" aria-label="关闭">×</button>
@@ -147,6 +151,7 @@
       <h2 id="ending-title">双休</h2>
       <p id="message"></p>
     </dialog>
+    <section id="explorer" class="play-world" aria-label="第一人称探索" hidden></section>
   </main>
 </body>
 </html>

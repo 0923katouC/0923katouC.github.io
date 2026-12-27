@@ -1,0 +1,229 @@
+/* Travel selection in the atlas, and the street-level HUD. */
+#map .tools #depart,#map #dismount {
+  min-height:47px;background:var(--pane);color:var(--ivory);border:var(--edge);border-radius:9px;
+  padding:0 14px;font-size:14px;
+}
+#map .tools #walk {min-height:47px}
+#map #dismount {color:#192c36;background:var(--amber);font-weight:600}
+#map #driver #inspect {background:var(--pane);color:var(--ivory);border:var(--edge);font-weight:400;padding-inline:12px}
+#map.riding #help {display:none}
+#map.failed #walk {display:none}
+@media(max-width:1170px){
+  #map:not(.exploring) #help {display:none}
+  #map.riding .optics {display:none}
+}
+@media(max-width:980px) {
+  #map .tools #depart,#map .tools #walk,#map #dismount {min-height:42px;font-size:13px;padding-inline:11px}
+  #map .tools #depart svg {display:none}
+  #map .tools .modes svg {display:none}
+}
+@media(max-width:760px) {
+  .tools,.devices {gap:5px}
+  #map:not(.exploring) .tools {left:50%;transform:translateX(-50%)}
+  #map:not(.exploring) .devices {flex-direction:column-reverse;bottom:80px;align-items:end}
+  #map .devices .optics {flex-direction:column-reverse}
+  #map.riding .devices {bottom:128px}
+  #map .tools #walk,#map .tools #depart,#map #dismount {font-size:12px;padding:0 9px}
+  #map .tools #walk svg {display:none}
+  #map .tools .modes button {font-size:12px;padding:0 6px}
+  #map #driver {flex-wrap:wrap;justify-content:center;width:min(98%,425px);gap:5px}
+  #map #driver .running {flex-basis:74%;order:5}
+  #map #driver .vehicles button,#map #driver #inspect,#map #driver #exit {font-size:12px;padding:0 8px}
+}
+@media(max-width:375px) {
+  #map .tools .modes button {padding:0 5px;font-size:11px}
+  #map .tools #walk,#map .tools #depart,#map #dismount {padding:0 6px;font-size:11px}
+  #map #driver .vehicles button,#map #driver #inspect,#map #driver #exit {font-size:11px;padding:0 6px}
+}
+@media(max-height:535px) and (orientation:landscape) {
+  #map.riding .devices {bottom:auto;top:8px}
+  #map .devices .optics {display:none}
+  #map #driver {width:max-content;flex-wrap:nowrap;gap:4px;max-width:99%}
+  #map #driver .running {order:0;flex-basis:auto}
+  #map #driver button {padding-inline:6px;font-size:11px}
+  #map #dismount {min-height:41px;padding-inline:6px}
+}
+#map.exploring { position:fixed;inset:0;z-index:55;height:100dvh;background:linear-gradient(#78b8dc,#f6ead3 69%,#658e9a); }
+#map.exploring .layout > :not(.stage),#map.exploring .stage > :not(#viewport),#map.exploring #sky,
+#map.exploring #markers {display:none!important}
+#map.exploring #viewport::after {background:linear-gradient(0deg,#020d1d5c,transparent 16%,transparent 79%,#00152852);z-index:1}
+#map.exploring #city {cursor:crosshair;outline:0;touch-action:none}
+.play-world {
+  --night:#051723dd;--coat:rgba(215,235,231,.3);--trim:#ffdb95;
+  --mx:clamp(16px,2.3vw,42px);--my:clamp(16px,3.4vh,35px);
+  position:absolute;inset:0;pointer-events:none;z-index:6;color:#fcf7ea;
+  -webkit-user-select:none;user-select:none;touch-action:none;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+.play-world button,.play-world #city-panel,.play-world #rail-chooser,.play-world #stick-zone {pointer-events:auto}
+.play-world kbd {font:500 11px var(--mono);padding:3px 5px;border:1px solid #cedad680;border-radius:4px;letter-spacing:.03em;color:#fff4d5}
+.zone-card,#bearing,.game-actions,#mini,#walk-links,#travel-dial,#interact,#feedback,#how,#rail-chooser,#crosshair {position:absolute}
+.zone-card,.game-actions button,#bearing,#walk-links,#how,#travel-dial,#rail-chooser,.directory,#feedback {
+  border:1px solid var(--coat);background:var(--night);box-shadow:0 7px 22px #00101e29;border-radius:10px;
+}
+.zone-card {left:var(--mx);top:var(--my);display:flex;align-items:center;gap:13px;padding:10px 18px 10px 13px;max-width:34%}
+#zone-number {font:26px/1.3 var(--mono);letter-spacing:-.05em;color:var(--zone-color);padding-right:13px;border-right:1px solid #e0eef23d}
+.zone-card strong {display:block;font-size:16px;line-height:1.45;font-weight:600;letter-spacing:.063em}
+#zone-note {display:block;font-size:11.5px;letter-spacing:.055em;color:#c0d3d4;white-space:nowrap}
+#bearing {display:flex;align-items:center;gap:10px;top:var(--my);left:50%;transform:translate(-50%,0);height:42px;padding:0 16px;font-size:13px;letter-spacing:.04em}
+#needle {display:block;color:var(--trim);font:24px/1.1 sans-serif;width:20px;text-align:center}
+#to-go {font:12px var(--mono);color:var(--trim);white-space:nowrap}
+.game-actions {right:var(--mx);top:var(--my);display:flex;gap:8px}
+.game-actions button,#walk-links button,#drive-tools button {font-size:13px;min-height:40px;padding:0 13px}
+.game-actions button kbd {margin-left:5px}
+#mini {height:clamp(122px,15.5vh,198px);aspect-ratio:1;right:var(--mx);top:calc(var(--my) + 56px);border:1px solid #eff2d971;background:#172a39;border-radius:50%;overflow:hidden;box-shadow:0 4px 19px #03192955}
+#radar {display:block;height:100%;width:auto;border-radius:100%}
+#walk-links {display:flex;align-items:center;left:var(--mx);top:calc(var(--my) + 79px)}
+#walk-links button {color:#e7f2ee;display:flex;align-items:center;gap:7px;font-size:12px;padding-inline:10px;min-height:36px}
+#walk-links button+button {border-left:1px solid #ceefde34}
+#walk-links button:nth-child(1) {color:#94efe6}
+#walk-links button:nth-child(2) {color:#b0d8ff}
+#walk-links button:nth-child(3) {color:var(--trim)}
+#items-count {font:12px var(--mono)}
+#crosshair {width:6px;height:6px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1.3px #14223280,0 0 7px #081526b0;background:#fff8e2}
+.play-world:not([data-kind="foot"]) #crosshair {display:none}
+#how {bottom:var(--my);left:50%;transform:translateX(-50%);display:flex;gap:20px;align-items:center;white-space:nowrap;font-size:12px;padding:11px 18px;letter-spacing:.025em}
+#look-help {color:#c4d7d7;font-size:11px;letter-spacing:.05em}
+#feedback {display:block;left:50%;bottom:calc(83px + var(--my));transform:translateX(-50%);padding:10px 18px;color:#f8edce;font-size:14px;max-width:70%;width:max-content}
+#interact {left:50%;bottom:25%;transform:translateX(-50%);background:var(--trim);color:#202215;padding:12px 28px;border-radius:9px;box-shadow:0 6px 24px #120b0270;border:1px solid #fff2cc83;font-size:16px;font-weight:600;letter-spacing:.08em;white-space:nowrap}
+#travel-dial {right:var(--mx);bottom:calc(55px + var(--my));padding:12px 17px;min-width:203px}
+#velocity {font:500 38px/.98 var(--mono);color:var(--trim);letter-spacing:-.05em}
+#travel-dial small {color:#c2d9d6;margin-left:8px}
+#drive-label {font-size:13px;letter-spacing:.07em;margin-block:6px}
+.dial-line {height:3px;background:#8eafae40}
+#drive-fill {width:0;height:100%;background:var(--zone-color)}
+#drive-tools {display:flex;gap:12px}
+#drive-tools button {padding:0;min-height:31px;display:flex;align-items:end;gap:4px;font-size:12px}
+#drive-tools [aria-pressed=true] {color:var(--trim)}
+#drive-tools kbd {padding:0 4px;line-height:1.5}
+#rail-chooser {width:min(366px,91vw);left:50%;top:50%;transform:translate(-50%,-50%);padding:20px;max-height:94%;overflow:auto;background:#091e2af7;z-index:8}
+.station-line,.chooser-foot {display:flex;align-items:center;justify-content:space-between}
+.station-line {margin-bottom:12px}
+.station-line strong {font-size:13px;font-weight:400;color:#c7dddb}
+.station-line span {font-size:20px;font-weight:600;color:#81e6da;letter-spacing:.11em}
+#stations button {display:flex;align-items:center;width:100%;gap:15px;min-height:42px;padding-inline:13px;border-radius:6px;letter-spacing:.055em;font-size:14px;text-align:left}
+#stations button span:first-child {font:12px var(--mono);color:#84d5c8}
+#stations small {margin-left:auto;font:12px var(--mono)}
+#stations [aria-pressed=true] {background:#e3ffea20;box-shadow:inset 3px 0 0 var(--trim);color:var(--trim)}
+.chooser-foot {border-top:1px solid #bbead433;padding-top:14px;margin-top:8px;font-size:14px}
+#train-go,.directory #resume {background:var(--trim);color:#172b31;min-height:42px;border-radius:7px;padding-inline:16px;font-weight:600}
+#city-panel {position:absolute;inset:0;background:#02101cb3;backdrop-filter:blur(5px);display:grid;place-items:center;z-index:10}
+.directory {width:min(862px,94vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:20px 26px;background:#0a2331}
+.directory header,.directory footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.directory header {padding-bottom:15px}
+.directory h2 {font-size:21px;letter-spacing:.1em}
+.directory #map-number {color:#9dc5c6;letter-spacing:.08em}
+.panel-sections {display:grid;grid-template-columns:1fr 222px;gap:21px}
+#plan {display:block;width:100%;height:auto;cursor:pointer;border:1px solid #88b7bb52}
+.pin-area h3 {font-size:13px;color:var(--trim);font-weight:400;letter-spacing:.13em}
+#pins {display:grid;gap:3px;margin-top:7px}
+#pins button {text-align:left;font-size:14px;padding:6px 8px;border-radius:5px;min-height:33px}
+#pins button:hover,#stations button:not(:disabled):hover {background-color:#ffffff19}
+#pins button[aria-pressed=true] {background:#87c0c42e;color:#ffdf99}
+#field-note,#story,#guide-copy {margin-top:10px;font-size:13px;line-height:1.68;color:#cee5e5}
+#story {color:var(--trim)}
+#guide-copy {font-size:12px;color:#a9c4ce}
+.directory footer {margin-top:15px;border-top:1px solid var(--coat);padding-top:9px;font-size:14px}
+.directory footer button {min-height:32px}
+#city-panel.no-plan {--unused:0}
+.no-plan #sheet-map,.no-plan #pin-title,.no-plan #pins {display:none}
+.no-plan .panel-sections {display:block}
+.no-plan .directory {max-width:490px}
+#touch-controls {display:none}
+@media(hover:hover) {
+  .play-world button:hover {filter:brightness(1.18)}
+  .game-actions button:hover,#walk-links button:hover,#drive-tools button:hover {background:#254559;border-radius:8px}
+}
+@media(max-width:980px){
+  #how {font-size:11px;padding:9px 12px}
+  #look-help {display:none}
+  .game-actions button {min-height:36px;font-size:12px;padding-inline:10px}
+  #mini {height:108px;top:calc(var(--my) + 48px)}
+}
+@media(max-width:725px),(pointer:coarse) {
+  .play-world {--mx:max(11px,env(safe-area-inset-left));--my:max(10px,env(safe-area-inset-top))}
+  .play-world kbd,#how {display:none}
+  .zone-card {padding:7px 9px;gap:7px;max-width:none}
+  #zone-number {font-size:18px;padding-right:7px}
+  .zone-card strong {font-size:13px}
+  #zone-note {font-size:10px;letter-spacing:0}
+  #walk-links {top:calc(var(--my) + 60px)}
+  #walk-links button {min-height:33px;padding-inline:9px}
+  #mini {height:96px;top:calc(var(--my) + 44px)}
+  #bearing {top:calc(var(--my) + 101px);left:var(--mx);transform:none;font-size:12px;gap:7px;height:32px;padding-inline:8px}
+  #needle {font-size:19px}
+  #to-go {font-size:11px}
+  .game-actions button {padding-inline:9px;min-height:33px;font-size:12px}
+  #touch-controls {display:block}
+  #stick-zone,.touch-pad {position:absolute;bottom:max(29px,env(safe-area-inset-bottom));touch-action:none}
+  #stick-zone {left:23px;width:114px;height:114px;border-radius:100%;background:#11273275;border:1px solid #f2e5c388;display:grid;place-items:center;box-shadow:inset 0 3px 21px #0e1c248a}
+  #stick-knob {width:48px;height:48px;background:#ffdd9bd4;border-radius:100%;border:1px solid #fff9e3;pointer-events:none}
+  .touch-pad {right:18px;display:flex;flex-direction:column;gap:8px}
+  .touch-pad button {width:55px;height:55px;border-radius:50%;border:1px solid #e9f7ea9e;background:#0c2934ac;color:white;touch-action:none}
+  .touch-pad button:active {background:#5c8193}
+  .play-world:not(.in-water) #dive,.play-world[data-kind=rail] #touch-controls {display:none}
+  #travel-dial {bottom:auto;top:65px;right:12px;min-width:0;padding:8px 12px}
+  #drive-tools {gap:13px}
+  #drive-tools button {min-height:28px}
+  #velocity {font-size:24px}
+  #interact {bottom:25%;font-size:14px;padding:11px 18px}
+  #feedback {bottom:33%;font-size:12px;padding:7px 10px;max-width:88%}
+  .play-world[data-kind=rail] #interact {bottom:15%}
+}
+@media(max-width:610px){
+  .panel-sections {display:block}
+  .directory {padding:15px 16px}
+  .directory h2 {font-size:17px}
+  .directory #resume {font-size:13px;min-height:36px;padding-inline:12px}
+  #pin-title {margin-top:8px}
+  #pins {grid-template-columns:1fr 1fr}
+  #pins button {font-size:12px;min-height:33px}
+  #field-note,#story {font-size:12px}
+  #rail-chooser {padding:16px}
+}
+@media(max-height:525px) {
+  #mini {height:80px}
+  #stick-zone {width:95px;height:95px;bottom:18px}
+  #stick-knob {width:39px;height:39px}
+  .touch-pad {flex-direction:row;bottom:16px}
+  .touch-pad button {width:47px;height:47px}
+  #travel-dial {top:53px;bottom:auto}
+  #interact {bottom:17%}
+  #feedback {bottom:34%}
+  .directory {padding:10px 16px}
+  .panel-sections {grid-template-columns:1fr 190px}
+  #rail-chooser {width:80vw;padding:12px}
+  #stations {display:grid;grid-template-columns:1fr 1fr}
+  #stations button {min-height:36px}
+  #stations small {font-size:11px}
+  .chooser-foot {padding-top:7px;margin-top:4px}
+}
+
+
+body.project-shell > #map.exploring {position:fixed;inset:0;z-index:60;height:100dvh}
+body.project-shell > #map.exploring .layout {height:100%;max-width:none}
+body.project-shell > #map.exploring .stage {height:100%;inset:0}
+.play-world.choosing #how,.play-world.choosing #feedback {display:none!important}
+
+#compat {position:absolute;left:50%;transform:translateX(-50%);bottom:88px;padding:7px 13px;border:var(--edge);border-radius:9px;background:var(--pane);font-size:13px;white-space:nowrap;pointer-events:none}
+#route .district-name {font-size:11px;letter-spacing:.09em;color:#cedfdc;opacity:.85}
+#route [aria-current] .district-name {color:var(--amber)}
+#route button {flex-wrap:wrap}
+@media(min-width:981px) and (min-height:706px){
+  #route button {padding-bottom:13px;min-height:clamp(43px,6.27vh,69px)}
+  #route .district-name {position:absolute;left:58px;top:calc(50% + 2px)}
+  .route-head {margin-bottom:5px}
+  .layers {top:52%}
+}
+@media(max-width:980px),(max-height:705px){
+  #route .district-name {font-size:10px;opacity:.85;letter-spacing:0;margin-left:auto}
+}
+@media(max-width:375px){
+  #walk-links button {font-size:11px;padding-inline:6px}
+  #mini {height:79px}
+  #map #driver .running {flex-basis:88%}
+  .zone-card {max-width:62%}
+  #zone-note {font-size:9px;letter-spacing:0}
+  .game-actions button {padding-inline:7px;font-size:11px}
+  .game-actions {gap:4px}
+  #map #compat {font-size:11px}
+}

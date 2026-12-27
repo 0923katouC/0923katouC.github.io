@@ -136,6 +136,42 @@ async function exploreShenzhen(page) {
   await page.reload();
   assert.equal(await page.locator('#progress').innerText(), '7 / 7');
   assert.equal(await page.locator('#name').innerText(), '南山科技园');
+
+  // Leave the guided line at the platform and board on foot.
+  await page.locator('#depart').click();
+  await page.locator('#play').click();
+  await page.locator('#metro').click();
+  await page.locator('#travel').fill('10000');
+  await page.locator('#dismount').click();
+  const field = page.locator('#explorer');
+  assert.equal(await field.getAttribute('data-kind'), 'foot');
+  assert.equal(await field.getAttribute('data-layer'), '2');
+  assert.equal(await field.getAttribute('data-action'), 'board');
+  await page.keyboard.press('e');
+  assert.equal(await field.getAttribute('data-phase'), 'choose');
+  await page.keyboard.press('5');
+  assert.match(await page.locator('#train-go').innerText(), /福田 CBD/);
+  await page.keyboard.press('Escape');
+  await page.keyboard.down('w');
+  try {
+    await page.waitForFunction(() => Number(document.querySelector('#explorer').dataset.d) > -7);
+  } finally {
+    await page.keyboard.up('w');
+  }
+  await page.keyboard.press('m');
+  await page.locator('#return-atlas').click();
+  await page.keyboard.press('7');
+  await page.locator('#walk').click();
+  await page.keyboard.down('Space');
+  try {
+    await page.waitForFunction(() => Number(document.querySelector('#explorer').dataset.y) > 1.6);
+  } finally {
+    await page.keyboard.up('Space');
+  }
+  assert.equal(await field.getAttribute('data-layer'), '7');
+  await page.keyboard.press('m');
+  await page.locator('#return-atlas').click();
+  assert.equal(await page.locator('#map').getAttribute('data-mode'), 'overview');
 }
 
 async function exploreRooftop(page) {

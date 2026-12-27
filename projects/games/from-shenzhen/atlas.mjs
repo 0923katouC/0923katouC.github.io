@@ -1,6 +1,7 @@
-import {paintSky} from './sky.mjs?v=3';
-import {layers,number,ordinal,vistas} from './guide.mjs?v=3';
-import {clamp,depth,routes,tunnelAt,stopRange} from './route.mjs?v=3';
+import {mountExplore} from './play.mjs?v=4';
+import {paintSky} from './sky.mjs?v=4';
+import {layers,number,ordinal,vistas,themes} from './guide.mjs?v=4';
+import {clamp,depth,routes,tunnelAt,stopRange} from './route.mjs?v=4';
 
 const $=id=>document.getElementById(id);
 const stamps={
@@ -17,6 +18,7 @@ function stamp(i) {
   $('stamp').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="42" stroke-dasharray="2 4"/><path d="'+graphic+'" stroke-width="2.6"/><path d="M25 79h50M29 82h42"/></svg>';
 }
 
+let walker,alighting=null;
 let active=0,mode='overview',point=-1,scene,failed=false;
 let position=0,transport='metro',view='chase',dir=1,speed=1;
 let playing=false,animation=0,clock=0,held=0,screenTick=0;
@@ -45,7 +47,9 @@ layers.forEach((l,i)=>{
   const small=document.createElement('small');
   small.textContent=number(i+1);
   const name=document.createElement('span');name.textContent=l.name;
-  b.append(small,name);
+  const theme=document.createElement('span');
+  theme.className='district-name';theme.textContent=themes[i].short;
+  b.append(small,name,theme);
   b.setAttribute('aria-label',ordinal(i)+' '+l.name);
   b.addEventListener('click',()=>visit(i,true));
   $('route').append(b);
@@ -78,14 +82,16 @@ function landmarks(){
   });
 }
 function showFallback(){
-  failed=true;scene=null;pause();
+  failed=true;walker?.stop();scene=null;pause();
+  $('walk').hidden=true;
+  $('compat').hidden=false;
   $('map').classList.add('failed');
   $('loading').hidden=$('city').hidden=$('markers').hidden=$('depart').hidden=true;
   if(ride())return visit(active,true);
   $('help').textContent='静态地图 · 可切换城区和地标';
   const img=$('fallback').firstElementChild||new Image();
   const key=mode==='overview'?'all':mode==='section'?'section':mode==='vista'?'v'+point:active+1;
-  img.src='./views/'+key+'.webp?v=3';img.alt='深圳深坑 · '+$('name').textContent;
+  img.src='./views/'+key+'.webp?v=4';img.alt='深圳深坑 · '+$('name').textContent;
   $('fallback').replaceChildren(img);$('fallback').hidden=false;
 }
 function journal(open) {
@@ -111,7 +117,7 @@ function updateBook(i){
   $('note').textContent=l.note;
   $('burden').textContent=l.burden;
   stamp(i);
-  $('location').textContent=number(i+1)+'　'+l.name+'　↓ '+depth(i)+' m';
+  $('location').textContent=number(i+1)+'　'+themes[i].name+'　↓ '+depth(i)+' m';
   $('up').disabled=i===0;
   $('previous').textContent=i===6?'看全图':'上一层';
   $('next').textContent=i===6?'回去打卡':'下一层';
@@ -137,11 +143,11 @@ function showMode(){
   $('detail').hidden=point<0;
   $('driver').hidden=$('ride-info').hidden=!ride();
   $('help').textContent=ride()?'空格 暂停　·　W / S 前进后退　·　拖动环顾':'拖动旋转　·　滚轮缩放　·　1–7 选层';
-  $('depart-title').textContent=position===6?'从头下潜':position>0?'继续下潜':'沿路下潜';
+  $('depart-title').textContent=position===6?'重新观光':position>0?'继续观光':'自动观光';
 }
 function visit(i,focus,site=-1,{start=false,update=true,section=false,keep=false}={}) {
   if(!layers[i])return;
-  pause();menu(false);held=0;
+  pause();menu(false);held=0;alighting=null;
   const previous=mode,changed=active!==i||start;
   active=i;
   if(!keep)position=i;
@@ -171,6 +177,12 @@ function vista(i){
   if(failed)showFallback();else scene?.go(state(),true);
 }
 function readLocation(){
+  if(walker?.active)walker.stop();
+  if(/^#walk-[1-7]$/.test(location.hash)){
+    const i=Number(location.hash.slice(-1))-1;
+    if(walker&&!failed)return beginExplore(i,{locked:false});
+    return visit(i,true,-1,{start:true,update:false});
+  }
   if(/^#view-[1-6]$/.test(location.hash))return vista(Number(location.hash.slice(-1))-1);
   const match=/^#([1-7])(?:-([1-5]))?$/.exec(location.hash);
   visit(match?Number(match[1])-1:0,!!match,Number(match?.[2]||0)-1,{start:true,update:false,section:location.hash==='#section'});
@@ -229,7 +241,9 @@ function hud() {
   $('camera').textContent=views[view];$('speed').textContent=speed+'×';
   $('metro').setAttribute('aria-pressed',transport==='metro');
   $('road').setAttribute('aria-pressed',transport==='road');
-  $('inspect').textContent=at?'进站':'看城区';
+  $('inspect').textContent='城区';
+  $('dismount').textContent=alighting!==null?'取消下车':at?'下车步行':'下站下车';
+  $('dismount').setAttribute('aria-pressed',alighting!==null);
   $('inspect').title='进入'+layers[station].name;
 }
 function locate(t,manual=false){
@@ -244,6 +258,9 @@ function locate(t,manual=false){
 }
 function advance(meters) {
   const path=routes[transport];
+  if(alighting!==null&&(path.at(position)+meters-path.at(alighting))*Math.sign(meters)>=0){
+    beginExplore(alighting,{platform:transport==='metro',locked:false});return;
+  }
   locate(path.position(path.at(position)+meters));
   if((position===6&&meters>0)||(position===0&&meters<0)){pause();held=0;hud()}
 }
@@ -267,17 +284,32 @@ function toggle(){
 function depart(autoplay=true) {
   if(!scene||failed)return;
   if(position===6&&autoplay)position=0;
-  mode='ride';point=-1;dir=1;held=0;
+  mode='ride';point=-1;dir=1;held=0;alighting=null;
   menu(false);journal(false);showMode();landmarks();
   history.replaceState(null,'',location.pathname+location.search);
   scene.go(state(),true);locate(position,true);
   if(autoplay)play();else pause();
 }
+function beginExplore(i,options={}){
+  if(!scene||failed||!walker)return;
+  pause();held=0;alighting=null;menu(false);journal(false);
+  if($('map').classList.contains('expanded'))expand();
+  mode='street';active=i;position=i;point=-1;
+  $('map').classList.remove('riding','focused');
+  walker.open(i,options);
+}
+$('walk').onclick=()=>beginExplore(active,{site:mode==='landmark'?point:-1});
+$('dismount').onclick=()=>{
+  if(alighting!==null)alighting=null;
+  else if(stopRange(position)<.036) return beginExplore(Math.round(position),{platform:transport==='metro'});
+  else {alighting=dir>0?Math.ceil(position):Math.floor(position);if(!playing)play()}
+  hud();
+};
 $('depart').onclick=()=>depart();
 $('inspect').onclick=()=>visit(Math.round(position),true,-1,{keep:true});
 $('exit').onclick=()=>visit(Math.round(position),false,-1,{keep:true});
 $('play').onclick=toggle;
-$('reverse').onclick=()=>{dir*=-1;scene.drive(position,dir);hud()};
+$('reverse').onclick=()=>{alighting=null;dir*=-1;scene.drive(position,dir);hud()};
 $('speed').onclick=()=>{speed=speed===4?.5:speed*2;hud()};
 $('camera').onclick=()=>{
   view=view==='chase'?'cab':view==='cab'?'rim':'chase';
@@ -286,7 +318,7 @@ $('camera').onclick=()=>{
 for(const kind of ['road','metro'])$(kind).onclick=()=>{
   transport=kind;scene.go(state(),true);hud();
 };
-$('travel').oninput=e=>{pause();locate(+e.target.value/10000,true)};
+$('travel').oninput=e=>{alighting=null;pause();locate(+e.target.value/10000,true)};
 $('travel').onpointerdown=()=>{pause();hud()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ride()){held=0;pause();hud()}});
 window.addEventListener('blur',()=>{held=0});
@@ -314,7 +346,7 @@ $('close').onclick=()=>$('ending').close();
 $('ending').addEventListener('click',e=>{if(e.target===$('ending'))$('ending').close();});
 window.addEventListener('hashchange',readLocation);
 window.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||$('ending').open)return;
+  if(walker?.active||e.altKey||e.ctrlKey||e.metaKey||$('ending').open)return;
   if(e.target===$('travel')&&e.key.startsWith('Arrow'))return;
   if(/^[1-7]$/.test(e.key))visit(Number(e.key)-1,true);
   else if(e.key==='Escape') {
@@ -324,7 +356,7 @@ window.addEventListener('keydown',e=>{
     else back();
   } else if(ride()&&e.code==='Space'){if(!e.repeat)toggle()}
   else if(['KeyW','KeyS'].includes(e.code)){
-    if(!ride())depart(false);
+    if(!ride()){e.preventDefault();beginExplore(active);return}
     if(!ride())return;
     if(!e.repeat){
       pause();held=e.code==='KeyW'?1:-1;dir=held;
@@ -348,10 +380,16 @@ window.addEventListener('keyup',e=>{
 paintSky($('sky'));
 readLocation();
 try {
-  const {createScene}=await import('./scene.mjs?v=3');
+  const {createScene}=await import('./scene.mjs?v=4');
   scene=createScene({canvas:$('city'),select:i=>visit(i,true),markers:$('markers'),failure:showFallback});
+  walker=mountExplore({
+    scene,canvas:$('city'),
+    onArrive:i=>{active=i;logVisit(i)},
+    onExit:i=>visit(i,false,-1,{start:true})
+  });
   scene.go(state(),true);
   $('loading').hidden=true;
+  if(/^#walk-[1-7]$/.test(location.hash))readLocation();
 } catch(error) {
   console.warn('3D scene not available',error);
   showFallback();

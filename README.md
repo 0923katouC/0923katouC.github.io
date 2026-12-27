@@ -164,23 +164,41 @@ all paths, puzzle answers, checkpoints and save restoration.
 
 ## 来自深圳 · Made in Shenzhen
 
-[Explore the seven layers](https://0923katouC.github.io/projects/games/from-shenzhen/)
-of a fictional Shenzhen in one continuous shaft. Choose 沿路下潜 to descend,
-then switch between 地铁 (metro) and 盘山公路 (road). Drag to look around,
-scroll or pinch to zoom. Space pauses the trip, W/S moves forward or back,
-and the slider scrubs the route. Select 进站 or 看城区 to visit the nearest
-district. The top, cutaway and skyline views are 全图, 剖面 and 沿线.
-Keys 1–7 select districts. A URL ending in `#5` opens Futian CBD,
-`#5-2` opens the Ping An tower and `#view-5` looks over the Ferris wheel.
-Visiting all seven districts unlocks the white whistle. Stamps are saved locally
-under `cmc-from-shenzhen-v1` when storage is available.
+[Walk through Minzhi](https://0923katouC.github.io/projects/games/from-shenzhen/#walk-1)
+or [start with the atlas](https://0923katouC.github.io/projects/games/from-shenzhen/).
+Select a layer with 1–7 and choose 步行探索 to enter on foot. Deep links use
+`#walk-2` for the hanging district, `#walk-7` for the submerged city, `#5-2`
+for Ping An Finance Centre, and `#view-5` for the Ferris wheel.
 
-In `projects/games/from-shenzhen/`, `route.mjs` defines a 500 m rim radius,
-platforms 56–800 m below the surface and two metre-based path length tables.
-The fictional rail and road routes are roughly 12.04 and 12.57 km long. The
-terrain, camera and vehicles share the same helical route. `world.mjs` builds
-the pit, streets and tunnel bores around the landmarks in `model.mjs`.
-Run `node --test tests/from-shenzhen.test.mjs` to check the geometry.
+| Control | Action |
+| --- | --- |
+| WASD / mouse | Move and look around. Click to capture, Esc to release. Drag works without capture. |
+| Shift / Space / C | Run, jump, or swim up and dive. |
+| M | Open the street plan, choose a waypoint, or return to the atlas. |
+| R / P / L / Q | Turn towards the platform, car, lift or keepsake. Hold W to follow, turn the mouse to leave the guide. |
+| E | Board at the platform, confirm a stop, get out, use a lift, or pick up an item. |
+| 1–7 / Enter | Select a destination on board and depart. V switches cameras and F changes travel time. |
+| W / S / A / D in the car | Accelerate, brake or reverse, and steer left or right. Space brakes, X turns around at rest and G toggles steering assistance. |
+| Touch | Use the left joystick, swipe on the right, and tap the gold interaction prompt. |
+
+自动观光 retains the guided ride and can stop for walking. The station
+stamps and street discoveries use separate local keys `cmc-from-shenzhen-v1`
+and `cmc-shenzhen-keepsakes-1`. A browser that refuses storage can still play.
+
+The rim is 1,000 m across. Station districts are at 0, 180, 304, 428, 552,
+676 and 800 m below the surface. The current rail and road centre lines
+measure approximately 12.52 and 12.88 km. Each district has a principal
+584 × 440 m street plan beyond the curved edge. These are game dimensions.
+The stations and the city landmarks share the same continuous world.
+
+In `projects/games/from-shenzhen/`, `route.mjs` defines metre coordinates,
+gradients, tunnel limits and distance tables. `world.mjs` builds the shaft.
+`districts.mjs`, `street-scenes.mjs` and `elevations.mjs` provide architecture,
+interiors and elevated walks. `explore.mjs` handles walking, swimming, the
+bicycle steering model, train stops and transfers. `wayfinding.mjs` derives
+pedestrian routes from the collision footprints. Run
+`node --test tests/*shenzhen*.test.mjs` for geometry and gameplay tests.
+
 The project reuses the MIT-licensed Three.js modules at
 `projects/games/rooftop-reunion/vendor/` and bundles a Ma Shan Zheng title
 subset under the SIL Open Font License. The WebP views are renders of the
