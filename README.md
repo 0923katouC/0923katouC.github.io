@@ -322,6 +322,19 @@ assumptions are in the flight guide.
 Run `node --test tests/space-elevator.test.mjs` to verify the clocks,
 trajectory, docking sequence and downloadable telemetry.
 
+## Pond experiment 006 · Virtual wind tunnel
+
+[Open AEROLAB](https://0923katouC.github.io/projects/pond/wind-tunnel/).
+Select smoke mode and click the front wheel or rear wing to follow nearby
+airflow. Use the wing selector to compare corner and straight configurations.
+The guide includes an export button for the built-in SF-26 model. Imported GLB,
+OBJ and STL files are processed locally in the browser.
+
+The SF-26 is a visual reconstruction based on [launch photographs](https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS).
+A worker voxelizes the active geometry, computes a coarse potential flow and
+adds illustrative wakes. The trajectories show flow patterns and cannot be
+used to estimate drag or downforce.
+
 ## AI tool 001: Reactor
 
 [Open Reactor](https://0923katouC.github.io/projects/ai/reactor/) from

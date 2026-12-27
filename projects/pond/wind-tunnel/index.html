@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07111c">
+  <meta name="description" content="把法拉利 SF-26 放进虚拟风洞，观察空气怎样绕过前翼、车轮和侧箱。调节偏航角、切换翼位，也可以拖入自己的三维模型。">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="canonical" href="https://0923katouC.github.io/projects/pond/wind-tunnel/">
+  <meta property="og:title" content="赛博风洞 · SF-26">
+  <meta property="og:description" content="把法拉利 SF-26 放进虚拟风洞，观察空气怎样绕过前翼、车轮和侧箱。调节偏航角、切换翼位，也可以拖入自己的三维模型。">
+  <meta property="og:image" content="https://0923katouC.github.io/projects/pond/wind-tunnel/cover.webp">
+  <meta property="og:url" content="https://0923katouC.github.io/projects/pond/wind-tunnel/">
+  <title>赛博风洞 · SF-26 | CMC 池沼仿真</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="preload" as="image" href="./cover.webp">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="../../games/rooftop-reunion/vendor/three.module.min.js">
+  <link rel="modulepreload" href="../../games/rooftop-reunion/vendor/three.core.min.js">
+  <link rel="preload" as="fetch" href="./occlusion.bin" crossorigin>
+  <script type="module" src="./start.js"></script>
+</head>
+<body class="ui-page glass-ui project-app project-dark project-shell">
+  <a class="skip-link" href="#viewport"><span data-zh="跳到风洞" data-en="Skip to the wind tunnel">跳到风洞</span></a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="nav-brand"><a class="site-title" href="/">CMC</a><a class="back-link project-back" href="/projects/pond/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="池沼仿真" data-en="Pond Simulations">池沼仿真</span></a></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </div>
+  </header>
+  <main id="viewport" lang="zh-CN" tabindex="-1" aria-label="赛博风洞实验室">
+    <h1 class="sr-only">赛博风洞 · SF-26</h1>
+    <canvas id="world" aria-label="虚拟风洞三维视图。拖动旋转，滚轮缩放，右键拖动平移。"></canvas>
+    <div class="shade"></div>
+    <header class="hud lab-header">
+      <div class="identity">
+        <svg class="brand" viewBox="0 0 197 32" role="img" aria-label="AEROLAB">
+          <g fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round">
+            <path d="M9 6.5h6C24 6.5 25 2 34 2h7M2 15.5h12C24 15.5 25 9.5 35 9.5h8M6 24.5h8c10 0 11 5.5 21 5.5h4"/>
+          </g>
+          <path fill="currentColor" d="M20 19.3c4-3 11.5-5.5 15.4-5.5 4.4 0 6.6 2.3 5.3 5.3-1.2 3.2-4.2 4.9-8 4.9-4.3 0-9.6-2.2-12.7-4.7Z"/>
+          <g fill="currentColor" transform="translate(58 6) skewX(-12)">
+            <g fill="#f3f8ff">
+              <path fill-rule="evenodd" d="M-1 20 8.7 0h6L24 20h-5.7l-1.6-3.8H6.4L4.7 20Zm9.4-8.1h6.4l-3.1-7.5Z"/>
+              <path d="M26 0h18v4.4H31.3v3.4H43V12H31.3v3.6H44V20H26Z"/>
+              <path fill-rule="evenodd" d="M47 0h13.2q6.7 0 6.7 6.4 0 5.1-4.8 6.1l5.4 7.5h-6.3l-5-7h-3.9v7H47Zm5.3 4.3v4.6H60q1.7 0 1.7-2.3t-1.8-2.3Z"/>
+              <path fill-rule="evenodd" d="M76 0h8q7 0 7 7v6q0 7-7 7h-8q-7 0-7-7V7q0-7 7-7Zm1 4.5q-2.7 0-2.7 3v5q0 3 2.7 3h6q2.7 0 2.7-3v-5q0-3-2.7-3Z"/>
+            </g>
+            <g transform="translate(95 0) scale(.73 1)">
+              <path d="M0 0h5.5v15.4H19V20H0Z"/>
+              <path fill-rule="evenodd" d="M20 20 29.7 0h6L45 20h-5.7l-1.6-3.8H27.4L25.7 20Zm9.4-8.1h6.4l-3.1-7.5Z"/>
+              <path fill-rule="evenodd" d="M47 0h14.3q6 0 6 5.2 0 3.2-2.8 4.4 3.5 1.2 3.5 4.6 0 5.8-6 5.8H47Zm5.2 4.2v3.7h8.2q1.7 0 1.7-1.9t-1.7-1.8Zm0 7.7v3.9h8.6q1.9 0 1.9-2t-1.9-1.9Z"/>
+            </g>
+          </g>
+        </svg>
+        <span class="brandLine"></span><span class="cn">风洞实验室</span>
+      </div>
+      <div class="tools">
+        <span class="state" id="state" data-run="pending"><i></i><span id="status" role="status">准备模型</span></span>
+        <button id="upload" aria-label="导入模型" class="upload" title="导入 GLB、OBJ、STL 模型"><i data-icon="upload"></i><span>导入模型</span></button>
+        <input id="file" type="file" accept=".glb,.obj,.stl" hidden>
+        <button id="snapshot" class="square" aria-label="保存无界面截图" title="保存无界面截图  P"><i data-icon="camera"></i></button>
+        <button id="help" class="square" aria-label="风洞说明" title="风洞说明  ?"><i data-icon="help"></i></button>
+        <button id="full" class="square" aria-label="全屏" title="全屏  F"><i data-icon="full"></i></button>
+      </div>
+    </header>
+    <section class="model hud" aria-label="当前模型">
+     <div class="eyebrow" id="team"><span class="flag"></span>SCUDERIA FERRARI</div>
+     <div class="carname" id="sfName">
+       <svg viewBox="0 0 202 46" role="img" aria-label="SF-26">
+         <g transform="translate(10 1) skewX(-12)" fill="currentColor">
+           <path d="M.5 44v-9.1H30q2 0 2-2v-4q0-2-2-2H11Q1 26.9 1 17V9q0-9 10.3-9H44v9.2H14q-2 0-2 2v3.9q0 2 2 2h19q10 0 10 10v7Q43 44 33 44Z"/>
+           <path d="M48 0h40v9.4H59.6v9.1h26v9.4h-26V44H48ZM87 19h16.5v8.5H87Z"/>
+           <path d="M108 0h31q10 0 10 9.8v7.8q0 9.5-10.5 9.5h-17q-2.6 0-2.6 2.4v5h30V44h-41V28.2q0-10.3 10.4-10.3h17.3q2.4 0 2.4-2.3v-4.1q0-2.2-2.4-2.2H108Z"/>
+           <path fill-rule="evenodd" d="M165 0h30v9.4h-27q-3 0-3 3.1v5h20q10.4 0 10.4 9.6v7q0 9.9-10.4 9.9h-21q-10.4 0-10.4-10V10Q153.6 0 165 0Zm0 26.2V32q0 2.8 2.2 2.8h14.6q2.6 0 2.6-2.5v-3.7q0-2.4-2.6-2.4Z"/>
+         </g>
+       </svg>
+       <span class="number">16</span>
+     </div>
+     <div id="customName" hidden></div>
+     <div class="panelParent" id="wingControl">
+      <button id="wing" class="dropdown" aria-haspopup="true" aria-expanded="false" aria-controls="wings"><i data-icon="wing"></i><span id="wingLabel">弯道翼位</span><i data-icon="down"></i></button>
+      <div id="wings" class="popup" hidden>
+       <button data-wing="curve" aria-pressed="true"><i data-icon="wing"></i>弯道翼位<span>襟翼抬起</span></button>
+       <button data-wing="straight" aria-pressed="false"><i data-icon="flat"></i>直道翼位<span>襟翼放平</span></button>
+      </div>
+     </div>
+     <div id="objectControl" hidden>
+       <button id="turn" class="dropdown"><i data-icon="turn"></i>转向 90°</button>
+       <button id="flip" class="dropdown"><i data-icon="flip"></i>翻转 90°</button>
+       <button id="return" class="dropdown">载入 SF-26</button>
+     </div>
+    </section>
+    <nav class="views hud" aria-label="相机视角">
+     <div class="seg glass">
+      <button data-view="main" title="默认透视  1" aria-pressed="true"><i data-icon="box"></i><span>透视</span></button>
+      <button data-view="side" title="正侧视角  2">侧视</button>
+      <button data-view="top" title="俯视  3">俯视</button>
+      <button data-view="rear" title="后侧视角  4">车尾</button>
+      <button id="more" aria-label="更多视角" aria-expanded="false" aria-haspopup="true" aria-controls="moreViews" title="更多视角"><i data-icon="more"></i></button>
+     </div>
+     <div class="popup" id="moreViews" hidden>
+      <button data-view="front"><i data-icon="front"></i>正前方<kbd>5</kbd></button>
+      <button data-view="wake"><i data-icon="wind"></i>尾流<kbd>6</kbd></button>
+      <button data-view="wing" class="sfOnly"><i data-icon="wing"></i>前翼<kbd>7</kbd></button>
+      <button data-view="cockpit" class="sfOnly"><i data-icon="wheel"></i>座舱<kbd>8</kbd></button>
+      <button data-view="tail" class="sfOnly"><i data-icon="flat"></i>尾翼<kbd>9</kbd></button>
+     </div>
+    </nav>
+    <section class="hud" id="deck" aria-label="风洞控制台">
+     <div class="toolbar">
+      <div class="probe" id="probe" hidden>
+        <span id="probeHint"><i data-icon="aim"></i>点选模型集中放烟</span>
+        <button id="clearProbe" class="dropdown" hidden><i data-icon="close"></i>恢复全宽烟流</button>
+      </div>
+      <div class="tips"><span><i data-icon="hand"></i>拖动旋转</span><span><i data-icon="scroll"></i>滚轮缩放</span><span><i data-icon="move"></i>右键平移</span></div>
+      <div class="seg modes glass" role="group" aria-label="显示方式">
+        <button data-mode="lines" aria-pressed="true"><i data-icon="wind"></i>流线</button>
+        <button data-mode="smoke"><i data-icon="smoke"></i>烟流</button>
+        <button data-mode="points"><i data-icon="points"></i>粒子</button>
+        <span class="bar"></span>
+        <button data-mode="car" title="单独查看模型  V"><i data-icon="eye"></i>仅模型</button>
+      </div>
+      <div class="mini">
+        <div class="scale">
+          <div class="key" id="key" hidden><span>慢</span><span>来流</span><span>快</span></div>
+          <button id="heat" aria-pressed="false" class="plain" title="按相对流速着色"><span class="spectrum"></span><span>流速着色</span></button>
+        </div>
+        <button class="square" id="hide" title="隐藏界面  H" aria-label="隐藏界面"><i data-icon="clean"></i></button>
+      </div>
+     </div>
+     <div class="console glass">
+      <div class="transport">
+        <button class="play" id="play" aria-label="暂停" title="暂停或播放  空格"><i data-icon="pause"></i></button>
+        <div class="panelParent">
+          <button id="rate" aria-haspopup="true" aria-controls="rates" aria-expanded="false" title="播放速度"><span id="rateRead">1×</span><i data-icon="down"></i></button>
+          <div class="popup up" id="rates" hidden>
+           <button data-rate="0.25">0.25×</button><button data-rate="0.5">0.5×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="2">2×</button>
+          </div>
+        </div>
+      </div>
+      <div class="sliders">
+       <label class="control"><span class="field"><span>来流风速</span><span class="val"><output id="speedRead">220</output> <span>km/h</span></span></span>
+        <input id="speed" type="range" min="0" max="360" value="220" step="5" aria-label="来流风速，千米每小时"></label>
+       <label class="control"><span class="field"><span>偏航角</span><span class="val"><output id="yawRead">0</output><span>°</span></span></span>
+        <input id="yaw" type="range" min="-18" max="18" value="0" step="1" aria-label="来流偏航角，度"></label>
+       <label class="control"><span class="field"><span id="densityTitle">流线密度</span><span class="val"><output id="densityRead">32</output><span>%</span></span></span>
+        <input id="density" type="range" min="5" max="100" value="32" step="1" aria-label="示踪密度，百分比"></label>
+       <label class="control" id="smokeHeight" hidden><span class="field"><span>烟流高度</span><span class="val"><output id="heightRead">0.42</output> <span>m</span></span></span>
+        <input id="height" type="range" min="0.05" max="1.85" value="0.42" step="0.01" aria-label="烟流高度，米"></label>
+      </div>
+      <button id="reset" class="square" title="复位所有参数和视角  R" aria-label="复位参数和视角"><i data-icon="reset"></i><span>复位</span></button>
+     </div>
+    </section>
+    <button id="show" hidden class="square glass" aria-label="恢复界面" title="恢复界面  H"><i data-icon="show"></i></button>
+    <div id="spot" hidden></div>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <div id="drag" hidden><div><i data-icon="upload"></i><b>松开以载入风洞</b><span>本地单文件 · GLB / OBJ / STL</span></div></div>
+    <dialog id="manual" aria-labelledby="manualTitle">
+     <div class="dialogTop"><h2 id="manualTitle">风洞使用说明</h2><button class="square" id="close" aria-label="关闭说明"><i data-icon="close"></i></button></div>
+     <div class="copy">
+     <h3>观察气流</h3>
+     <p>用流线看整体绕行，用烟流追踪指定高度的空气，用粒子观察局部速度变化。切换前后翼姿态，或调整来流偏航角，风洞会重新计算轨迹。正角度让来流向赛车左侧偏转。</p>
+     <p>在烟流模式下点选模型，风洞会从上游寻找靠近该部位的轨迹，并集中放烟。滑动烟流高度可上下移动这束烟，点击空白处恢复全宽。</p>
+     <p>风速决定示踪物的推进速度。为方便观察，1× 播放对应实际来流速度的 1/30。开启流速着色后，橙黄、青色、蓝紫依次表示低于、接近和高于来流速度。</p>
+     <h3>换一个模型</h3>
+     <p>把单个 GLB、OBJ 或 STL 文件拖进窗口。GLB 需内嵌贴图并使用未压缩的网格，OBJ 和 STL 用统一材质。模型会自动缩放到试验区，初始来流从左向右。导入和渲染均在本机完成。</p>
+     <button class="dropdown" id="exportModel"><i data-icon="box"></i><span>导出 SF-26 模型 · GLB</span></button>
+     <h3>快捷操作</h3>
+     <div class="shortcuts">
+      <span>暂停或播放<kbd>空格</kbd></span><span>切换视角<kbd>1 – 9</kbd></span>
+      <span>仅看模型<kbd>V</kbd></span><span>隐藏界面<kbd>H</kbd></span>
+      <span>保存截图<kbd>P</kbd></span><span>复位<kbd>R</kbd></span>
+     </div>
+     <div class="limitation">SF-26 以 <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS" target="_blank" rel="noopener noreferrer">F1 发布图</a>和<a href="https://www.formula1.com/en/teams/ferrari" target="_blank" rel="noopener noreferrer">车队侧视图</a>为参照重建。程序在 3.6 厘米的体素网格上用有限差分近似求解势流，再叠加示意性的轮胎尾迹和翼尖涡。尺寸、翼角与流速分布均为近似，不能据此计算阻力或下压力。</div>
+     </div>
+    </dialog>
+    <div id="fallback" hidden><img src="./cover.webp" alt="气流绕过 SF-26 的前翼与车轮" width="1440" height="960"><h2>三维视图无法启动</h2><p>请在支持 WebGL 2 的浏览器中启用图形加速，再重新载入。</p><button id="reload">重新载入</button></div>
+    <noscript>请启用 JavaScript 运行风洞。</noscript>
+  </main>
+</body>
+</html>
