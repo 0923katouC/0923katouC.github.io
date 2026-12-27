@@ -58,9 +58,15 @@ function titleSVG(name) {
 export function openGarage() {
   const d = $('garage');
   if (d.open) return;
-  for (const img of d.querySelectorAll('img[data-src]')) {
-    img.src = img.dataset.src;
-    img.removeAttribute('data-src');
+  // Create the images only on first use. There are no empty image elements
+  // in the document while the garage is still closed.
+  for (const card of d.querySelectorAll('button[data-car]')) {
+    if (card.querySelector('img')) continue;
+    const image = new Image(720, 295);
+    image.alt = '';
+    image.decoding = 'async';
+    image.src = './fleet/thumbs/' + card.dataset.car + '.webp';
+    card.querySelector('.card-title').before(image);
   }
   d.showModal();
   const active = d.querySelector('[aria-pressed="true"]') || d.querySelector('.garage-card');
@@ -82,10 +88,7 @@ export function setupGarage(select, step, open) {
       car.make +
       '</span><span class="active-car">' +
       icon('tick') +
-      '</span></span><img alt="" decoding="async" width="720" height="295" data-src="./fleet/thumbs/' +
-      car.id +
-      '.webp">' +
-      '<span class="card-title">' +
+      '</span></span><span class="card-title">' +
       titleSVG(car.name) +
       '<span class="card-race">#' +
       car.number +
