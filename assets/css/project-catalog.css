@@ -1,0 +1,123 @@
+/* Loaded only on the four project directories. */
+.project-shell main .page-head { padding: 18px 0; }
+.playground-page .collection-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#f3f6f9b8, #f3f6f936 60%);
+}
+.catalog-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.catalog-title h1 {
+  margin: 0 auto 0 0;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.2;
+}
+.catalog-details, .playground-notes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 24px;
+  background: #ffffffe0;
+  border: 1px solid #788c9780;
+  font-size: 13px;
+  letter-spacing: normal;
+  color: #19354b;
+  cursor: pointer;
+}
+.catalog-details { min-height: 44px; }
+.catalog-details input { margin: 0; accent-color: #19354b; }
+.pond-index .catalog-details { background: var(--surface); color: var(--text); border-color: var(--line); }
+.pond-index .catalog-details input { accent-color: var(--accent); }
+.playground-heading > p, .index-heading > p:last-child { font-size: 14px; margin: 6px 0 0; }
+.playground-notes { margin-top: 10px; }
+#planetary-models { scroll-margin-top: calc(var(--ui-header-space, 90px) + 12px); }
+
+.play-grid, .pond-index .index-main {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 0 28px;
+}
+.pond-index .index-main {
+  --max: 1120px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pond-index .experiment-card + .experiment-card { margin-top: 0; }
+.experiment-card { display: flex; flex-direction: column; min-width: 0; border-radius: 10px; }
+.experiment-art {
+  aspect-ratio: 1.9;
+  min-height: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}
+.index-footnote { grid-column: 1 / -1; margin: 0; }
+.play-number { bottom: 8px; right: 8px; padding: 1px 7px; }
+.play-copy, .experiment-copy { flex: 1; padding: 12px 15px 14px; }
+.play-kicker, .card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  font-size: 11px;
+  letter-spacing: .02em;
+  line-height: 1.4;
+  margin: 0 0 5px;
+}
+.play-kicker { color: #465c6c; }
+.card-meta { color: #b0b6bf; }
+.card-meta > :first-child { color: var(--accent); }
+.play-kicker time, .card-meta time {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  letter-spacing: 0;
+}
+.play-kicker span:last-child, .live-badge { flex-basis: 100%; }
+.play-copy h2, .experiment-copy h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.play-copy .play-description, .experiment-copy > p { margin: 8px 0 14px; line-height: 1.6; }
+.play-foot { padding-top: 8px; gap: 6px; }
+.play-arrow { font-size: 18px; }
+.card-tags { margin: 0 0 6px; }
+
+/* Preserve full descriptions and controls for readers who want them. */
+main:not(:has(.catalog-details input:checked)) :is(
+  .playground-heading > p, .playground-notes:not(:has(a)), .index-heading > p:last-child,
+  .play-description, .play-foot, .play-kicker span:last-child,
+  .experiment-copy > p, .card-tags, .live-badge, .enter-lab
+) { display: none; }
+
+@media (max-width: 940px) {
+  .play-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .play-grid, .pond-index .index-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .project-shell main .page-head { padding: 12px 0; }
+  .playground-heading .eyebrow, .index-heading .eyebrow { display: none; }
+  .catalog-title { gap: 6px; }
+  .catalog-details, .pick-button, .playground-notes a { font-size: 12px; padding: 6px 10px; }
+  .playground-notes { gap: 6px; }
+  .play-copy, .experiment-copy { padding: 9px 10px 11px; }
+  .play-copy h2, .experiment-copy h2 { font-size: 15px; }
+  .play-kicker, .card-meta { font-size: 10px; letter-spacing: 0; }
+  .play-number { bottom: 4px; right: 4px; font-size: 9px; }
+}
+@media (max-width: 460px) {
+  .catalog-title h1 { font-size: 24px; }
+  .play-grid, .pond-index .index-main { gap: 9px; }
+  html:lang(en) .play-kicker time { flex-basis: 100%; }
+  .catalog-title .pick-button, .catalog-details { padding-inline: 8px; }
+  .experiment-copy > p, .play-copy .play-description { font-size: 13px; }
+}

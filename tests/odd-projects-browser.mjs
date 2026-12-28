@@ -15,6 +15,7 @@ const viewports = [
 ];
 const pages = [
   { name: 'projects', path: '/projects.html', links: ['/projects/games/', '/projects/toys/', '/projects/ai/'], interact: switchDirectoryLanguage },
+  { name: 'pond', path: '/projects/pond/', interact: switchDirectoryLanguage },
   { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/'], interact: switchDirectoryLanguage },
   { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor', 'fog-letter', 'from-shenzhen'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
   { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions', 'planetary-engine', 'elevator-cabin', 'gabon-terminal', 'navigator', 'ark', 'counterweight'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
@@ -363,6 +364,27 @@ async function checkParentNavigation(browser, viewport) {
 
 async function switchDirectoryLanguage(page) {
   const originalViewport = page.viewportSize();
+  const cards = page.locator('main a.play-card, main a.experiment-card');
+  if (await cards.count()) {
+    const entries = await cards.evaluateAll(links => links.map(link => ({
+      published: Date.parse(link.querySelector('time').dateTime),
+      visible: link.getBoundingClientRect().bottom <= innerHeight,
+    })));
+    for (const [i, entry] of entries.entries()) {
+      assert.ok(Number.isFinite(entry.published), 'Each project has a publication time');
+      if (i) assert.ok(entries[i - 1].published >= entry.published, 'Newest projects come first');
+    }
+    const minimum = originalViewport.width >= 1000 ? 6 : 4;
+    assert.ok(entries.filter(row => row.visible).length >= Math.min(minimum, entries.length),
+      'The first screen fits multiple rows of projects');
+    const details = page.locator('.catalog-details input');
+    const descriptions = cards.locator('.play-description:visible, .experiment-copy > p:visible');
+    assert.equal(await descriptions.count(), 0);
+    await details.check();
+    assert.equal(await descriptions.count(), entries.length);
+    await checkLayout(page);
+    await details.uncheck();
+  }
   const chineseHeading = await page.locator('h1').innerText();
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
   await page.locator('.lang-switch').click();

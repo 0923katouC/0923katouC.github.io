@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-catalog.css?v=1">
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
@@ -38,50 +39,55 @@
   <main id="main">
     <div class="container page-head project-heading">
 
-      <div class="index-heading"><p class="eyebrow">A PERSONAL SIMULATION LAB</p><h1 data-zh="池沼仿真" data-en="Pond Simulations">池沼仿真</h1><p data-zh="把好奇心写成可以动手的实验。" data-en="Curiosity, made interactive.">把好奇心写成可以动手的实验。</p></div>
+      <div class="index-heading">
+        <p class="eyebrow">A PERSONAL SIMULATION LAB</p>
+        <div class="catalog-title">
+          <h1 data-zh="池沼仿真" data-en="Pond Simulations">池沼仿真</h1>
+          <label class="catalog-details"><input type="checkbox"><span data-zh="显示简介" data-en="Show details">显示简介</span></label>
+        </div>
+        <p data-zh="把好奇心写成可以动手的实验。" data-en="Curiosity, made interactive.">把好奇心写成可以动手的实验。</p>
+      </div>
     </div>
-    <div class="project-content index-main">
-    <a class="experiment-card" href="/projects/pond/black-hole.html">
-      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/assets/images/pond-black-hole-fallback.jpg?v=20261106-thin-rim1" width="896" height="538" alt="" decoding="async"><span class="art-coordinate">r / GMc⁻²</span><span class="art-caption">KERR SPACETIME</span></div>
-      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 001</span><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="黑洞 · 吸积盘" data-en="Black hole · Accretion disk">黑洞 · 吸积盘</h2><p data-zh="沿光的路径，看看时空如何弯曲。调节黑洞自旋、盘的倾角与吸积率，追踪一圈气体的命运。" data-en="Follow light through curved spacetime. Change spin, inclination and accretion rate, then follow the evolution of a ring of gas.">沿光的路径，看看时空如何弯曲。调节黑洞自旋、盘的倾角与吸积率，追踪一圈气体的命运。</p><div class="card-tags"><span>KERR GEODESICS</span><span>α DISK</span><span>WEBGL 2</span></div><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
-    </a>
-    <a class="experiment-card" href="/projects/pond/orbits/">
-      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/projects/pond/orbits/cover.svg" width="960" height="640" alt="" decoding="async"><span class="art-coordinate">E / L · GM = 1</span><span class="art-caption">THE ORBIT ATLAS</span></div>
-      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 002</span><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="轨道图谱" data-en="The orbit atlas">轨道图谱</h2><p data-zh="一个引力中心，两枚守恒量。在 E–L 图上选点，看圆、椭圆与逃逸轨道如何变化，收集属于你的轨道族。" data-en="One gravitational center, two conserved quantities. Choose E and L, explore bound and escaping orbits, and collect a family of trajectories.">一个引力中心，两枚守恒量。在 E–L 图上选点，看圆、椭圆与逃逸轨道如何变化，收集属于你的轨道族。</p><div class="card-tags"><span>KEPLER ORBITS</span><span>E–L SPACE</span><span>PHASE PORTRAITS</span></div><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
-    </a>
-    <a class="experiment-card" href="/projects/pond/kepler-binary/">
-      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/projects/pond/kepler-binary/cover.svg" width="960" height="640" alt="" loading="lazy" decoding="async"><span class="art-coordinate">q / a / e · p(r) / ρ(r)</span><span class="art-caption">KEPLER BINARY ENSEMBLE</span></div>
-      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 003</span><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="双星 · 概率球壳" data-en="Binary stars · Probability shells">双星 · 概率球壳</h2><p data-zh="从时间加权的开普勒轨道，到朝向平均后的三维概率球壳。调节质量比、半长轴与偏心率，旋转半透明点云，对照径向概率与体密度。" data-en="From time-weighted Kepler orbits to an orientation-averaged probability shell. Adjust mass ratio, size and eccentricity, rotate a translucent density-colored cloud, and compare radial and volume probability densities.">从时间加权的开普勒轨道，到朝向平均后的三维概率球壳。调节质量比、半长轴与偏心率，旋转半透明点云，对照径向概率与体密度。</p><div class="card-tags"><span>KEPLER BINARY</span><span>3D PROBABILITY</span><span data-zh="中文界面" data-en="CHINESE UI">中文界面</span></div><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
-    </a>
-    <a class="experiment-card" href="/projects/pond/binary-waves/">
-      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/projects/pond/binary-waves/cover.webp?v=3d1" width="960" height="640" alt="" loading="lazy" decoding="async"><span class="art-caption">BINARY BLACK HOLE WAVES</span></div>
-      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 004</span><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="双黑洞引力波" data-en="Binary black hole waves">双黑洞引力波</h2><p data-zh="沿角动量轴正视双星，再转到侧面，对照三维引力波场、轨道投影和两种偏振。可调偏心率和质量比，轨道积分到 3.5 阶后牛顿近似。" data-en="Tilt from face-on to edge-on to compare the three-dimensional wave field, projected orbit and both polarizations. Adjust eccentricity and mass ratio in an inspiral evolved to post-Newtonian order 3.5.">沿角动量轴正视双星，再转到侧面，对照三维引力波场、轨道投影和两种偏振。可调偏心率和质量比，轨道积分到 3.5 阶后牛顿近似。</p><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
+    <div class="container project-content index-main">
+    <a class="experiment-card" href="/projects/pond/wind-tunnel/">
+      <div class="experiment-art" aria-hidden="true">
+        <img class="experiment-preview" src="/projects/pond/wind-tunnel/cover.webp" width="1440" height="960" alt="" decoding="async">
+      </div>
+      <div class="experiment-copy">
+        <div class="card-meta"><span>EXPERIMENT 006</span><time datetime="2026-12-27T21:28:36+08:00">2026.12.27</time><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div>
+        <h2 data-zh="赛博风洞 · F1 车库" data-en="F1 wind tunnel">赛博风洞 · F1 车库</h2>
+        <p data-zh="从法拉利 F2005 到 SF-26，切换七款赛车，观察气流如何绕过前翼、车轮和侧箱。也可以拖入自己的模型。" data-en="Compare seven Formula 1 cars from 2005 to 2026. Trace smoke past the front wing, wheels and sidepods, or bring your own 3D model.">从法拉利 F2005 到 SF-26，切换七款赛车，观察气流如何绕过前翼、车轮和侧箱。也可以拖入自己的模型。</p>
+        <div class="card-tags"><span data-zh="7 款赛车" data-en="7 CARS">7 款赛车</span><span>GLB / OBJ / STL</span><span data-zh="中文界面" data-en="CHINESE UI">中文界面</span></div>
+        <span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span>
+      </div>
     </a>
     <a class="experiment-card" href="/projects/pond/space-elevator/">
       <div class="experiment-art" aria-hidden="true">
         <img class="experiment-preview" src="/projects/pond/space-elevator/cover.webp" width="1440" height="810" alt="" loading="lazy" decoding="async">
-        <span class="art-caption">GABON TO ARK</span>
       </div>
       <div class="experiment-copy">
-        <div class="card-meta"><span>EXPERIMENT 005</span><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div>
+        <div class="card-meta"><span>EXPERIMENT 005</span><time datetime="2026-12-27T16:33:33+08:00">2026.12.27</time><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div>
         <h2 data-zh="太空电梯 · 加蓬至方舟" data-en="Space elevator · Gabon to Ark">太空电梯 · 加蓬至方舟</h2>
         <p data-zh="从加蓬海上始发站升空，沿导缆上行 35,786 公里，停靠方舟空间站。切换 11 个机位，从舱内看地球渐远，或对照曲线观察速度与过载。" data-en="Ride 35,786 km from Gabon’s offshore terminal to Ark Station. Switch among 11 cameras, watch Earth recede or follow speed and g-load on the flight plots.">从加蓬海上始发站升空，沿导缆上行 35,786 公里，停靠方舟空间站。切换 11 个机位，从舱内看地球渐远，或对照曲线观察速度与过载。</p>
         <div class="card-tags"><span>WEBGL 2</span><span data-zh="一镜到底" data-en="ONE TAKE">一镜到底</span><span data-zh="中文界面" data-en="CHINESE UI">中文界面</span></div>
         <span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span>
       </div>
     </a>
-    <a class="experiment-card" href="/projects/pond/wind-tunnel/">
-      <div class="experiment-art" aria-hidden="true">
-        <img class="experiment-preview" src="/projects/pond/wind-tunnel/cover.webp" width="1440" height="960" alt="" loading="lazy" decoding="async">
-        <span class="art-caption">AEROLAB / 2005 — 2026</span>
-      </div>
-      <div class="experiment-copy">
-        <div class="card-meta"><span>EXPERIMENT 006</span><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div>
-        <h2 data-zh="赛博风洞 · F1 车库" data-en="F1 wind tunnel">赛博风洞 · F1 车库</h2>
-        <p data-zh="从法拉利 F2005 到 SF-26，切换七款赛车，观察气流如何绕过前翼、车轮和侧箱。也可以拖入自己的模型。" data-en="Compare seven Formula 1 cars from 2005 to 2026. Trace smoke past the front wing, wheels and sidepods, or bring your own 3D model.">从法拉利 F2005 到 SF-26，切换七款赛车，观察气流如何绕过前翼、车轮和侧箱。也可以拖入自己的模型。</p>
-        <div class="card-tags"><span data-zh="7 款赛车" data-en="7 CARS">7 款赛车</span><span>GLB / OBJ / STL</span><span data-zh="中文界面" data-en="CHINESE UI">中文界面</span></div>
-        <span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span>
-      </div>
+    <a class="experiment-card" href="/projects/pond/binary-waves/">
+      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/projects/pond/binary-waves/cover.webp?v=3d1" width="960" height="640" alt="" loading="lazy" decoding="async"></div>
+      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 004</span><time datetime="2026-11-05T23:40:15+08:00">2026.11.05</time><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="双黑洞引力波" data-en="Binary black hole waves">双黑洞引力波</h2><p data-zh="沿角动量轴正视双星，再转到侧面，对照三维引力波场、轨道投影和两种偏振。可调偏心率和质量比，轨道积分到 3.5 阶后牛顿近似。" data-en="Tilt from face-on to edge-on to compare the three-dimensional wave field, projected orbit and both polarizations. Adjust eccentricity and mass ratio in an inspiral evolved to post-Newtonian order 3.5.">沿角动量轴正视双星，再转到侧面，对照三维引力波场、轨道投影和两种偏振。可调偏心率和质量比，轨道积分到 3.5 阶后牛顿近似。</p><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
+    </a>
+    <a class="experiment-card" href="/projects/pond/kepler-binary/">
+      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/projects/pond/kepler-binary/cover.svg" width="960" height="640" alt="" loading="lazy" decoding="async"></div>
+      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 003</span><time datetime="2026-10-30T22:47:51+08:00">2026.10.30</time><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="双星 · 概率球壳" data-en="Binary stars · Probability shells">双星 · 概率球壳</h2><p data-zh="从时间加权的开普勒轨道，到朝向平均后的三维概率球壳。调节质量比、半长轴与偏心率，旋转半透明点云，对照径向概率与体密度。" data-en="From time-weighted Kepler orbits to an orientation-averaged probability shell. Adjust mass ratio, size and eccentricity, rotate a translucent density-colored cloud, and compare radial and volume probability densities.">从时间加权的开普勒轨道，到朝向平均后的三维概率球壳。调节质量比、半长轴与偏心率，旋转半透明点云，对照径向概率与体密度。</p><div class="card-tags"><span>KEPLER BINARY</span><span>3D PROBABILITY</span><span data-zh="中文界面" data-en="CHINESE UI">中文界面</span></div><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
+    </a>
+    <a class="experiment-card" href="/projects/pond/orbits/">
+      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/projects/pond/orbits/cover.svg" width="960" height="640" alt="" loading="lazy" decoding="async"></div>
+      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 002</span><time datetime="2026-10-29T02:20:15+08:00">2026.10.29</time><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="轨道图谱" data-en="The orbit atlas">轨道图谱</h2><p data-zh="一个引力中心，两枚守恒量。在 E–L 图上选点，看圆、椭圆与逃逸轨道如何变化，收集属于你的轨道族。" data-en="One gravitational center, two conserved quantities. Choose E and L, explore bound and escaping orbits, and collect a family of trajectories.">一个引力中心，两枚守恒量。在 E–L 图上选点，看圆、椭圆与逃逸轨道如何变化，收集属于你的轨道族。</p><div class="card-tags"><span>KEPLER ORBITS</span><span>E–L SPACE</span><span>PHASE PORTRAITS</span></div><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
+    </a>
+    <a class="experiment-card" href="/projects/pond/black-hole.html">
+      <div class="experiment-art" aria-hidden="true"><img class="experiment-preview" src="/assets/images/pond-black-hole-fallback.jpg?v=20261106-thin-rim1" width="896" height="538" alt="" loading="lazy" decoding="async"></div>
+      <div class="experiment-copy"><div class="card-meta"><span>EXPERIMENT 001</span><time datetime="2026-10-24T00:57:41+08:00">2026.10.24</time><span class="live-badge" data-zh="可交互" data-en="INTERACTIVE">可交互</span></div><h2 data-zh="黑洞 · 吸积盘" data-en="Black hole · Accretion disk">黑洞 · 吸积盘</h2><p data-zh="沿光的路径，看看时空如何弯曲。调节黑洞自旋、盘的倾角与吸积率，追踪一圈气体的命运。" data-en="Follow light through curved spacetime. Change spin, inclination and accretion rate, then follow the evolution of a ring of gas.">沿光的路径，看看时空如何弯曲。调节黑洞自旋、盘的倾角与吸积率，追踪一圈气体的命运。</p><div class="card-tags"><span>KERR GEODESICS</span><span>α DISK</span><span>WEBGL 2</span></div><span class="enter-lab" data-zh="进入实验 ↗" data-en="Enter experiment ↗">进入实验 ↗</span></div>
     </a>
     <p class="index-footnote" data-zh="数值模型有边界，好奇心没有。每个实验都公开方法与近似。" data-en="Every numerical model has limits. Each experiment documents its methods and approximations.">数值模型有边界，好奇心没有。每个实验都公开方法与近似。</p>
     </div>

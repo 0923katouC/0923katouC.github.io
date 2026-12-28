@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
   <link rel="stylesheet" href="/assets/css/playground.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-catalog.css?v=1">
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/playground.js?v=20261213-ui1" defer></script>
 </head>
@@ -44,66 +45,70 @@
     <section class="container page-head compact-head playground-heading">
 
       <span class="eyebrow" data-zh="来玩一会儿" data-en="CMC / AFTER HOURS">来玩一会儿</span>
-      <div class="playground-title-row"><h1  data-zh="游戏" data-en="Games">游戏</h1><button class="pick-button" id="pick-something" type="button" hidden><span  data-zh="替我挑一个 ↗" data-en="Pick one for me ↗">替我挑一个 ↗</span></button></div>
+      <div class="playground-title-row catalog-title">
+        <h1 data-zh="游戏" data-en="Games">游戏</h1>
+        <label class="catalog-details"><input type="checkbox"><span data-zh="显示简介" data-en="Show details">显示简介</span></label>
+        <button class="pick-button" id="pick-something" type="button" hidden><span  data-zh="替我挑一个 ↗" data-en="Pick one for me ↗">替我挑一个 ↗</span></button>
+      </div>
       <p  data-zh="不用准备，不赶时间。今晚总有一条回家的路，或一个值得拆开的谜。" data-en="No preparation, no rush. A route home, a puzzle to untangle, or a reset button to outsmart.">不用准备，不赶时间。今晚总有一条回家的路，或一个值得拆开的谜。</p>
       <div class="playground-notes"><span  data-zh="不用登录" data-en="NO SIGN-IN">不用登录</span><span  data-zh="没有广告" data-en="NO ADS">没有广告</span><span  data-zh="手机也能玩" data-en="PHONE FRIENDLY">手机也能玩</span></div>
     </section>
     <section class="container play-grid" aria-label="Games">
-      <a class="play-card" href="/projects/games/rain-reel/" data-play-card>
-        <div class="play-cover play-cover--rain-reel"><img src="/projects/games/rain-reel/scene.svg" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">01</span></div>
-        <div class="play-copy"><div class="play-kicker"><span  data-zh="侦探短篇" data-en="DETECTIVE STORY">侦探短篇</span><span  data-zh="10–15 分钟" data-en="10–15 min">10–15 分钟</span></div>
-          <h2  data-zh="雨夜最后一卷" data-en="Rain Night, Last Reel">雨夜最后一卷</h2>
-          <p class="play-description" data-zh="雨把四个人留在旧旅馆，一卷胶片却消失了。搜查、问话，把结尾找回来。" data-en="Four people remain in an old hotel, but a film reel has vanished. Follow the evidence and find the ending.">雨把四个人留在旧旅馆，一卷胶片却消失了。搜查、问话，把结尾找回来。</p>
-          <div class="play-foot"><span  data-zh="12 条证据 · 自动存档" data-en="12 clues · Autosave">12 条证据 · 自动存档</span><span class="play-arrow" aria-hidden="true">↗</span></div>
-        </div>
-      </a>
-      <a class="play-card" href="/projects/games/night-train/" data-play-card>
-        <div class="play-cover play-cover--night-train"><img src="/projects/games/night-train/cover.svg" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">02</span></div>
-        <div class="play-copy"><div class="play-kicker"><span  data-zh="线路解谜" data-en="ROUTE PUZZLE">线路解谜</span><span  data-zh="随时一关" data-en="ONE STOP AT A TIME">随时一关</span></div>
-          <h2  data-zh="末班列车调度室" data-en="Last Train Dispatch">末班列车调度室</h2>
-          <p class="play-description" data-zh="旋转轨道，接上每一站。让最后一班列车把还没回家的人，送到灯亮着的地方。" data-en="Turn the tracks, connect every stop, and guide the last train to the lights of home.">旋转轨道，接上每一站。让最后一班列车把还没回家的人，送到灯亮着的地方。</p>
-          <div class="play-foot"><span  data-zh="10 条夜间线路 · 可撤销" data-en="10 night routes · Undo">10 条夜间线路 · 可撤销</span><span class="play-arrow" aria-hidden="true">↗</span></div>
-        </div>
-      </a>
-      <a class="play-card" href="/projects/games/quota-arcade/" data-play-card>
-        <div class="play-cover play-cover--quota-arcade"><img src="/projects/games/quota-arcade/cover.svg" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">03</span></div>
-        <div class="play-copy"><div class="play-kicker"><span  data-zh="回合策略" data-en="TURN-BASED STRATEGY">回合策略</span><span  data-zh="一局约 5 分钟" data-en="ABOUT 5 MIN">一局约 5 分钟</span></div>
-          <h2  data-zh="额度保卫战" data-en="The Reset Button Strikes Back">额度保卫战</h2>
-          <p class="play-description" data-zh="你努力花额度，神秘按钮努力补满。安排任务、躲过重置，把进度条稳在舒服的位置。" data-en="You spend. The mysterious button refills. Plan your tasks and outsmart the next reset.">你努力花额度，神秘按钮努力补满。安排任务、躲过重置，把进度条稳在舒服的位置。</p>
-          <div class="play-foot"><span  data-zh="三档难度 · 纯属虚构" data-en="3 difficulties · Fictional quota">三档难度 · 纯属虚构</span><span class="play-arrow" aria-hidden="true">↗</span></div>
-        </div>
-      </a>
-      <a class="play-card" href="/projects/games/rooftop-reunion/" data-play-card>
-        <div class="play-cover"><img src="/projects/games/rooftop-reunion/cover.png" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="play-number">04</span></div>
-        <div class="play-copy"><div class="play-kicker"><span data-zh="三维场景探索" data-en="3D SCENE EXPLORATION">三维场景探索</span><span data-zh="空间初稿" data-en="FIRST BLOCKOUT">空间初稿</span></div>
-          <h2 data-zh="天台再见" data-en="Rooftop Reunion">天台再见</h2>
-          <p class="play-description" data-zh="在千禧年商场的楼顶，找到一家还亮着灯的私人影吧。转动视角，走近秋千、下凹平台和最后一场电影。" data-en="Above a retro-futurist mall, a private cinema keeps its lights on. Explore the swing, sunken terrace and one last screening.">在千禧年商场的楼顶，找到一家还亮着灯的私人影吧。转动视角，走近秋千、下凹平台和最后一场电影。</p>
-          <div class="play-foot"><span data-zh="可旋转 · 傍晚与夜景 · 影院剖看" data-en="Orbit · Dusk & night · Cinema cutaway">可旋转 · 傍晚与夜景 · 影院剖看</span><span class="play-arrow" aria-hidden="true">↗</span></div>
-        </div>
-      </a>
-      <a class="play-card" href="/projects/games/fog-harbor/" data-play-card>
-        <div class="play-cover"><img src="/projects/games/fog-harbor/cover.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"><span class="play-number">05</span></div>
-        <div class="play-copy"><div class="play-kicker"><span data-zh="灯塔逻辑谜题" data-en="LIGHTHOUSE LOGIC">灯塔逻辑谜题</span><span data-zh="随时一关" data-en="ONE CHART AT A TIME">随时一关</span></div>
-          <h2 data-zh="雾港点灯" data-en="Fog Harbor Lights">雾港点灯</h2>
-          <p class="play-description" data-zh="雾起了。在礁石之间安放灯塔，让每一格海面都能看见光。礁石上的数字会指路。" data-en="Fog rolls in. Read the numbers on the reefs and place lighthouses until every square of sea can see a light.">雾起了。在礁石之间安放灯塔，让每一格海面都能看见光。礁石上的数字会指路。</p>
-          <div class="play-foot"><span data-zh="8 张海图 · 逐步提示 · 自动存档" data-en="8 charts · Step-by-step hints · Autosave">8 张海图 · 逐步提示 · 自动存档</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+      <a class="play-card" href="/projects/games/from-shenzhen/" data-play-card>
+        <div class="play-cover"><img src="/projects/games/from-shenzhen/cover.webp?v=5" alt="" width="1200" height="630" decoding="async"><span class="play-number">07</span></div>
+        <div class="play-copy">
+          <div class="play-kicker"><span data-zh="第一人称探索" data-en="FIRST-PERSON EXPLORATION">第一人称探索</span><time datetime="2026-12-26T23:31:50+08:00">2026.12.26</time><span data-zh="七层深界" data-en="SEVEN LAYERS · IN CHINESE">七层深界</span></div>
+          <h2 data-zh="来自深圳" data-en="Made in Shenzhen">来自深圳</h2>
+          <p class="play-description" data-zh="从民治的握手楼出发，进站坐地铁，或自己开车下山。走上倒悬的白石洲，在岗厦看树海，潜入深圳湾底。" data-en="Explore seven districts on foot. Ride the metro or drive along the cliff from the streets of Minzhi to a suspended village, a forest canopy and an underwater city.">从民治的握手楼出发，进站坐地铁，或自己开车下山。走上倒悬的白石洲，在岗厦看树海，潜入深圳湾底。</p>
+          <div class="play-foot"><span data-zh="WASD 移动 · 鼠标环顾 · 支持触屏" data-en="WASD · Mouse look · Touch controls">WASD 移动 · 鼠标环顾 · 支持触屏</span><span class="play-arrow" aria-hidden="true">↗</span></div>
         </div>
       </a>
       <a class="play-card" href="/projects/games/fog-letter/" data-play-card>
         <div class="play-cover"><img src="/projects/games/fog-letter/art/shelf.webp?v=3" alt="" width="960" height="540" loading="lazy" decoding="async"><span class="play-number">06</span></div>
-        <div class="play-copy"><div class="play-kicker"><span data-zh="恋爱推理视觉小说" data-en="ROMANTIC MYSTERY · IN CHINESE">恋爱推理视觉小说</span><span data-zh="单线约 15 分钟" data-en="~15 MIN PER ROUTE">单线约 15 分钟</span></div>
+        <div class="play-copy"><div class="play-kicker"><span data-zh="恋爱推理视觉小说" data-en="ROMANTIC MYSTERY · IN CHINESE">恋爱推理视觉小说</span><time datetime="2026-12-19T17:16:22+08:00">2026.12.19</time><span data-zh="单线约 15 分钟" data-en="~15 MIN PER ROUTE">单线约 15 分钟</span></div>
           <h2 data-zh="雾港来信" data-en="Letters from the Mist">雾港来信</h2>
           <p class="play-description" data-zh="停航七年的渡轮，昨夜卖出一张明天的船票。票背是你的字。今晚，你想和谁去找那艘船？" data-en="Seven years after the last ferry sailed, a ticket for tomorrow appears in your handwriting. Who will you take along to find the ship?">停航七年的渡轮，昨夜卖出一张明天的船票。票背是你的字。今晚，你想和谁去找那艘船？</p>
           <div class="play-foot"><span data-zh="3 条路线 · 6 个结局 · 自动存档" data-en="3 routes · 6 endings · Autosave">3 条路线 · 6 个结局 · 自动存档</span><span class="play-arrow" aria-hidden="true">↗</span></div>
         </div>
       </a>
-      <a class="play-card" href="/projects/games/from-shenzhen/" data-play-card>
-        <div class="play-cover"><img src="/projects/games/from-shenzhen/cover.webp?v=5" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">07</span></div>
-        <div class="play-copy">
-          <div class="play-kicker"><span data-zh="第一人称探索" data-en="FIRST-PERSON EXPLORATION">第一人称探索</span><span data-zh="七层深界" data-en="SEVEN LAYERS · IN CHINESE">七层深界</span></div>
-          <h2 data-zh="来自深圳" data-en="Made in Shenzhen">来自深圳</h2>
-          <p class="play-description" data-zh="从民治的握手楼出发，进站坐地铁，或自己开车下山。走上倒悬的白石洲，在岗厦看树海，潜入深圳湾底。" data-en="Explore seven districts on foot. Ride the metro or drive along the cliff from the streets of Minzhi to a suspended village, a forest canopy and an underwater city.">从民治的握手楼出发，进站坐地铁，或自己开车下山。走上倒悬的白石洲，在岗厦看树海，潜入深圳湾底。</p>
-          <div class="play-foot"><span data-zh="WASD 移动 · 鼠标环顾 · 支持触屏" data-en="WASD · Mouse look · Touch controls">WASD 移动 · 鼠标环顾 · 支持触屏</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+      <a class="play-card" href="/projects/games/fog-harbor/" data-play-card>
+        <div class="play-cover"><img src="/projects/games/fog-harbor/cover.webp" alt="" width="1200" height="600" loading="lazy" decoding="async"><span class="play-number">05</span></div>
+        <div class="play-copy"><div class="play-kicker"><span data-zh="灯塔逻辑谜题" data-en="LIGHTHOUSE LOGIC">灯塔逻辑谜题</span><time datetime="2026-12-03T00:03:19+08:00">2026.12.03</time><span data-zh="随时一关" data-en="ONE CHART AT A TIME">随时一关</span></div>
+          <h2 data-zh="雾港点灯" data-en="Fog Harbor Lights">雾港点灯</h2>
+          <p class="play-description" data-zh="雾起了。在礁石之间安放灯塔，让每一格海面都能看见光。礁石上的数字会指路。" data-en="Fog rolls in. Read the numbers on the reefs and place lighthouses until every square of sea can see a light.">雾起了。在礁石之间安放灯塔，让每一格海面都能看见光。礁石上的数字会指路。</p>
+          <div class="play-foot"><span data-zh="8 张海图 · 逐步提示 · 自动存档" data-en="8 charts · Step-by-step hints · Autosave">8 张海图 · 逐步提示 · 自动存档</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+        </div>
+      </a>
+      <a class="play-card" href="/projects/games/rooftop-reunion/" data-play-card>
+        <div class="play-cover"><img src="/projects/games/rooftop-reunion/cover.png" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="play-number">04</span></div>
+        <div class="play-copy"><div class="play-kicker"><span data-zh="三维场景探索" data-en="3D SCENE EXPLORATION">三维场景探索</span><time datetime="2026-11-07T18:08:43+08:00">2026.11.07</time><span data-zh="空间初稿" data-en="FIRST BLOCKOUT">空间初稿</span></div>
+          <h2 data-zh="天台再见" data-en="Rooftop Reunion">天台再见</h2>
+          <p class="play-description" data-zh="在千禧年商场的楼顶，找到一家还亮着灯的私人影吧。转动视角，走近秋千、下凹平台和最后一场电影。" data-en="Above a retro-futurist mall, a private cinema keeps its lights on. Explore the swing, sunken terrace and one last screening.">在千禧年商场的楼顶，找到一家还亮着灯的私人影吧。转动视角，走近秋千、下凹平台和最后一场电影。</p>
+          <div class="play-foot"><span data-zh="可旋转 · 傍晚与夜景 · 影院剖看" data-en="Orbit · Dusk & night · Cinema cutaway">可旋转 · 傍晚与夜景 · 影院剖看</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+        </div>
+      </a>
+      <a class="play-card" href="/projects/games/quota-arcade/" data-play-card>
+        <div class="play-cover play-cover--quota-arcade"><img src="/projects/games/quota-arcade/cover.svg" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">03</span></div>
+        <div class="play-copy"><div class="play-kicker"><span  data-zh="回合策略" data-en="TURN-BASED STRATEGY">回合策略</span><time datetime="2026-10-29T01:25:51+08:00">2026.10.29</time><span  data-zh="一局约 5 分钟" data-en="ABOUT 5 MIN">一局约 5 分钟</span></div>
+          <h2  data-zh="额度保卫战" data-en="The Reset Button Strikes Back">额度保卫战</h2>
+          <p class="play-description" data-zh="你努力花额度，神秘按钮努力补满。安排任务、躲过重置，把进度条稳在舒服的位置。" data-en="You spend. The mysterious button refills. Plan your tasks and outsmart the next reset.">你努力花额度，神秘按钮努力补满。安排任务、躲过重置，把进度条稳在舒服的位置。</p>
+          <div class="play-foot"><span  data-zh="三档难度 · 纯属虚构" data-en="3 difficulties · Fictional quota">三档难度 · 纯属虚构</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+        </div>
+      </a>
+      <a class="play-card" href="/projects/games/night-train/" data-play-card>
+        <div class="play-cover play-cover--night-train"><img src="/projects/games/night-train/cover.svg" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">02</span></div>
+        <div class="play-copy"><div class="play-kicker"><span  data-zh="线路解谜" data-en="ROUTE PUZZLE">线路解谜</span><time datetime="2026-10-29T01:25:51+08:00">2026.10.29</time><span  data-zh="随时一关" data-en="ONE STOP AT A TIME">随时一关</span></div>
+          <h2  data-zh="末班列车调度室" data-en="Last Train Dispatch">末班列车调度室</h2>
+          <p class="play-description" data-zh="旋转轨道，接上每一站。让最后一班列车把还没回家的人，送到灯亮着的地方。" data-en="Turn the tracks, connect every stop, and guide the last train to the lights of home.">旋转轨道，接上每一站。让最后一班列车把还没回家的人，送到灯亮着的地方。</p>
+          <div class="play-foot"><span  data-zh="10 条夜间线路 · 可撤销" data-en="10 night routes · Undo">10 条夜间线路 · 可撤销</span><span class="play-arrow" aria-hidden="true">↗</span></div>
+        </div>
+      </a>
+      <a class="play-card" href="/projects/games/rain-reel/" data-play-card>
+        <div class="play-cover play-cover--rain-reel"><img src="/projects/games/rain-reel/scene.svg" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="play-number">01</span></div>
+        <div class="play-copy"><div class="play-kicker"><span  data-zh="侦探短篇" data-en="DETECTIVE STORY">侦探短篇</span><time datetime="2026-10-29T00:55:46+08:00">2026.10.29</time><span  data-zh="10–15 分钟" data-en="10–15 min">10–15 分钟</span></div>
+          <h2  data-zh="雨夜最后一卷" data-en="Rain Night, Last Reel">雨夜最后一卷</h2>
+          <p class="play-description" data-zh="雨把四个人留在旧旅馆，一卷胶片却消失了。搜查、问话，把结尾找回来。" data-en="Four people remain in an old hotel, but a film reel has vanished. Follow the evidence and find the ending.">雨把四个人留在旧旅馆，一卷胶片却消失了。搜查、问话，把结尾找回来。</p>
+          <div class="play-foot"><span  data-zh="12 条证据 · 自动存档" data-en="12 clues · Autosave">12 条证据 · 自动存档</span><span class="play-arrow" aria-hidden="true">↗</span></div>
         </div>
       </a>
     </section>
