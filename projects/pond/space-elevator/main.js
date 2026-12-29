@@ -1,6 +1,6 @@
 import { compact } from './resources.js?v=20261229';
 import * as THREE from './three.mjs';
-import { assembly } from './stage.js?v=20261229';
+import { assembly } from './stage.js?v=20261229b';
 import {
   state,
   clamp,
@@ -19,7 +19,7 @@ import {
   T,
   SHOW,
 } from './flight.mjs?v=20261229';
-import { initialOrbit, track, views } from './camera.js?v=20261229';
+import { initialOrbit, track, views } from './camera.js?v=20261229b';
 import { engineSound } from './audio.mjs?v=20261229';
 const $ = (s) => document.getElementById(s),
   all = (s) => Array.from(document.querySelectorAll(s));
@@ -289,7 +289,10 @@ export async function boot(loading, onFailure) {
     view = k;
     document.body.classList.toggle('diagram', k === 'line');
     user = initialOrbit();
-    if (freeze) user.freeze = track(s, returning);
+    if (freeze) {
+      user.freeze = track(s, returning);
+      user.freezeTime = s;
+    }
     const q = views.find((x) => x[0] === view);
     el('viewName', q[1]);
     $('follow').hidden = k === 'film';

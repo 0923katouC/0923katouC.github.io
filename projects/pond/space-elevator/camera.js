@@ -162,10 +162,11 @@ export const views = [
   ['shield', '冰盾下方', '防护翼、冰层与烧蚀'],
 ];
 export const initialOrbit = () => ({ theta: 0, phi: 0, scale: 1, panX: 0, panY: 0 });
-export function viewPose(f, id, aspect, user = initialOrbit()) {
+export function viewPose(f, id, aspect, user = initialOrbit(), viewportHeight = 760) {
   let anchor = f.alt,
     origin = V(0, 0, rackRadius(f.h));
-  let tuple = track(display(f.t), f.down);
+  const s = user.freezeTime ?? display(f.t);
+  let tuple = track(s, f.down);
   let focusShift = V(),
     fixed = false,
     near = 0.18,
@@ -235,7 +236,23 @@ export function viewPose(f, id, aspect, user = initialOrbit()) {
   if (!tuple) tuple = track(0);
   let [az, el, d, fov, x, y, bank] = tuple;
   const follow = id === 'film' || (id === 'orbit' && user.freeze);
-  const adjust = id === 'line' ? 1 : follow ? clamp(1.61 / aspect, 1, 2.88) : clamp(1.36 / aspect, 1, 2.44);
+  let adjust = id === 'line' ? 1 : follow ? clamp(1.61 / aspect, 1, 2.88) : clamp(1.36 / aspect, 1, 2.44);
+  // Keep a complete exhaust train between the navigation and instrument
+  // bands on portrait displays. Leave the wider cloud and station shots open.
+  if (follow && aspect < 1.19) {
+    const short = 1 - smooth(500, 765, viewportHeight);
+    const shot = (a, b, c, end) => smooth(a, b, s) * (1 - smooth(c, end, s));
+    const boost = f.down ? shot(150, 167, 272, 292) : shot(4.2, 5.8, 8, 10.3) + shot(13.8, 17, 64, 72);
+    const retro = shot(360, 367, 425, 443);
+    const descent = f.down ? shot(449, 458, 546, 554) : 0;
+    const portrait = (1 - smooth(0.71, 1.19, aspect)) * (boost + retro + descent);
+    const span = 2 * d * Math.tan(0.5 * fov * DEG);
+    const width = mix(87, 80, descent);
+    const height = mix(177, 140, descent * (1 - smooth(474, 492, s))) * (1 + 0.24 * short);
+    const fit = clamp(Math.max(width / aspect, height) / span, 1, adjust);
+    adjust = mix(adjust, fit, portrait);
+    y = mix(y, 0.58 * y - 0.087 - 0.128 * short, portrait);
+  }
   const tele = follow
     ? 1 + (adjust - 1) * Math.max(1 - smooth(1950, 3400, f.h), smooth(1.15, 2.28, adjust))
     : 1;

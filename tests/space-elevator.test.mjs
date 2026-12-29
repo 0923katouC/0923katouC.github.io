@@ -153,3 +153,40 @@ test('Only the Earthbound car experiences the re-entry heat pulse and deploys it
   assert.equal(drives(4080, true).frost, 1);
   assert.equal(drives(T, true).ice, 0);
 });
+
+test('Phone framing keeps the rocket, brake plumes and ablative cap above the lower controls', async () => {
+  const { viewPose, applyPose } = await import('../projects/pond/space-elevator/camera.js');
+  const { PerspectiveCamera, Vector3 } = await import('../projects/pond/space-elevator/three.mjs');
+  // CSS viewport inside the site navigation. Cover every corner, including
+  // the pair of bells nearest to the tracking camera.
+  for (const [width, height] of [
+    [320, 552],
+    [390, 757],
+    [414, 809],
+  ]) {
+    for (const [s, down, low, high] of [
+      [6.3, false, -38, 8],
+      [30, false, -55, 8],
+      [51, false, -58, 8],
+      [378, false, -14, 58],
+      [374, true, -58, 8],
+      [506, true, -22, 8],
+    ]) {
+      const f = state(screen(s).t, down);
+      const pose = viewPose(f, 'film', width / height, undefined, height);
+      const camera = new PerspectiveCamera(40, width / height, 1, 200000);
+      applyPose(camera, pose);
+      for (const x of [-22, 22])
+        for (const y of [low, high])
+          for (const z of [-15, 15]) {
+            const point = pose.origin
+              .clone()
+              .add(new Vector3(x, y, z))
+              .project(camera);
+            const margin = 0.5 * (point.y + 1) * height;
+            assert.ok(margin >= 210 && margin <= height - 94, width + ' px at ' + s + ' s');
+            assert.ok(Math.abs(point.x) < 0.95);
+          }
+    }
+  }
+});

@@ -20,7 +20,7 @@ import { cinema } from './finish.js?v=20261229';
 import { release } from './release.js?v=20261229';
 import { mechanisms } from './mechanics.js?v=20261229';
 import { buildGuides, anchorBlocks, rise } from './cables.js?v=20261229';
-import { viewPose, applyPose, initialOrbit } from './camera.js?v=20261229';
+import { viewPose, applyPose, initialOrbit } from './camera.js?v=20261229b';
 
 function lights(scene) {
   const fill = new T.HemisphereLight(0xbcdcff, 0x9eabbd, 0.44);
@@ -171,7 +171,7 @@ export async function assembly(host, report = () => {}) {
   let current;
   function frame(t = 0, id = 'film', orbit = initialOrbit(), override = null, down = false) {
     const f = state(t, down),
-      q = override || viewPose(f, id, camera.aspect, orbit),
+      q = override || viewPose(f, id, camera.aspect, orbit, host.clientHeight),
       { anchor } = q;
     const z = model(f, anchor, id);
     applyPose(camera, q);
