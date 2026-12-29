@@ -133,3 +133,10 @@ input {
 select {
   max-width: 140px;
 }
+
+@media (min-width: 510px) and (max-width: 1040px) {
+  section { display:grid; grid-template-columns:repeat(4,1fr); }
+}
+@media (max-width: 340px) {
+  section span { font-size: 12px; }
+}

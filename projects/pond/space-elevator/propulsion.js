@@ -1,7 +1,7 @@
 import * as T from './three.mjs';
 import { parts } from './car/kit.js';
-import { nacelles } from './car/pods.js?v=20261229';
-import { smooth, mix } from './flight.mjs?v=20261229';
+import { nacelles } from './car/pods.js?v=20261229c';
+import { smooth } from './flight.mjs?v=20261229c';
 
 // Two concentric surfaces per bell. A denser core gives the exhaust colour
 // against a sunlit sky. A separate additive mixing layer lights its perimeter.
@@ -16,7 +16,7 @@ const vertexShader = `
     float t = 1. - uv.y;
     float angle = uv.x * 6.2831853;
     float phase = t + .18*t*(1.-t);
-    float cell = ${CELLS}. * phase + .016*sin(12.*time + 11.*t);
+    float cell = ${CELLS}. * phase + .038*sin(12.*time + 11.*t)*sin(3.14159*t);
     float compression = .5 - .5*cos(6.2831853*cell);
     float eddy = sin(angle*5. + 19.*t - time*13.) + .5*sin(9.*angle-35.*t+time*21.);
     float pinch = 1. - (.22+.13*rocket) * compression * (1.-.63*t);
@@ -99,19 +99,21 @@ export function exhaust() {
   return (f, z) => {
     // Extend, roll on opposed journals, seat again. The bells are children of
     // the moving case, so both the mouths and the plumes reverse together.
-    const stroke = smooth(0, 0.16, z.flip) * (1 - smooth(0.84, 1, z.flip));
     for (const { motor, axle, sign } of nacelles) {
-      motor.position.x = 4.45 * stroke;
+      motor.position.x = z.extension;
       motor.rotation.x = sign * Math.PI * smooth(0.13, 0.87, z.flip);
       axle.scale.x = 0.1 + motor.position.x;
     }
     clock.value = f.t;
     power.value = z.burn;
-    rocket.value = z.boost;
-    const length = mix(f.down ? 25 : 33, 48 + 5 * smooth(20, 50, f.t), z.boost);
+    rocket.value = z.rocket;
+    // Power fixes the envelope. Short correlated pressure fluctuations give
+    // the train a moving tip even during the two constant-acceleration burns.
+    const pulse = 1 + 0.031 * Math.sin(f.t * 4.7) + 0.017 * Math.sin(f.t * 11.4);
     for (const [i, { group, bell }] of jets.entries()) {
       bell.visible = group.visible = z.burn > 0.002;
-      group.scale.y = length * (0.13 + 0.87 * z.burn) * (1 + 0.012 * Math.sin(i + f.t * 23));
+      group.scale.y = z.jetLength * (pulse + 0.016 * Math.sin(1.85 * i + f.t * 16.7));
+      group.scale.x = group.scale.z = 0.56 + 0.44 * z.burn;
     }
   };
 }

@@ -314,13 +314,21 @@ The plots and chapters link to the same instant with `#s=` in presentation
 seconds. Press H for a clean view, E for the engine pod, I for the shield,
 4 for the cabin, W for the drive or 1 for tracking.
 
-The first 60 seconds of ascent have a guide-relative acceleration of 10 g.
-The car crosses Mach 1 at 3.44 s and leaves the electromagnetic launcher
-1,000 m above the departure point at 4.52 s. The proper load includes
-local effective gravity and the force that keeps the car co-rotating.
-Engine cases extend, turn 180° and reseat before retrofire. On the separate
-descent trajectory the cooling truss unfolds below the cabin, ice grows on
-the frame and the leading surface ablates. The lighting follows a relative
+Ascent starts from rest with constant jerk. The car clears the 1,000 m
+electromagnetic launcher at 14.35 s, passes Mach 1 at 2,000 m above the
+pad at 18.08 s and reaches 10 g at 48.29 s. It holds that acceleration
+for 60 seconds. The return starts with clamp release, three discrete
+firings and a full 10 g burn from 6.2 to 66.2 s. Engine cases extend,
+turn 180° and reseat before retrofire.
+
+For fixed car mass and exhaust speed, relative jet power follows the
+magnitude of the engine's share of acceleration divided by 10 g. The
+nominal jet length scales with the square root of relative power. The
+curves and both CSV files expose power and nominal plume length.
+
+During re-entry, 24 outlets supply a continuous ice and water spray.
+The material breaks up and evaporates at the shock, feeding a swept-back
+vapour layer. The supply and evaporation effects follow a relative
 [convective heating proxy](https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56)
 with a fixed nose radius and a prescribed atmosphere. The material and
 propulsion effects are cinematic.

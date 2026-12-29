@@ -1,6 +1,34 @@
 import * as T from './three.mjs';
-import { clamp, smooth } from './flight.mjs?v=20261229';
-import { effect, seeds } from './air-effects.js';
+import { clamp, smooth, mix } from './flight.mjs?v=20261229c';
+import { effect, seeds } from './air-effects.js?v=20261229c';
+
+// The liquid cores, droplets and vapour use the same outlets and impact
+// curve in car coordinates. Flight time, not frame history, drives the flow.
+const PORTS = 24;
+const manifold = `
+  uniform vec3 nozzle;
+  uniform float time, heat, spray, evaporated, vapor;
+  const float pitch=6.28318530718/${PORTS}.;
+  vec3 rim(float a){
+    return vec3(cos(a)*nozzle.x,nozzle.y,sin(a)*nozzle.z);
+  }
+  vec3 contact(float a){
+    // Hot jets intercept the forebody of the bow shock. A cold spray travels
+    // further before dispersing. The returning gas is carried aft from here.
+    float r=.816+.016*sin(5.*a+time*3.1)+.011*cos(9.*a-time*5.);
+    float y=-21.67+14.4*(1.-sqrt(1.-r*r));
+    vec3 hot=vec3(26.7*r*cos(a),y,22.3*r*sin(a));
+    float spread=.84+.066*sin(5.*a-time*3.2)+.052*cos(9.*a+time*2.49);
+    vec3 cold=vec3(27.7*spread*cos(a),nozzle.y-4.7*spread,23.8*spread*sin(a));
+    return mix(cold,hot,evaporated);
+  }
+  vec3 stream(float a,float s){
+    vec3 p=mix(rim(a),contact(a),s);
+    p.y-=s*(1.-s)*(6.4+1.7*heat);
+    p+=vec3(-sin(a),0.,cos(a))*s*s*(.78+sin(a*4.+1.26*time));
+    return p;
+  }
+`;
 
 // All surfaces are local to the car, in metres. The heat pulse comes from the
 // trajectory. Material loss is an artistic exposure curve, not a thermal solve.
@@ -9,7 +37,10 @@ export function thermalShield(root, texture) {
     volume: { value: texture },
     time: { value: 0 },
     heat: { value: 0 },
+    nozzle: { value: new T.Vector3() },
+    prime: { value: 0 },
     spray: { value: 0 },
+    evaporated: { value: 0 },
     vapor: { value: 0 },
     frost: { value: 0 },
     wear: { value: 0 },
@@ -65,18 +96,23 @@ export function thermalShield(root, texture) {
       float edge=pow(1.-abs(dot(n,normalize(v))),2.);
       float band=textureLod(volume,p*.028,.0).r;
       float snow=textureLod(volume,p*.097,.0).r;
+      // Wet ice keeps flowing over the exposed surface between the outlets.
+      float wet=textureLod(volume,vec3(p.xz*.04, .041*time),.0).r;
+      float wash=.5+.5*sin(3.9*length(p.xz)-16.*time+6.*wet);
+      snow=mix(snow,.55*wet+.45*wash,.55*heat);
       vec2 fracture=cracks(p.xz*.29+.23*band+.082*snow);
       float vein=1.-smoothstep(.005,.024,fracture.x);
       float fill=smoothstep(0.,1.,frost);
       if(radius>fill*1.32+(band-.5)*.24 || (wear>.45 && band+.36*snow<.53*wear)) discard;
       float glint=pow(max(.0,dot(n,normalize(vec3(-.4,.18,1.)))),17.);
       float blue=clamp(.18+.53*band+.18*snow+.24*fracture.y+.48*edge,0.,1.);
-      vec3 ice=mix(vec3(.006,.088,.21),vec3(.48,1.05,1.25),blue*blue);
-      ice+=vec3(.36,.71,.83)*vein*(.58+band)+vec3(.43,.56,.62)*glint;
-      ice+=vec3(.30,.52,.58)*smoothstep(.67,.99,snow);
-      float melt=heat*(.28+.78*radius*radius+.44*vein+.54*wear);
-      ice=mix(ice,vec3(1.75,.21,.022),smoothstep(.45,1.4,melt));
-      ice+=vec3(1.44,.62,.09)*heat*(.39*edge+.43*vein);
+      vec3 ice=mix(vec3(.008,.046,.114),vec3(.18,.52,.76),blue*blue);
+      ice+=vec3(.34,.72,.9)*vein*(.42+band)+vec3(.26,.39,.48)*glint;
+      ice+=vec3(.22,.37,.46)*smoothstep(.69,.99,snow);
+      float melt=heat*(.21+.49*radius*radius+.33*vein+.36*wear-.21*wash);
+      ice=mix(ice,vec3(1.1,.17,.024),smoothstep(.55,1.35,melt));
+      ice+=vec3(1.24,.54,.05)*heat*(.23*edge+.36*vein);
+      ice+=vec3(.03,.21,.34)*wash*heat*wet;
       gl_FragColor=vec4(ice,1.);`,
     0,
     false,
@@ -111,7 +147,7 @@ export function thermalShield(root, texture) {
       gl_Position=projectionMatrix*v;`,
     `
     uniform highp sampler3D volume;
-    uniform float heat,time;
+    uniform float heat,time,vapor;
     varying vec3 p;
     varying float a,s,front;
     void main(){
@@ -130,6 +166,11 @@ export function thermalShield(root, texture) {
       c=mix(c,vec3(3.18,1.12,.11),smoothstep(.84,1.46,flux));
       c=mix(c,vec3(3.52,2.51,1.19),smoothstep(1.35,1.86,flux));
       float opacity=(.095+.34*column+.14*crest+.046*bow)*veil*tongue*heat;
+      float contactBand=exp(-abs(s-.196)*20.);
+      float plume=.5+.5*cos(16.*a);
+      opacity*=1.-.90*vapor*bow;
+      opacity*=1.-.35*vapor*contactBand*plume;
+      opacity*=1.-.50*vapor*smoothstep(.02,.69,front)*(1.-smoothstep(.22,.42,s));
       opacity*=1.-smoothstep(.68,.98,tail);
       gl_FragColor=vec4(c,opacity);`,
     8,
@@ -171,14 +212,14 @@ export function thermalShield(root, texture) {
 
   // Four opposing pairs of jets sweep the freezing front. The partial
   // parabolic arcs leave the deployed truss and meet the growing cap.
-  const spray = effect(
+  const prime = effect(
     root,
     'Cooling manifold spray',
     seeds(1410, 727),
     u,
     `
     attribute vec4 seed;
-    uniform float time, spray, frost;
+    uniform float time, prime, frost;
     varying vec2 st;
     varying float gain;
     void main(){
@@ -198,7 +239,7 @@ export function thermalShield(root, texture) {
       v.xy+=vec2(axis.y,-axis.x)*position.x*(.05+.15*seed.w);
       gl_Position=projectionMatrix*v;
       st=uv;
-      gain=spray*(1.-.53*t)*(.47+seed.w*.44);`,
+      gain=prime*(1.-.53*t)*(.47+seed.w*.44);`,
     `
     varying vec2 st;
     varying float gain;
@@ -208,38 +249,151 @@ export function thermalShield(root, texture) {
     7,
     true
   );
-  const vapor = effect(
+  // The outward phase runs continuously from shield formation to recovery.
+  const ports = new T.InstancedBufferGeometry().copy(new T.CylinderGeometry(1, 1, 1, 14, 26, true));
+  ports.setAttribute(
+    'port',
+    new T.InstancedBufferAttribute(
+      Float32Array.from({ length: PORTS }, (_, i) => i),
+      1
+    )
+  );
+  ports.instanceCount = PORTS;
+  const streams = effect(
     root,
-    'Evaporating ice',
-    seeds(242, 437),
+    'Radial slurry streams',
+    ports,
     u,
     `
-    attribute vec4 seed;
-    uniform float time, vapor, heat;
-    varying vec2 st;
-    varying float layer, fog;
+    ${manifold}
+    attribute float port;
+    varying vec3 flow;
+    varying float facing;
     void main(){
-      float age=fract(seed.x+time*(.47+.68*seed.z));
-      float a=6.283185*seed.y+age*.37;
-      vec2 center=vec2(cos(a),sin(a))*(vec2(17.2,14.7)+sqrt(age)*(6.+10.*seed.w));
-      vec3 p=vec3(center.x,-13.14+age*age*(18.+23.*heat),center.y);
+      float a=port*pitch, s=1.-uv.y;
+      vec3 tangent=vec3(-sin(a),0.,cos(a));
+      vec3 p=stream(a,s);
+      float roll=uv.x*6.283185;
+      float phase=36.*s-26.*time+1.71*port;
+      float swell=1.+.17*sin(phase+roll*3.)+.10*cos(15.*s+time*14.+5.*roll);
+      float width=(.23+.32*s+2.82*s*s)*swell*(.91+.24*spray);
+      vec3 radial=tangent*sin(roll)+vec3(0.,(.24+.52*(1.-s))*cos(roll),0.);
+      p+=radial*width;
+      vec4 view=modelViewMatrix*vec4(p,1.);
+      facing=abs(dot(normalize(view.xyz),normalize(normalMatrix*radial)));
+      flow=vec3(s,roll,phase);
+      gl_Position=projectionMatrix*view;`,
+    `
+    ${manifold}
+    varying vec3 flow;
+    varying float facing;
+    void main(){
+      float s=flow.x;
+      float band=.51+.29*sin(flow.z+4.*flow.y)+.15*cos(flow.z*1.72-flow.y*7.);
+      float glint=pow(max(0.,1.-facing),2.)+smoothstep(.71,.93,band);
+      vec3 water=mix(vec3(.006,.157,.43),vec3(.11,.67,1.16),band);
+      water+=vec3(.43,.67,.81)*glint;
+      water=mix(water,vec3(1.5,1.64,1.61),evaporated*smoothstep(.72,.99,s));
+      float alpha=(.39+.30*band+.14*glint)*smoothstep(.0,.7,spray)*(1.-smoothstep(.49,1.,s));
+      gl_FragColor=vec4(water,alpha);`,
+    10
+  );
+  // Slender droplets and bright faceted fragments follow the pressurised jet.
+  // The liquid and ice disappear at the interaction front as heat rises.
+  const slurry = effect(
+    root,
+    'Water droplets and suspended ice',
+    seeds(4200, 19967),
+    u,
+    `
+    ${manifold}
+    attribute vec4 seed;
+    varying vec2 st;
+    varying float life, grain, glint, phase;
+    void main(){
+      float a=floor(seed.x*${PORTS}.)*pitch;
+      float s=fract(seed.y+time*(2.82+seed.z*.72));
+      phase=s;
+      grain=step(.72,seed.w);
+      float angle=6.283185*seed.z+seed.w*14.7;
+      float spread=(.29+4.25*s*s)*(.21+.99*seed.w);
+      vec3 tangent=vec3(-sin(a),0.,cos(a));
+      vec3 p=stream(a,s)+spread*(tangent*cos(angle)+vec3(0.,.57*sin(angle),0.));
+      vec3 axis=normalize(mat3(modelViewMatrix)*(stream(a,s+.012)-stream(a,s)));
       vec4 v=modelViewMatrix*vec4(p,1.);
-      vec2 offset=position.xy*(2.7+age*(6.1+4.4*seed.z));
-      v.xy+=offset;
-      gl_Position=projectionMatrix*v;
+      float size=.076+.17*seed.w;
+      float spin=angle+time*8.;
+      vec2 fall=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*position.xy;
+      v.xyz+=mix(axis*position.y*(.45+.77*seed.w)+vec3(axis.y,-axis.x,0.)*position.x*size,
+                 vec3(fall,0.)*size*(.88+seed.w),grain);
       st=uv*2.-1.;
-      layer=seed.w+time*.11;
-      fog=vapor*smoothstep(.0,.24,age)*(1.-smoothstep(.26,1.,age));`,
+      glint=.5+.5*sin(2.*spin);
+      life=clamp(spray*1.60,.0,1.)*smoothstep(.0,.11,s)*(1.-smoothstep(mix(.41,.78,evaporated),1.,s));
+      gl_Position=projectionMatrix*v;`,
+    `
+    varying vec2 st;
+    varying float life, grain, glint, phase;
+    void main(){
+      float r=mix(abs(st.x)*.9+abs(st.y)*.4,.65*abs(st.x)+abs(st.y),grain);
+      if(r>1.)discard;
+      float facet=step(.0,st.x+.32*st.y);
+      vec3 color=mix(vec3(.018,.34,.89),vec3(1.18,1.48,1.76),.16+.42*glint+.28*facet+.12*phase);
+      gl_FragColor=vec4(color,life*(1.-r*.61));`,
+    11
+  );
+
+  // Flash evaporation at the jet tips, then a rapidly widening cloud of
+  // condensate turning upward around the car in the relative wind.
+  const vapor = effect(
+    root,
+    'Flash evaporation at the shock',
+    seeds(672, 437),
+    u,
+    `
+    ${manifold}
+    attribute vec4 seed;
+    varying vec2 st;
+    varying vec3 noiseP;
+    varying float fog, age, front;
+    void main(){
+      float a=floor(seed.x*${PORTS}.)*pitch;
+      age=fract(seed.y+time*(.84+seed.z*.54));
+      float spread=sqrt(age);
+      vec3 point=contact(a);
+      vec3 radial=vec3(cos(a),0.,sin(a));
+      vec3 tangent=vec3(-sin(a),0.,cos(a));
+      float roll=seed.w*6.283185+5.85*age;
+      point+=radial*(spread*(6.7+seed.z*5.1)+cos(roll)*(1.+2.4*age));
+      point+=tangent*((seed.w-.5)*(1.35+9.*spread)+sin(roll)*age*1.45);
+      point.y+=age*(2.+age*(15.+27.*heat))+.83*sin(roll);
+      vec4 v=modelViewMatrix*vec4(point,1.);
+      float width=(1.92+2.1*seed.w)+spread*(4.7+seed.z*7.);
+      vec2 plane=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*position.xy;
+      v.xy+=width*plane;
+      st=plane*2.;
+      noiseP=vec3(plane*.089+seed.xz,seed.y+.148*time);
+      front=dot(normalize(normalMatrix*radial),normalize(-v.xyz));
+      fog=vapor*(1.-smoothstep(.31,1.,age))*(.68+seed.z*.48);
+      gl_Position=projectionMatrix*v;`,
     `
     uniform highp sampler3D volume;
     varying vec2 st;
-    varying float layer, fog;
+    varying vec3 noiseP;
+    varying float fog,age,front;
     void main(){
-      float n=textureLod(volume,vec3(.078*st,layer),0.).r;
-      float f=1.-smoothstep(.0,1.,dot(st,st));
-      gl_FragColor=vec4(.57,.75,.86,fog*f*smoothstep(.18,.86,n)*.41);`,
-    7
+      float r=dot(st,st);
+      if(r>1.) discard;
+      float n=.59*textureLod(volume,noiseP,0.).r+.27*textureLod(volume,noiseP*2.35,0.).r
+        +.14*textureLod(volume,noiseP*5.26,0.).r;
+      float d=smoothstep(.23,.69,n)*(1.-smoothstep(.0,1.,r+.31*(.46-n)));
+      float flash=exp(-age*18.);
+      vec3 fogCol=mix(vec3(.24,.36,.48),vec3(.89,1.05,1.17),smoothstep(.27,.84,n));
+      fogCol=mix(fogCol,vec3(1.64,1.51,1.29),flash);
+      float veil=1.-.68*smoothstep(.12,.82,front)*smoothstep(.17,.65,age);
+      gl_FragColor=vec4(fogCol,fog*d*(.112+.27*flash)*veil);`,
+    12
   );
+
   const chips = effect(
     root,
     'Ice spall',
@@ -276,16 +430,23 @@ export function thermalShield(root, texture) {
     u.time.value = f.t - 4070;
     u.heat.value = f.heat;
     u.frost.value = z.frost;
-    u.wear.value = f.down ? smooth(4090, 4132, f.t) : 0;
+    // Continuous replenishment slows the retreat of the freezing front.
+    const wear = f.down ? smooth(4090, 4132, f.t) * (1 - 0.33 * z.spray) : 0;
+    u.wear.value = wear;
     u.growth.value = f.down
-      ? clamp(0.72 * f.heat + smooth(4120, 4129, f.t) * (1 - smooth(4129, 4139, f.t)))
+      ? clamp(0.6 * f.heat + smooth(4120, 4129, f.t) * (1 - smooth(4129, 4139, f.t)))
       : 0;
-    u.spray.value = f.down ? smooth(4043, 4049, f.t) * (1 - smooth(4068, 4077, f.t)) : 0;
-    u.vapor.value = f.down
-      ? 0.24 * f.heat + 0.88 * smooth(4110, 4125, f.t) * (1 - smooth(4129, 4141, f.t))
-      : 0;
-    spray.visible = u.spray.value > 0.003;
-    vapor.visible = u.vapor.value > 0.003;
+    u.prime.value = f.down ? smooth(4043, 4049, f.t) * (1 - smooth(4067, 4077, f.t)) : 0;
+    u.spray.value = z.spray * smooth(4053, 4066, f.t);
+    u.vapor.value = z.vapor;
+    u.evaporated.value = z.evaporated;
+    const r = 0.73,
+      thickness = z.frost * (1 - 0.75 * wear);
+    const skin = -15.19 - 4.42 * thickness + r * r * (2.21 + 2.54 * thickness) + 2.85 * r ** 6;
+    u.nozzle.value.set(18.4 * r, mix(-13.82, skin - 0.34, z.frost), 15.8 * r);
+    prime.visible = u.prime.value > 0.003;
+    streams.visible = slurry.visible = u.spray.value > 0.003;
+    vapor.visible = z.vapor > 0.003;
     cap.visible = z.frost > 0.02;
     bow.visible = streaks.visible = f.heat > 0.008;
     chips.visible = u.growth.value > 0.02;

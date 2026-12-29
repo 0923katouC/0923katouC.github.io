@@ -34,12 +34,16 @@ async function elevation(page) {
     await settle(page);
   };
   await phase('突破音障');
+  assert.match(await page.locator('#position').textContent(), /2\.00 km/);
   assert.match(await page.locator('#liveCue').textContent(), /M 1\.00/);
   await phase('涡轮接力');
   assert.match(await page.locator('#position').textContent(), /1\.00 km/);
-  assert.match(await page.locator('#accel').textContent(), /10\.00 g/);
+  assert.match(await page.locator('#accel').textContent(), /2\.97 g/);
   await phase('冲出云层');
   await phase('火箭推进');
+  await phase('恒加速上行');
+  assert.match(await page.locator('#accel').textContent(), /10\.00 g/);
+  assert.match(await page.locator('#liveCue').textContent(), /100%/);
   await phase('引擎翻转');
   await page.keyboard.press('e');
   assert.equal(await page.locator('#viewName').textContent(), '动力舱');
@@ -48,11 +52,66 @@ async function elevation(page) {
   await phase('接驳完成');
   await button('#inbound');
   assert.equal(await page.locator('#play').getAttribute('aria-label'), '离站');
+  await phase('三次点推');
+  // Sample the displayed bells, including a coast between each actual burn.
+  // A short ray along each plume checks the occupied berth geometry.
+  for (const [s, power] of [
+    [3.1, 15],
+    [3.55, 0],
+    [4, 28],
+    [4.48, 0],
+    [4.9, 40],
+    [5.3, 0],
+    [6.2, 100],
+  ]) {
+    await page.locator('#progress').evaluate((slider, s) => {
+      slider.value = s;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    }, s);
+    await settle(page);
+    const plume = await page.evaluate(async () => {
+      const { root } = await import('./car/kit.js');
+      const { asset } = await import('./ark/core.js');
+      const { Vector3, Raycaster } = await import('./three.mjs');
+      const jets = [],
+        structure = [];
+      root.traverseVisible((o) => {
+        if (o.name.startsWith('Exhaust_')) jets.push(o);
+      });
+      asset.traverseVisible((o) => {
+        if (o.isMesh) structure.push(o);
+      });
+      return jets.map((o) => {
+        const point = o.getWorldPosition(new Vector3());
+        const axis = new Vector3(0, -1, 0).transformDirection(o.matrixWorld);
+        const ray = new Raycaster(point, axis, 0.01, o.scale.y);
+        return { clear: axis.y > 0.999 && !ray.intersectObjects(structure, false).length, length: o.scale.y };
+      });
+    });
+    assert.equal(plume.length, power ? 8 : 0);
+    for (const { clear, length } of plume) {
+      assert.ok(clear, 'A plume points at the station structure');
+      const nominal = 54 * Math.sqrt(power / 100);
+      assert.ok(Math.abs(length / nominal - 1) < 0.08);
+    }
+  }
+  await phase('全功率下行');
+  assert.match(await page.locator('#accel').textContent(), /-10\.00 g/);
+  assert.match(await page.locator('#liveCue').textContent(), /100%/);
   await phase('冰层凝结');
   await page.keyboard.press('i');
   assert.equal(await page.locator('#viewName').textContent(), '冰盾下方');
   await page.keyboard.press('1');
   await phase('冰盾烧蚀');
+  const shield = await page.evaluate(async () => {
+    const { root } = await import('./car/kit.js');
+    const mesh = root.getObjectByName('Radial slurry streams');
+    const steam = root.getObjectByName('Flash evaporation at the shock');
+    return [mesh.visible, mesh.geometry.instanceCount, steam.visible, steam.material.uniforms.vapor.value];
+  });
+  assert.deepEqual(shield.slice(0, 3), [true, 24, true]);
+  assert.ok(shield[3] > 0.5);
+  assert.match(await page.locator('#liveCue').textContent(), /冰水喷射/);
   assert.match(await page.locator('#speed').textContent(), /^-/);
   await button('#real');
   await button('#cine');
@@ -61,7 +120,7 @@ async function elevation(page) {
   await button('#openCurves');
   await page.locator('#svg path').first().waitFor();
   assert.equal(await page.locator('#trip').inputValue(), 'return');
-  assert.equal(await page.locator('#svg path').count(), 4);
+  assert.equal(await page.locator('#svg path').count(), 5);
   await page.locator('#events').selectOption({ label: '大气再入' });
   assert.match(await page.locator('#jump').getAttribute('href'), /trip=return/);
   assert.match(await page.locator('#csv').getAttribute('href'), /return\.csv/);

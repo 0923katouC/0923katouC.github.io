@@ -15,7 +15,7 @@
   <title>太空电梯 · 加蓬与方舟往返 | CMC 池沼仿真</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
-  <link rel="preload" as="image" href="./cover.webp?v=20261229">
+  <link rel="preload" as="image" href="./cover.webp?v=20261229c">
   <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
   <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
   <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
@@ -26,8 +26,8 @@
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <link rel="stylesheet" href="./style.css?v=20261229">
-  <script type="module" src="./start.js?v=20261229b"></script>
+  <link rel="stylesheet" href="./style.css?v=20261229c">
+  <script type="module" src="./start.js?v=20261229c"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#viewport"><span data-zh="跳到模拟" data-en="Skip to simulation">跳到模拟</span></a>
@@ -131,10 +131,10 @@
  <div id="notice" role="status" hidden></div>
  <button id="show" title="显示界面 H" aria-label="显示界面" class="round" hidden><svg class="i"><use href="#i-hide"/></svg></button>
  <div id="loading" aria-live="polite">
-   <img class="loading-art" alt="" src="./cover.webp?v=20261229" width="1440" height="810" fetchpriority="high">
+   <img class="loading-art" alt="" src="./cover.webp?v=20261229c" width="1440" height="810" fetchpriority="high">
    <div class="splash"><svg class="logo"><use href="#i-logo"/></svg><h2>加蓬 ↔ 方舟</h2><div class="meter"><i></i></div><div id="loadingStatus">正在启动三维引擎</div>
     <noscript>打开 JavaScript 即可飞行。</noscript>
-    <div class="splash-links"><a href="./media/preview.mp4?v=20261229">60 秒速览</a><a href="./curves/">飞行曲线</a><a hidden id="retry" href="./">重新加载</a></div>
+    <div class="splash-links"><a href="./media/preview.mp4?v=20261229c">60 秒速览</a><a href="./curves/">飞行曲线</a><a hidden id="retry" href="./">重新加载</a></div>
    </div>
  </div>
 </main>
@@ -142,21 +142,24 @@
  <div class="dialog-head"><h2>飞行手册</h2><button class="round" id="close" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="sections">
   <p>在左上角选择「上行」或「返航」，再按播放。02 号轿厢沿导缆往返于加蓬海上始发站和方舟国际空间站，单程 35,786 公里。打开「飞行阶段」可直接跳到音爆、引擎翻转、冰盾展开或再入。</p>
-  <p class="guide-links"><a id="quickWatch" href="./media/preview.mp4?v=20261229">观看 60 秒速览</a><a id="openCurvesHelp" href="./curves/">飞行曲线</a><a id="flightData" href="./curves/flight.csv" download="太空电梯上行记录.csv">下载上行记录</a></p>
+  <p class="guide-links"><a id="quickWatch" href="./media/preview.mp4?v=20261229c">观看 60 秒速览</a><a id="openCurvesHelp" href="./curves/">飞行曲线</a><a id="flightData" href="./curves/flight.csv" download="太空电梯上行记录.csv">下载上行记录</a></p>
   <h3>播放方式</h3>
   <p>十分钟放映保留前 3 分钟及最后 2 分钟的原速，中途平滑加快至 16 倍。实飞按物理时钟走完 70 分钟。手动选择固定倍速会切到实飞时间轴并保留当前位置。</p>
   <h3>观察与操作</h3>
   <p>拖动旋转，滚轮或双指捏合缩放。右键拖动平移。点击机位菜单可看舱内、接驳平台和各站。选择「返回跟拍」恢复连续镜头。全线总览的定位点仅作导航，位置按实际距离绘制。</p>
   <div class="keys"><span><kbd>空格</kbd> 播放与暂停</span><span><kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒</span><span><kbd>H</kbd> 隐藏界面</span><span><kbd>F</kbd> 全屏</span><span><kbd>M</kbd> 环境声</span><span><kbd>R</kbd> 回到起点</span><span><kbd>1</kbd> 至 <kbd>0</kbd> 切换机位</span><span><kbd>W</kbd> 方舟牵引机</span><span><kbd>E</kbd> 动力舱</span><span><kbd>I</kbd> 冰盾下方</span></div>
-  <p>上行时约第 3.44 秒突破音障，第 4.52 秒抵达千米弹射终点，第 11 秒冲出云层。涡轮和火箭共用八个喷口。制动时，四座动力舱先向外滑出，再翻转 180° 并反推。按 M 可听到弹射、音爆与机械锁定声。</p>
+  <p>上行第 14.35 秒，轿厢离开发射位上方 1 公里的电磁弹射段。涡轮接力后，轿厢于第 18.08 秒在 2 公里处突破音障，第 26.27 秒冲出云层。火箭在 15 公里处接力。打开环境声可听见音爆和点火声。</p>
+  <p>返航时，廊桥收回，四组锁靴松开，喷口转向方舟。第 2.8 秒起连续三次点推，第 6.2 秒达到全功率，第 10 秒已离站约 1 公里。制动前，四组动力舱伸出并翻转 180°。</p>
   <h3>仪表读数</h3>
-  <p>速度和加速度以随地球转动的导缆为参考，朝向方舟为正。上行前 60 秒，沿缆加速度保持 10 g。乘员过载还计入当地有效重力和共转所需的横向加速度，起飞后约为 11 g。马赫数取速率与当地声速之比。</p>
+  <p>速度和加速度以随地球转动的导缆为参考，朝向方舟为正。上行距离从发射位的轿厢中心算起。乘员过载还计入当地有效重力和共转所需的横向加速度。马赫数取速率与当地声速之比。</p>
+  <p>喷流百分比表示当前发动机相对额定功率。按 E 近看喷口，或打开「飞行曲线」对照加速度和喷流功率。返航时可选「点推离站」放大查看前三次脉冲。</p>
   <div id="extra"></div>
   <h3>运动模型</h3>
-  <p>前 60 秒的恒加速跨越电磁弹射、涡轮和火箭三个阶段，随后用 8 秒平滑卸载推力。两趟航程各自在第 25 至 45 分钟匀速巡航，上行速度约 11.918 km/s，返航速率约 12.966 km/s。上行最后两分钟驶过余下 600 米。返航在距地面站约 118 公里处以 3.2 km/s 进入末段减速。</p>
+  <p>上行的沿缆加速度从零线性增至 10 g，第 48.29 秒达到峰值，维持 60 秒后用 8 秒卸载。返航三次点推的峰值依次为 1.5、2.75 和 4 g，随后以 10 g 向下加速 60 秒。第 25 至 45 分钟两程均为巡航，上行速率约 11.377 km/s，返航约 11.030 km/s。</p>
+  <p>模型假定轿厢质量和每种发动机的有效排气速度恒定。发动机承担的加速度幅值除以 10 g 得到相对喷流功率。标称焰长按相对功率的平方根变化，涡轮与火箭的满功率焰长分别设为 40 米和 54 米。喷流功率不计入电磁导轨、缆索牵引和再入气动减速的贡献。</p>
   <p>在赤道共转近似下，地心距为 r，速度为 v，沿缆加速度为 a。地球引力参数和自转角速度分别记作 μ 和 Ω。乘员支承加速度的径向分量为 a + μ/r² − Ω²r，向东分量为 2Ωv。两者的平方和开方后除以标准重力加速度 9.80665 m/s²，即为过载读数。</p>
-  <p>返航时，底部桁架和四片防护翼先展开，再凝结冰层。再入发光强度参考<a target="_blank" rel="noopener" href="https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56">驻点对流加热的近似关系</a>，随空气密度的平方根和速率的三次方变化。冷却后，残冰脱落，支架收起，涡轮接手近地制动。</p>
-  <p>航程遵循预设运动曲线。推进能力、人体耐受、冰盾防护与喷流形态均属科幻设定。热流只控制视觉与声音，未计算材料温度或热防护极限。近景按米建模，地表纹理和天气取自不同日期，岸线高程采用 1.52 倍显示。</p>
+  <p>再入前，底部桁架和防护翼展开，喷淋形成冰层。24 路喷口持续向外喷出冰水混合物。热流增强时，供给量增加，液滴在弓形激波附近汽化，蒸汽沿轿厢两侧向上卷。按 I 从下方观察。再入发光强度参考<a target="_blank" rel="noopener" href="https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56">驻点对流加热的近似关系</a>，随空气密度的平方根和速率的三次方变化。冷却后，残冰脱落，支架收起，涡轮接手近地制动。</p>
+  <p>航程遵循预设运动曲线。推进能力、人体耐受、冰盾防护与喷流形态均属科幻设定。热流驱动冰水供给、汽化与声光效果，未计算材料温度或热防护极限。近景按米建模，地表纹理和天气取自不同日期，岸线高程采用 1.52 倍显示。</p>
   <h3>地表与云层</h3>
   <p class="credit">全球地表和夜光采用 NASA Earth Observatory 的 <a target="_blank" rel="noopener" href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/">Blue Marble</a> 及 <a target="_blank" rel="noopener" href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">Black Marble</a>。云层由 Greg Shirah 制作，取自 <a target="_blank" rel="noopener" href="https://svs.gsfc.nasa.gov/3657/">NASA SVS / GEOS-5</a> 并叠加程序生成的近地云。近岸由 <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> 和 <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> 合成。天空来自 <a href="https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a>，由 Greg Zaal 和 Jarod Guest 发布。<br>© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
  <p class="credit">地球参数参考 <a href="https://earth-info.nga.mil/?action=wgs84&amp;dir=wgs84" target="_blank" rel="noopener">NGA WGS 84</a>。三维渲染采用 <a href="/projects/games/rooftop-reunion/vendor/LICENSE">Three.js r180</a>。</p>

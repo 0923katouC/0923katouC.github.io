@@ -1,5 +1,5 @@
 import * as T from './three.mjs';
-import { SONIC, SUBSONIC, smooth } from './flight.mjs?v=20261229';
+import { SONIC, SUBSONIC, smooth } from './flight.mjs?v=20261229c';
 
 // Particle seeds are immutable. Position comes from distance and physical time,
 // so a paused frame, a direct chapter jump and normal playback agree.
@@ -197,7 +197,7 @@ export function airEffects(root, texture) {
         // A ring expands across the cloud top. Its centre remains tied to
         // the cable in world space, independent of the selected camera.
         float top=dir>0.?6030.:3030.;
-        float elapsed=dir*(height-top)/(dir>0.?1050.:325.);
+        float elapsed=dir*(height-top)/(dir>0.?690.:325.);
         float roll=seed.y*6.283185+elapsed*2.41;
         rho=40.+max(0.,elapsed)*(137.+47.*seed.z)+cos(roll)*(16.+max(0.,elapsed)*34.);
         size=(37.+67.*seed.w)*(1.+.71*max(0.,elapsed));
@@ -240,7 +240,9 @@ export function airEffects(root, texture) {
     u.travel.value = f.h % 18060; // common multiple of both particle periods
     u.mach.value = f.mach || 0;
     u.level.value =
-      smooth(12, 290, Math.abs(f.v)) * (1 - smooth(1400, 16400, f.h)) * (reduced.matches ? 0.12 : 1);
+      smooth(12, f.down ? 290 : 205, Math.abs(f.v)) *
+      (1 - smooth(1400, 16400, f.h)) *
+      (reduced.matches ? 0.12 : 1);
     cone.visible = dt > -0.65 && dt < 1.43;
     wave.visible = dt > -0.17 && dt < 1.12;
     lines.visible = u.level.value > 0.01;

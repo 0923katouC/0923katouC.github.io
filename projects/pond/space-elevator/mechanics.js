@@ -1,11 +1,11 @@
 import * as T from './three.mjs';
 import { root, parts, set } from './car/kit.js';
-import { exhaust } from './propulsion.js';
-import { rotors, leads } from './car/pods.js?v=20261229';
+import { exhaust } from './propulsion.js?v=20261229c';
+import { rotors, leads } from './car/pods.js?v=20261229c';
 import { pose } from './ark/core.js';
 import { pose as counter } from './cw/core.js';
-import { smooth, drives } from './flight.mjs?v=20261229';
-import { portal } from './cables.js?v=20261229';
+import { smooth, drives } from './flight.mjs?v=20261229c';
+import { portal } from './cables.js?v=20261229c';
 import { mergeGeometries } from './geometry.js';
 const V = (...p) => new T.Vector3(...p);
 // Retain an individually inspectable hierarchy, with a batched display copy of static skin.
@@ -200,7 +200,7 @@ export function mechanisms() {
   const lamps = [flash, arc];
   let crewMode;
   function control(f, anchor, interior = false) {
-    const z = drives(f.t, f.down);
+    const z = drives(f.t, f.down, f);
     if (interior !== crewMode) {
       for (const obj of [...cabins, ...lights]) obj.visible = interior;
       crewMode = interior;
@@ -218,11 +218,17 @@ export function mechanisms() {
     reels(f, z);
     const side = 2 * z.flip - 1;
     flash.position.y = side * (f.heat > 0 ? 15.5 : 9.4);
-    flash.color.set(f.heat > 0.05 ? 0xff5717 : z.boost > 0.4 ? 0xff9a5a : 0x72d6ff);
-    flash.intensity = z.impulse * 11900 + z.pull * 284 + z.burn * 2200 + f.heat * 7600 + z.frost * 780;
+    flash.color.set(f.heat > 0.05 ? 0xff5717 : z.rocket > 0.4 ? 0xff9a5a : 0x72d6ff);
+    flash.intensity =
+      z.impulse * 9800 +
+      z.pull * 284 +
+      z.burn * (1860 + 1040 * z.power) +
+      f.heat * 5300 +
+      z.frost * 780 +
+      z.spray * 410;
     arc.position.y = side * 6.6;
-    arc.color.set(f.heat > 0.05 ? 0xff6218 : z.boost > 0.4 ? 0xffb876 : 0x66cfff);
-    arc.intensity = z.burn * 1170 + f.heat * 1760;
+    arc.color.set(f.heat > 0.05 ? 0xff6218 : z.rocket > 0.4 ? 0xffb876 : 0x66cfff);
+    arc.intensity = z.burn * (910 + 420 * z.power) + f.heat * 1580;
     for (let k of ['capture', 'locks', 'bridge']) pose(k, z[k]);
     pose('transit', 0.5 - 0.5 * Math.cos(f.t * 0.0136));
     counter('wings', 0.72 + 0.14 * Math.cos(0.0018 * f.t));

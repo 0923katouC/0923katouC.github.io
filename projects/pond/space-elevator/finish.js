@@ -1,4 +1,4 @@
-import { compact } from './resources.js?v=20261229';
+import { compact } from './resources.js?v=20261229c';
 import * as T from './three.mjs';
 // The depth buffer is logarithmic. Reconstruct view-space positions, including the
 // 1 added in the logarithmic projection, before estimating contact occlusion.
@@ -124,9 +124,11 @@ export function cinema(renderer, scene, camera) {
     u.low.value = 1 - T.MathUtils.smoothstep(ht, 10000, 89000);
     u.focus.value = pose.d;
     u.travel.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
-    u.shutter.value = pose.id === 'film' && !f.down && f.t < 15 && !reduced.matches
-      ? .081 * T.MathUtils.smoothstep(f.t, .25, 2.4) * (1 - T.MathUtils.smoothstep(f.t, 4.5, 15))
-      : 0;
+    const speed = Math.abs(f.v);
+    const altitude = f.down ? f.rem : f.h;
+    const streak = T.MathUtils.smoothstep(speed, f.down?20:12, f.down?215:178) *
+      (1-T.MathUtils.smoothstep(altitude,f.down?520:2300,f.down?4800:11600));
+    u.shutter.value = pose.id==='film' && !reduced.matches ? (f.down?.055:.081)*streak : 0;
     renderer.setRenderTarget(raw);
     renderer.render(scene, camera);
     const { calls, triangles } = renderer.info.render;

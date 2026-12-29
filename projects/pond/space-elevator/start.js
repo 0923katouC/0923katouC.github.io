@@ -1,4 +1,4 @@
-import { prepare } from './resources.js?v=20261229';
+import { prepare } from './resources.js?v=20261229c';
 
 const viewport = document.getElementById('viewport');
 const splash = document.getElementById('loading');
@@ -33,7 +33,7 @@ async function start() {
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   viewport.dataset.maps = small ? 'compact' : 'full';
   progress('准备飞行', 0.06);
-  const [app] = await Promise.all([import('./main.js?v=20261229b'), prepare(small, progress)]);
+  const [app] = await Promise.all([import('./main.js?v=20261229c'), prepare(small, progress)]);
   await app.boot(progress, unavailable);
 }
 start().catch((error) => {

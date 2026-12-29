@@ -8,7 +8,7 @@ import {
   EJECT,
   phases,
   returnPhases,
-} from '../flight.mjs?v=20261229';
+} from '../flight.mjs?v=20261229c';
 const $ = (k) => document.getElementById(k),
   svg = $('svg'),
   modes = Array.from(document.querySelectorAll('#modes button'));
@@ -24,12 +24,19 @@ let down = new URLSearchParams(location.hash.slice(1)).get('trip') === 'return';
 let events, intervals;
 function configure() {
   events = down ? returnPhases : phases;
-  intervals = [[0, T], [0, 600], [0, down ? 120 : EJECT], [4080, T], down ? [4150, T] : [0, 68]];
+  intervals = [
+    [0, T],
+    [0, 600],
+    [0, down ? 10 : EJECT],
+    [4080, T],
+    [0, 120],
+    [4150, T],
+  ];
   $('trip').value = down ? 'return' : 'up';
-  $('depart').textContent = down ? '离站 120 秒' : '千米弹射';
+  $('depart').textContent = down ? '点推离站' : '千米弹射';
   $('arrive').textContent = down ? '再入 120 秒' : '进站 120 秒';
-  $('detail').textContent = down ? '着陆 50 秒' : '加速 68 秒';
-  $('csv').href = (down ? './return.csv' : './flight.csv') + '?v=20261229';
+  $('landing').hidden = !down;
+  $('csv').href = (down ? './return.csv' : './flight.csv') + '?v=20261229c';
   $('csv').download = '太空电梯' + (down ? '返航' : '上行') + '记录.csv';
   $('events').innerHTML =
     '<option value="">定位至阶段</option>' +
@@ -38,11 +45,11 @@ function configure() {
 $('trip').onchange = () => {
   down = $('trip').value === 'return';
   configure();
-  switchMode(mode);
+  switchMode(!down && mode === 5 ? 3 : mode);
   history.replaceState(null, '', '#s=' + display(time) + (down ? '&trip=return' : ''));
 };
 configure();
-const colors = ['#123f75', '#69399d', '#a33f2e', '#00705b'];
+const colors = ['#123f75', '#69399d', '#a33f2e', '#00705b', '#986409'];
 function timeAt(q) {
   const [lo, hi] = intervals[mode];
   return mode === 1 ? screen(600 * q).t : lo + q * (hi - lo);
@@ -59,10 +66,15 @@ function cursor() {
     s = display(time);
   $('physical').textContent = preciseClock(time, true);
   $('film').textContent = preciseClock(s);
-  $('dist').textContent = f.h < 1000 ? value(f.h, 2) + ' m' : value(f.h / 1000, 3) + ' km';
+  const berth = down ? mode === 2 || mode === 4 : mode === 3;
+  const distance = berth ? f.rem : f.h;
+  $('distLabel').textContent = berth ? '距方舟泊位' : '距地面站';
+  $('dist').textContent = distance < 1000 ? value(distance, 2) + ' m' : value(distance / 1000, 3) + ' km';
   $('speed').textContent = value(f.v, 2) + ' m/s';
   $('acc').textContent = value(f.a, 3) + ' m/s²';
   $('force').textContent = value(f.n, 3) + ' g';
+  $('power').textContent = value(100 * f.power, 1) + ' %';
+  $('length').textContent = value(f.jetLength, 2) + ' m';
   const u = axis(time);
   $('scrub').value = Math.round(u * 100000);
   $('back').href = $('jump').href = '../#s=' + Math.ceil(s * 1e7) / 1e7 + (down ? '&trip=return' : '');
@@ -75,7 +87,7 @@ function cursor() {
 function draw() {
   const mobile = svg.clientWidth < 690;
   W = Math.max(302, Math.round(svg.clientWidth));
-  height = Math.max(568, Math.min(925, innerHeight - (mobile ? 268 : 221)));
+  height = Math.max(mobile ? 600 : 655, Math.min(1050, innerHeight - svg.getBoundingClientRect().top - 54));
   L = mobile ? 73 : 105;
   span = W - L - (mobile ? 22 : 33);
   const font = mobile ? 11 : 14;
@@ -83,29 +95,36 @@ function draw() {
   const profiles = [
     [ground, [0, 10000, 20000, 30000, 40000], (f) => f.h / 1000],
     ['速度 [km/s]', down ? [-15, -10, -5, 0] : [0, 5, 10, 15], (f) => f.v / 1000],
-    ['加速度 [m/s²]', down ? [-20, 0, 20, 40, 60, 80] : [-20, 0, 20, 40, 60, 80, 100], (f) => f.a],
+    ['加速度 [m/s²]', down ? [-100, -50, 0, 50, 100] : [-25, 0, 25, 50, 75, 100], (f) => f.a],
     ['过载 [g]', [0, 3, 6, 9, 12], (f) => f.n],
   ];
   let spec = profiles;
-  if ((!down && mode === 3) || (down && mode === 2)) {
+  if (!down && mode === 3) {
     spec = [
       ['距泊位 [m]', [0, 200, 400, 600], (f) => f.rem],
-      ['速度 [m/s]', down ? [-10, -7.5, -5, -2.5, 0] : [0, 2.5, 5, 7.5, 10], (f) => f.v],
+      ['速度 [m/s]', [0, 2.5, 5, 7.5, 10], (f) => f.v],
       ['加速度 [m/s²]', [-0.15, -0.1, -0.05, 0], (f) => f.a],
       ['过载 [g]', [0, 0.005, 0.01, 0.015], (f) => f.n],
+    ];
+  } else if (down && mode === 2) {
+    spec = [
+      ['距泊位 [m]', [0, 250, 500, 750, 1000, 1250], (f) => f.distance],
+      ['速度 [m/s]', [-500, -375, -250, -125, 0], (f) => f.v],
+      ['加速度 [m/s²]', [-100, -75, -50, -25, 0], (f) => f.a],
+      profiles[3],
     ];
   } else if (!down && mode === 2) {
     spec = [
       ['位移 [m]', [0, 250, 500, 750, 1000], (f) => f.h],
-      ['速度 [m/s]', [0, 125, 250, 375, 500], (f) => f.v],
-      ['加速度 [m/s²]', [0, 25, 50, 75, 100], (f) => f.a],
-      profiles[3],
+      ['速度 [m/s]', [0, 60, 120, 180, 240], (f) => f.v],
+      ['加速度 [m/s²]', [0, 8, 16, 24, 32], (f) => f.a],
+      ['过载 [g]', [0, 1, 2, 3, 4], (f) => f.n],
     ];
-  } else if (!down && mode === 4) {
+  } else if (mode === 4) {
     spec = [
-      [ground, [0, 60, 120, 180, 240], (f) => f.h / 1000],
-      ['速度 [km/s]', [0, 2, 4, 6, 8], (f) => f.v / 1000],
-      ['加速度 [m/s²]', [0, 25, 50, 75, 100], (f) => f.a],
+      [down ? '距泊位 [km]' : ground, [0, 150, 300, 450, 600], (f) => f.distance / 1000],
+      ['速度 [km/s]', down ? [-10, -7.5, -5, -2.5, 0] : [0, 2.5, 5, 7.5, 10], (f) => f.v / 1000],
+      ['加速度 [m/s²]', down ? [-100, -75, -50, -25, 0] : [0, 25, 50, 75, 100], (f) => f.a],
       profiles[3],
     ];
   } else if (down && mode === 3) {
@@ -115,7 +134,7 @@ function draw() {
       ['加速度 [m/s²]', [0, 20, 40, 60, 80], (f) => f.a],
       profiles[3],
     ];
-  } else if (down && mode === 4) {
+  } else if (down && mode === 5) {
     spec = [
       [ground, [0, 2, 4, 6, 8], (f) => f.h / 1000],
       ['速度 [m/s]', [-500, -375, -250, -125, 0], (f) => f.v],
@@ -123,9 +142,10 @@ function draw() {
       ['过载 [g]', [0, 1, 2, 3, 4], (f) => f.n],
     ];
   }
+  spec.push(['喷流功率 [%]', [0, 25, 50, 75, 100], (f) => f.power * 100]);
   const [loTime, hiTime] = intervals[mode];
   const maximum = mode < 2 ? hiTime / 60 : hiTime - loTime;
-  const count = [7, mobile ? 5 : 10, down ? 6 : 4, 6, down ? 5 : 4][mode];
+  const count = [7, mobile ? 5 : 10, down ? 5 : 4, 6, 6, 5][mode];
   const label =
     mode === 0
       ? '飞行时间 [min]'
@@ -142,8 +162,10 @@ function draw() {
   if (mode < 2) {
     for (let j = 0; j <= 480; j++) times.push(j / 4, T - j / 4);
   }
+  // Keep short firings visible even at the coarsest time scale.
+  if (down && (mode < 2 || mode === 4)) for (let i = 270; i <= 640; i++) times.push(i / 100);
   const data = times.sort((a, b) => a - b).map((t) => state(t, down));
-  const boxHeight = (height - 52) / 4,
+  const boxHeight = (height - 52) / spec.length,
     hh = boxHeight - (mobile ? 21 : 26);
   let result =
     '<rect width="100%" height="100%" fill="white"/><g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-weight="400" font-size="' +
@@ -165,11 +187,12 @@ function draw() {
     '" stroke-width="' +
     w +
     '"/>';
-  for (let j = 0; j < 4; j++) {
+  for (let j = 0; j < spec.length; j++) {
     let [name, ticks, get] = spec[j];
     let y0 = 11 + j * boxHeight;
-    let lo = ticks[0],
-      hi = ticks.at(-1),
+    const inset = j === spec.length - 1 ? 4 : 0;
+    let lo = ticks[0] - inset,
+      hi = ticks.at(-1) + inset,
       y = (v) => y0 + hh * (1 - (v - lo) / (hi - lo));
     result +=
       '<text transform="translate(' +
@@ -182,7 +205,7 @@ function draw() {
     for (let x of grid) {
       const p = L + (x / maximum) * span;
       result += line(p, y0, p, y0 + hh, '#d7dbe0') + line(p, y0 + hh, p, y0 + hh - 4, '#000', 0.86);
-      if (j === 3)
+      if (j === spec.length - 1)
         result +=
           '<text x="' +
           p +
@@ -224,7 +247,7 @@ function draw() {
       hh +
       '" stroke="black" stroke-width=".93" fill="none"/>';
     result += line(L, y0, L, y0 + hh, '#161616', 0.91, 'cursor');
-    if (j === 3)
+    if (j === spec.length - 1)
       result +=
         '<text x="' +
         (L + span / 2) +
@@ -291,4 +314,6 @@ $('save').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 window.addEventListener('resize', draw);
-switchMode(0);
+const range = new URLSearchParams(location.hash.slice(1)).get('range');
+const tab = modes.findIndex((b) => !b.hidden && b.id && b.id === range);
+switchMode(Math.max(0, tab));

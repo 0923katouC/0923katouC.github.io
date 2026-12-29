@@ -19,7 +19,7 @@ import {
 } from './works.js';
 import { root, parts, bake, textMark, mats } from '../car/kit.js';
 import { hull, markings } from '../car/hull.js';
-import { pods } from '../car/pods.js?v=20261229';
+import { pods } from '../car/pods.js?v=20261229c';
 import { ice } from '../car/ice.js';
 import { interior } from '../car/interior.js';
 import { mergeGeometries } from '../geometry.js';

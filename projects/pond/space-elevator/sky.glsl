@@ -60,7 +60,7 @@ float cloudMass(vec3 q,vec3 shift,float lod){
  // Wake ages in the fixed terrestrial frame even when the camera turns.
  // Remove condensed water from the core and entrain it into a rolling lip.
  float trail=(vehicle.y-q.y)*signY;
- float age=max(0.,trail) / (signY>0. ? .96 : .39);
+ float age=max(0.,trail) / (signY>0. ? .62 : .39);
  vec2 lateral=q.xz-vehicle.xz-vec2(.003,-.0007)*age;
  float r=length(lateral), band=1.-smoothstep(.40,1.56,r);
  float pocket=band*(.14+.19*details);

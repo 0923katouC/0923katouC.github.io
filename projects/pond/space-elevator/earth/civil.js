@@ -14,7 +14,7 @@ import {
   waterfront,
   truss,
 } from './works.js';
-export { landscape } from './shore.js?v=20261229';
+export { landscape } from './shore.js?v=20261229c';
 export function crane() {
   const b = new Forge('Level luffing crane');
   b.block('iron', 0, 11, 0, 19, 22, 23, 3);

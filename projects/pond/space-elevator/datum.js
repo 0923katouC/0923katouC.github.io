@@ -1,4 +1,4 @@
-import { H0, D, CW, clamp, smooth, mix } from './flight.mjs?v=20261229';
+import { H0, D, CW, clamp, smooth, mix } from './flight.mjs?v=20261229c';
 const DEG = Math.PI / 180,
   S = [-1, 1];
 export const rise = D + H0;

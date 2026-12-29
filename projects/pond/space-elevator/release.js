@@ -1,5 +1,5 @@
 import { T, Forge, v, group, random } from './earth/works.js';
-import { smooth, T as duration } from './flight.mjs?v=20261229';
+import { smooth, T as duration } from './flight.mjs?v=20261229c';
 // Dockside clamps withdraw away from the cabin. In the ground coordinates +Z is the approach gallery.
 export function release(pad, texture) {
   const mounts = new Forge('Transport locks');

@@ -4,6 +4,19 @@ import { test } from 'node:test';
 import {
   D,
   EJECT,
+  MAX_THRUST,
+  BOOST_END,
+  HANDOFF,
+  JERK,
+  ROCKET,
+  ACCEL,
+  HOLD,
+  DEPART,
+  RETURN_IGNITION,
+  RETURN_FULL,
+  RETURN_CUTOFF,
+  RETURN_HANDOFF,
+  PULSES,
   SONIC,
   SUBSONIC,
   G,
@@ -45,25 +58,91 @@ test('The two playback clocks agree on every frame and time ramp', () => {
   }
 });
 
-test('An exact 1 km release and 60 seconds of 10 g guide acceleration include a transonic crossing', () => {
+test('A linear acceleration ramp clears 1 km below Mach 1, then crosses at 2 km', () => {
+  assert.equal(state(0).a, 0);
   assert.equal(state(0).v, 0);
-  for (let i = 0; i <= 600; i++) {
-    const t = i / 10,
+  for (let i = 0; i <= 480; i++) {
+    const t = i * 0.1,
       f = state(t);
-    close(f.a, 10 * G);
-    close(f.v, 10 * G * t);
-    close(f.h, 5 * G * t * t);
-    assert.ok(f.n > 10.9 && f.n < 11); // proper load includes effective gravity
+    close(f.a, JERK * t);
+    close(f.v, 0.5 * JERK * t * t);
+    close(f.h, (JERK * t * t * t) / 6);
+    close(f.a / ACCEL, t / MAX_THRUST);
   }
-  assert.ok(SONIC > 3 && SONIC < EJECT && EJECT < 5);
   close(state(EJECT).h, 1000);
+  assert.ok(state(EJECT).mach < 1 && EJECT < SONIC);
+  close(state(SONIC).h, 2000);
   close(state(SONIC).mach, 1);
+  assert.ok(state(SONIC - 0.001).mach < 1 && state(SONIC + 0.001).mach > 1);
   close(state(SUBSONIC, true).mach, 1);
   close(state(CLOUD_TOP).alt, 6300);
-  assert.ok(state(61).a < 10 * G);
-  close(state(68).a, 0);
-  assert.equal(state(100).mach, null);
+  close(state(ROCKET).h, 15000);
+  assert.ok(ROCKET < MAX_THRUST);
   assert.ok(mixLevels(SONIC + 0.012)[6] > mixLevels(SONIC - 0.01)[6] + 0.4);
+});
+
+test('Station hardware is clear before three separate, velocity-changing burns', () => {
+  for (let t = 0; t < DEPART; t += 0.01) {
+    const f = state(t, true);
+    close(f.v, 0);
+    close(f.a, 0);
+    close(f.distance, 0);
+    close(f.power, 0);
+  }
+  const gear = drives(DEPART, true);
+  for (const key of ['capture', 'bridge', 'locks', 'dock']) close(gear[key], 0);
+  close(gear.flip, 1);
+  for (let t = DEPART; t <= RETURN_HANDOFF; t += 0.125) close(drives(t, true).extension, 4.45);
+  close(drives(RETURN_HANDOFF + 4, true).extension, 0);
+  assert.equal(PULSES.length, 3);
+  let speed = 0;
+  for (const [start, end, g] of PULSES) {
+    const peak = state(0.5 * (start + end), true);
+    close(state(start, true).v, -speed);
+    close(peak.a, -g * G);
+    close(peak.power, g / 10);
+    close(peak.jetLength, 54 * Math.sqrt(g / 10));
+    speed += (g * G * (end - start)) / 2;
+    close(state(end, true).v, -speed);
+    close(state(end + 0.06, true).v, -speed);
+    close(state(end + 0.06, true).power, 0);
+    assert.ok(state(end + 0.06, true).distance > state(end, true).distance);
+  }
+  close(state(RETURN_IGNITION, true).v, -speed);
+  assert.ok(RETURN_FULL < 7);
+  assert.ok(state(10, true).distance >= 1000);
+});
+
+test('Rated jet power is held for 60 s on both legs; power and length follow the thrust allocation', () => {
+  assert.equal(HOLD, 60);
+  for (const [down, start, end, off] of [
+    [false, MAX_THRUST, BOOST_END, HANDOFF],
+    [true, RETURN_FULL, RETURN_CUTOFF, RETURN_HANDOFF],
+  ]) {
+    close(end - start, 60);
+    for (let j = 0; j <= 600; j++) {
+      const f = state(start + j / 10, down);
+      close(f.a, down ? -ACCEL : ACCEL);
+      close(f.power, 1);
+      close(f.jetLength, 54);
+    }
+    assert.ok(state(start - 0.01, down).power < 1 && state(end + 0.01, down).power < 1);
+    close(state((end + off) / 2, down).power, 0.5);
+    close(state((end + off) / 2, down).jetLength, 54 / Math.sqrt(2));
+    close(state(off, down).power, 0);
+    for (const t of [0, 2, 4.1, 16, 30, 39, 72, 124, 1540, 2860, 3300, 3891, 4106, 4156, 4199]) {
+      const f = state(t, down);
+      close(f.power, Math.abs(f.jetAccel) / (10 * G));
+      close(f.jetLength, (40 + 14 * f.rocket) * Math.sqrt(f.power));
+      assert.equal(f.jetLength === 0, f.power === 0);
+      assert.ok(Math.abs(f.jetAccel) <= Math.abs(f.a) + 1e-9);
+    }
+    assert.ok(state(3390, down).jetLength > state(2840, down).jetLength);
+    assert.ok(state(3390, down).jetLength > state(3900, down).jetLength);
+  }
+  close(state(8).power, 0);
+  close(state(4106, true).power, 0);
+  assert.ok(state(16).jetLength < state(30).jetLength && state(30).jetLength < state(40).jetLength);
 });
 
 for (const down of [false, true]) {
@@ -94,7 +173,8 @@ for (const down of [false, true]) {
     close(prev.alt, H0 + (down ? 0 : D));
     assert.equal(prev.v, 0);
     assert.equal(prev.a, 0);
-    close(state(down ? 120 : 4080, down).rem, 600);
+    if (!down) close(state(4080).rem, 600);
+    else close(state(4080, true).v, -3200);
     for (const [t] of down ? returnPhases : phases) {
       const a = state(t - 1e-6, down),
         b = state(t + 1e-6, down);
@@ -110,7 +190,7 @@ for (const down of [false, true]) {
     close(drives(FLIP, down).flip, +down);
     close(drives((FLIP + REVERSE) / 2, down).flip, 0.5);
     close(drives(REVERSE, down).flip, +!down);
-    assert.ok(drives(REVERSE + 30, down).burn > 0.9);
+    assert.ok(drives(REVERSE + 30, down).power > 0);
     for (let t = 0; t <= T; t += 0.25) {
       const z = drives(t, down);
       if (z.flip > 0 && z.flip < 1) assert.equal(z.burn, 0);
@@ -137,7 +217,12 @@ for (const down of [false, true]) {
       const q = state(t, down);
       close(s, display(t));
       close(rate, screen(display(t)).rate);
-      assert.equal(fields.at(-1), q.phase[1]);
+      assert.equal(fields[11], q.phase[1]);
+      const z = drives(t, down, q);
+      close(+fields[12], 100 * q.power);
+      close(+fields[13], q.jetLength);
+      close(+fields[14], 100 * z.spray);
+      close(+fields[15], 100 * z.evaporated);
       for (const [key, value] of Object.entries({ h, alt, rem, v, a, radial, east, n })) close(value, q[key]);
     }
     assert.equal(last, T);
@@ -152,6 +237,17 @@ test('Only the Earthbound car experiences the re-entry heat pulse and deploys it
   assert.equal(drives(4058, true).ice, 1);
   assert.equal(drives(4080, true).frost, 1);
   assert.equal(drives(T, true).ice, 0);
+  for (let t = 4057; t < 4129; t += 0.125) {
+    const z = drives(t, true);
+    assert.ok(z.spray > 0.3);
+    close(z.spray * z.evaporated, z.vapor);
+    if (heat(t) > 0.26) close(z.vapor, z.spray);
+  }
+  assert.ok(drives(4106, true).vapor > 0.98);
+  assert.ok(drives(4106, true).spray > drives(4074, true).spray);
+  assert.equal(drives(4106, false).spray, 0);
+  assert.equal(drives(4134, true).vapor, 0);
+  assert.equal(drives(4134, true).spray, 0);
 });
 
 test('Phone framing keeps the rocket, brake plumes and ablative cap above the lower controls', async () => {
@@ -165,26 +261,31 @@ test('Phone framing keeps the rocket, brake plumes and ablative cap above the lo
     [414, 809],
   ]) {
     for (const [s, down, low, high] of [
-      [6.3, false, -38, 8],
-      [30, false, -55, 8],
-      [51, false, -58, 8],
-      [378, false, -14, 58],
-      [374, true, -58, 8],
+      [16, false, -30, 8],
+      [39, false, -55, 8],
+      [51, false, -59, 8],
+      [70, false, -59, 8],
+      [104, false, -59, 8],
+      [401, false, -14, 25],
+      [402, true, -23, 8],
+      [6.2, true, -14, 58],
+      [26, true, -14, 58],
       [506, true, -22, 8],
     ]) {
       const f = state(screen(s).t, down);
       const pose = viewPose(f, 'film', width / height, undefined, height);
       const camera = new PerspectiveCamera(40, width / height, 1, 200000);
       applyPose(camera, pose);
-      for (const x of [-22, 22])
+      const span = down && s < RETURN_HANDOFF ? 26 : 22;
+      for (const x of [-span, span])
         for (const y of [low, high])
-          for (const z of [-15, 15]) {
+          for (const z of [-(span - 7), span - 7]) {
             const point = pose.origin
               .clone()
               .add(new Vector3(x, y, z))
               .project(camera);
             const margin = 0.5 * (point.y + 1) * height;
-            assert.ok(margin >= 210 && margin <= height - 94, width + ' px at ' + s + ' s');
+            assert.ok(margin >= 210 && margin <= height - 94, width + ' px at ' + s + ' s, margin ' + margin);
             assert.ok(Math.abs(point.x) < 0.95);
           }
     }
