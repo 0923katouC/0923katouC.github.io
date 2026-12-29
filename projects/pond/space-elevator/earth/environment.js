@@ -1,6 +1,6 @@
 import { T, PI, v, xz, mix, random, map, coast, geo } from './works.js';
-import { terrain, loadTexture } from '../resources.js';
-export { urban } from '../resources.js';
+import { terrain, loadTexture } from '../resources.js?v=20261229';
+export { urban } from '../resources.js?v=20261229';
 export let sky, sea, low, high, maskNear, maskFar;
 export const ground = async () => {
   [sky, sea, low, high, maskNear, maskFar] = [

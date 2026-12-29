@@ -1,5 +1,5 @@
-import { T, Forge, D, v, place, group, random } from './earth/works.js';
-import { smooth, mix, clamp } from './flight.mjs';
+import { T, Forge, v, group, random } from './earth/works.js';
+import { smooth, T as duration } from './flight.mjs?v=20261229';
 // Dockside clamps withdraw away from the cabin. In the ground coordinates +Z is the approach gallery.
 export function release(pad, texture) {
   const mounts = new Forge('Transport locks');
@@ -82,7 +82,7 @@ export function release(pad, texture) {
     collar,
     clouds,
     update(f, z) {
-      const t = f.t,
+      const t = f.down ? duration - f.t : f.t,
         away = smooth(0, 1.03, t);
       for (let g of slides) g.position.z = 18.976 + 2.114 * away;
       collar.position.z = 17.389 + 1.416 * away;
@@ -90,7 +90,7 @@ export function release(pad, texture) {
       if (!clouds.visible) return;
       light.opacity = z.impulse * 0.94;
       for (const { o, p, a, start, d, angle } of steam) {
-        let u = t - start;
+        let u = (f.down ? 6.6 - t : t) - start;
         o.visible = u >= 0 && u < 7.3;
         if (!o.visible) continue;
         const w = (6 + 10 * u) * d;

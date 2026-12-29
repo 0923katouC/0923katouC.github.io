@@ -1,6 +1,7 @@
 // Camera-space ray in a co-rotating east/up/south frame, all distances here in km.
 uniform vec3 sunDir, pos, rightDir, topDir, frontDir;
-uniform float sim, exposure, density;
+uniform float sim, exposure, density, signY;
+uniform vec3 vehicle;
 uniform sampler2D earth, cities, cover, sky, coast, coarse, localLand, ma, mb, ocean, flecks;
 uniform highp sampler3D volume;
 varying vec2 st;
@@ -46,7 +47,8 @@ vec3 blue(vec3 ray,float h) {
  return mix(film,deep,smoothstep(.4,3.54,h));
 }
 // Height-dependent profiles for a local cumulus field. Density is invariant under view changes.
-float cloudMass(vec3 p,float lod){
+float cloudMass(vec3 q,vec3 shift,float lod){
+ vec3 p=q+shift;
  float height=smoothstep(2.82,3.76,p.y)*(1.-smoothstep(4.4,6.3,p.y));
  vec3 base=vec3(p.x,p.z,p.y*1.28);
  float thick=v3(base*.015+vec3(.313,.872,.114),lod);
@@ -55,10 +57,24 @@ float cloudMass(vec3 p,float lod){
  float details=v3(base*.176+vec3(.375,.253,.19),lod);
  float small=v3(base*.472+vec3(.531,.113,.041),lod);
  float f=broad*.675+details*.23+small*.095;
- // Light wisps through the cable path and separate dense cells either side.
- float r=length(p.xz);
- float aperture=.087*(1.-smoothstep(.12,2.5,r));
- return sat((f-.457+height*.121-.095-aperture)*5.3)*height;
+ // Wake ages in the fixed terrestrial frame even when the camera turns.
+ // Remove condensed water from the core and entrain it into a rolling lip.
+ float trail=(vehicle.y-q.y)*signY;
+ float age=max(0.,trail) / (signY>0. ? .96 : .39);
+ vec2 lateral=q.xz-vehicle.xz-vec2(.003,-.0007)*age;
+ float r=length(lateral), band=1.-smoothstep(.40,1.56,r);
+ float pocket=band*(.14+.19*details);
+ float mass=sat((f-.457+height*.121-.095+pocket)*5.3)*height;
+ if(r<1.56 && trail>-.04 && age<16.){
+   float radius=.027+.18*(1.-exp(-age*.79))+.022*age;
+   float rough=(small-.5)*.046+(details-.5)*.061;
+   float radial=r+rough-radius;
+   float clear=1.-smoothstep(-.022,.014,radial);
+   float roll=exp(-abs(radial)/(.022+.011*age));
+   float life=smoothstep(-.04,.02,trail)*(1.-smoothstep(6.,16.,age));
+   mass=mass*(1.-.97*life*clear)+life*roll*(.25+.69*small)*height;
+ }
+ return mass;
 }
 vec3 puff(vec3 col,vec3 d,vec3 u,float endKm,float pix){
   float dy=sign(d.y)*max(.001,abs(d.y));
@@ -78,12 +94,15 @@ vec3 puff(vec3 col,vec3 d,vec3 u,float endKm,float pix){
     vec3 q=u+d*t;
     q.y+=dot(q.xz,q.xz)/(2.*R);
     float lod=clamp(log2(dl*2.6),0.,2.5);
-    float m=cloudMass(q+shift,lod);
+    float m=cloudMass(q,shift,lod);
     if(m<.008)continue;
     float opacity=1.-exp(-m*dl*1.58);
-    float diffuse=sat((m-cloudMass(q+shift+sunDir*.43,lod))*.76+.34);
+    float diffuse=sat((m-cloudMass(q+sunDir*.43,shift,lod))*.76+.34);
     float light=.26+.36*diffuse+.28*smoothstep(3.,5.8,q.y);
     vec3 cm=mix(vec3(.383,.487,.611),vec3(1.06,1.065,1.054),light)+shine*.143;
+    float radial=length(q.xz-vehicle.xz);
+    float displaced=smoothstep(.0,.32,(vehicle.y-q.y)*signY)*(1.-smoothstep(6.,11.,abs(vehicle.y-q.y)));
+    cm*=1.-.36*displaced*(1.-smoothstep(.07,.38,radial));
     cm=mix(cm,seaHaze,.55*smoothstep(12.,68.,t));
     accum+=cm*opacity*trans;trans*=1.-opacity;
   }

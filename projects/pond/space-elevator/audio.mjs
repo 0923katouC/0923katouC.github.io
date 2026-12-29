@@ -1,4 +1,14 @@
-import { smooth, clamp } from './flight.mjs';
+import {
+  smooth,
+  state,
+  drives,
+  SONIC,
+  SUBSONIC,
+  EJECT,
+  ROCKET,
+  FLIP,
+  REVERSE,
+} from './flight.mjs?v=20261229';
 // Original non-musical mechanical ambience. A virtual contact microphone inside the cabin.
 // Each layer is filtered noise, with no recordings or outside dependencies.
 const layers = [
@@ -11,48 +21,76 @@ const layers = [
   [32, 190],
   [190, 1650],
 ];
-export function mixLevels(t, speed = 1) {
-  const on = (a, b) => smooth(a, b, t),
-    off = (a, b) => 1 - on(a, b);
-  const fans = 0.24 + 0.76 * on(0.15, 3);
-  const thrust = on(61.5, 66) * off(171, 180);
-  const traction = on(169, 182) * off(4050, 4198);
-  const cruise = on(1250, 1500) * off(2700, 2930);
-  const wind = on(0.25, 3.6) * off(72, 169);
-  const envelope = (dt, tau = 0.18) => (dt < 0 ? 0 : Math.exp(-dt / tau) * Math.min(1, dt * 210));
-  const plate = (a, b) => on(a, a + 0.66) * off(b - 0.72, b);
+// Noise envelopes are tied to physical time. The short double impact and
+// release decay are a cinematic cabin mix, not an external acoustic prediction.
+const launchCues = [
+  [0.06, 0.8, 0.54],
+  [0.77, 0.46, 1.14],
+  [SONIC, 1.18, 0.34],
+  [SONIC + 0.145, 0.77, 0.72],
+  [EJECT, 0.61, 0.54],
+  [11.18, 0.25, 0.36],
+  [ROCKET, 0.72, 1.15],
+  [67.87, 0.4, 0.62],
+  [4067, 0.14, 0.87],
+  [4095.8, 0.15, 0.51],
+  [4167, 0.17, 0.42],
+  [4192, 0.23, 0.41],
+  [4194, 0.31, 0.42],
+  [4197.9, 0.38, 0.4],
+  [4199.48, 0.63, 0.29],
+];
+const returnCues = [
+  [0.39, 0.46, 0.43],
+  [6, 0.41, 0.45],
+  [31, 0.28, 0.73],
+  [121, 0.33, 0.67],
+  [4016, 0.36, 0.76],
+  [4052, 0.61, 0.58],
+  [4077, 0.32, 0.7],
+  [4100, 0.31, 1.64],
+  [4113, 0.39, 0.55],
+  [4123, 0.37, 0.65],
+  [4130, 0.51, 0.6],
+  [4143, 0.47, 0.6],
+  [4151, 0.29, 0.6],
+  [SUBSONIC, 0.57, 0.47],
+  [4198.97, 0.44, 0.5],
+  [4199.71, 0.61, 0.3],
+];
+const turnover = [
+  [FLIP, 0.56, 1.78],
+  [REVERSE - 1, 0.81, 1.12],
+  [REVERSE + 11, 0.6, 2.3],
+];
+export function mixLevels(t, down = false) {
+  const f = state(t, down),
+    z = drives(t, down);
+  const window = (a, b, duration = 0.7) => smooth(a, a + duration, t) * (1 - smooth(b - duration, b, t));
+  const envelope = (dt, tau) => (dt < 0 ? 0 : Math.exp(-dt / tau) * Math.min(1, dt * 290));
+  const wind = smooth(20, 350, Math.abs(f.v)) * (1 - smooth(5000, 49000, f.h));
   let punch = 0,
     click = 0;
-  for (const [time, gain, tau] of [
-    [0.12, 0.59, 0.55],
-    [1.06, 0.41, 1.4],
-    [3.52, 0.27, 0.32],
-    [63.15, 0.54, 1.3],
-    [64.6, 0.35, 0.79],
-    [178.3, 0.31, 0.7],
-    [180, 0.33, 0.74],
-    [4067, 0.14, 0.87],
-    [4095.8, 0.15, 0.51],
-    [4167, 0.17, 0.42],
-    [4192, 0.23, 0.41],
-    [4194, 0.31, 0.42],
-    [4197.9, 0.38, 0.4],
-    [4199.48, 0.63, 0.29],
-  ]) {
-    punch += gain * envelope(t - time, tau);
-    click += gain * envelope(t - time, 0.057);
+  for (const group of [turnover, down ? returnCues : launchCues]) {
+    for (const [time, gain, tau] of group) {
+      punch += gain * envelope(t - time, tau);
+      click += gain * envelope(t - time, 0.055);
+    }
   }
-  const machinery = plate(4066, 4096) + plate(4167, 4195) + plate(4192, 4199.75);
-  const pulse = Math.sin(Math.PI * clamp(t / 4)) ** 2;
+  const machinery =
+    window(FLIP, REVERSE, 6) +
+    (down
+      ? window(0, 34) + window(4016, 4053) + window(4129, 4143)
+      : window(4066, 4096) + window(4167, 4195) + window(4195, 4199.75));
   return [
-    0.026 + 0.008 * Math.sin(0.216 * t) + 0.13 * fans * off(62, 79) + 0.193 * thrust + 0.038 * traction,
-    0.104 * fans * off(61, 72) + 0.017 * thrust + 0.271 * pulse,
-    0.076 * wind + 0.014 * fans * off(56, 73) + 0.022 * thrust,
-    0.127 * thrust + 0.059 * wind + 0.084 * pulse,
-    0.026 * traction * (1 - 0.47 * cruise) + 0.027 * machinery,
-    0.006 * traction + 0.023 * machinery,
-    punch * 0.52,
-    click * 0.48,
+    0.024 + 0.008 * Math.sin(0.216 * t) + 0.137 * z.fan + 0.213 * z.boost + 0.036 * z.pull + 0.138 * f.heat,
+    0.096 * z.fan + 0.023 * z.boost + 0.21 * z.impulse + 0.092 * f.heat,
+    0.075 * wind + 0.019 * z.fan + 0.023 * z.boost + 0.074 * f.heat,
+    0.139 * z.boost + 0.067 * wind + 0.085 * z.impulse + 0.153 * f.heat,
+    0.027 * z.pull * (1 - 0.51 * window(1300, 2900, 200)) + 0.049 * machinery,
+    0.006 * z.pull + 0.035 * machinery + 0.043 * z.frost + 0.041 * f.heat,
+    0.48 * punch,
+    0.31 * click,
   ];
 }
 export function makeBed(i, rate, n, seed) {
@@ -104,10 +142,10 @@ export function engineSound() {
       filter.push(vol);
     }
   }
-  function update(t, play) {
+  function update(t, play, down = false) {
     if (!ctx) return;
     const now = ctx.currentTime,
-      values = mixLevels(t);
+      values = mixLevels(t, down);
     const target = active && play ? 0.713 : 0;
     gate.gain.setTargetAtTime(target, now, 0.042);
     filter.forEach((o, i) => o.gain.setTargetAtTime(values[i], now, 0.02));

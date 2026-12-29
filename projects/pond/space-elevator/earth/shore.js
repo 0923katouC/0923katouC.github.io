@@ -16,8 +16,8 @@ import {
   coast,
   engine,
 } from './works.js';
-import { crane, stack } from './civil.js';
-import { urban } from './environment.js';
+import { crane, stack } from './civil.js?v=20261229';
+import { urban } from './environment.js?v=20261229';
 const inland = 119 * D;
 function city() {
   const b = new Forge('Libreville');

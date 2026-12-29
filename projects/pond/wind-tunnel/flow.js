@@ -1,5 +1,6 @@
 import * as T from './three.mjs';
 import { clamp, seeded } from './geometry.js';
+import { FieldView } from './field-view.js';
 
 // Pack the actual world-space triangles, not bounding boxes. Meshes with indexed
 // geometry keep their indices, so a large import does not expand into triangle soup.
@@ -212,7 +213,7 @@ export class Wind {
     this.token = 0;
     this.request = 0;
     this.map = new Map();
-    this.url = new URL('./solver.js', import.meta.url);
+    this.url = new URL('./solver.js?v=20261229', import.meta.url);
     this.u = {
       viewport: { value: new T.Vector2() },
       clock: { value: 0 },
@@ -240,23 +241,37 @@ export class Wind {
   init(root, shape, opts, packed) {
     const { meshes, transfer } = packed || packModel(root);
     this.worker?.terminate();
+    this.live?.dispose();
+    this.live = null;
+    this.spare = null;
+    this.focus = null;
+    this.stats = null;
+    this.pendingDistance = 0;
+    this.boundary = null;
+    this.lastClock = null;
+    this.probeKey = null;
     this.ready = false;
     this.busy = false;
     this.active = '';
     this.token++;
     this.hide();
     this.map.clear();
-    this.events('solving');
     this.opts = opts;
+    this.events('solving');
     this.u.inlet.value = shape.maxX - shape.length;
     this.u.outlet.value = shape.maxX;
     const w = (this.worker = new Worker(this.url));
     w.onerror = (err) => {
+      if (this.worker !== w) return;
       console.error(err);
       this.events('error');
     };
     w.onmessage = ({ data }) => {
       if (data.version !== this.token) return;
+      if (data.type === 'field') {
+        this.acceptField(data);
+        return;
+      }
       if (data.type === 'ready') {
         this.ready = true;
         this.elapsed = data.elapsed;
@@ -275,7 +290,85 @@ export class Wind {
         else this.send();
       }
     };
-    w.postMessage({ type: 'init', meshes, shape, version: this.token }, transfer);
+    const { real, speed, yaw } = opts;
+    const compact =
+      matchMedia('(max-width: 820px), (pointer: coarse)').matches ||
+      navigator.hardwareConcurrency <= 4 ||
+      navigator.deviceMemory <= 4;
+    if (real) {
+      this.live = new FieldView(this.scene, shape, opts, compact);
+      this.busy = true;
+    }
+    w.postMessage({ type: 'init', real, speed, yaw, compact, meshes, shape, version: this.token }, transfer);
+  }
+  // At most one in-flight simulation job and two transferred field buffers.
+  // Coalesce slider events and discard results for superseded geometries.
+  requestField() {
+    if (this.busy || !this.live) return;
+    const { speed, yaw, playing, visible } = this.opts;
+    const grid = this.live.grid;
+    const reset = !grid || this.boundary?.speed !== speed || this.boundary?.yaw !== yaw;
+    if (!reset && (!visible || !playing || !speed || this.pendingDistance < grid.h * 0.65)) return;
+    if (reset) {
+      this.ready = false;
+      this.live.group.visible = false;
+      this.events('solving');
+    }
+    const buffer = this.spare;
+    this.spare = null;
+    this.busy = true;
+    this.worker.postMessage(
+      {
+        type: 'advance',
+        version: this.token,
+        request: ++this.request,
+        speed,
+        yaw,
+        distance: this.pendingDistance,
+        buffer,
+      },
+      buffer ? [buffer] : []
+    );
+  }
+  acceptField(data) {
+    this.busy = false;
+    this.boundary = { speed: data.speed, yaw: data.yaw };
+    // Keep accumulated advective distance and completed steps in sync.
+    // A final full CFL step may place the grid slightly ahead of the display.
+    this.pendingDistance -= data.advanced;
+    const { speed, yaw, playing, visible } = this.opts;
+    if (data.speed !== speed || data.yaw !== yaw) {
+      this.spare = data.field.buffer;
+      this.requestField();
+      return;
+    }
+    if (!data.reset && (!playing || !visible || document.hidden)) {
+      this.spare = data.field.buffer;
+      return;
+    }
+    this.spare = this.live.accept(data);
+    this.stats = { h: data.h, solids: data.solids, steps: data.steps, time: data.time };
+    if (data.reset || !this.ready) {
+      this.live.update(this.opts);
+      this.probeKey = null;
+      this.ready = true;
+      this.pendingDistance = 0;
+      this.locateProbe();
+      this.events('done');
+    } else this.events('frame');
+  }
+  locateProbe() {
+    const { probe, mode } = this.opts;
+    if (!probe?.target || mode !== 'smoke') {
+      this.probeKey = null;
+      this.focus = null;
+      return;
+    }
+    if (!this.live.grid || this.probeKey === probe.target) return;
+    this.probeKey = probe.target;
+    this.focus = this.live.grid.probe(probe.target);
+    this.opts.height = this.focus.height;
+    probe.lateral = this.focus.lateral;
   }
   key() {
     let o = this.opts;
@@ -291,6 +384,17 @@ export class Wind {
   }
   update(opts) {
     this.opts = opts;
+    if (this.live) {
+      this.live.update(opts);
+      if (this.live.grid && (opts.yaw !== this.live.grid.yaw || opts.speed !== this.live.grid.speed)) {
+        this.live.group.visible = false;
+        this.ready = false;
+        this.events('solving');
+      }
+      this.locateProbe();
+      this.requestField();
+      return;
+    }
     this.u.density.value = opts.mode === 'smoke' ? 0.111 + 0.889 * opts.density : opts.density;
     this.u.heat.value = +opts.heat;
     if (this.mesh) this.mesh.visible = opts.visible;
@@ -346,6 +450,16 @@ export class Wind {
     this.events('done');
   }
   draw(t, width, height, dpr) {
+    if (this.live) {
+      const dt = t - (this.lastClock ?? t);
+      this.lastClock = t;
+      this.live.draw(t, width, height, dpr);
+      if (dt > 0 && this.ready) {
+        this.pendingDistance = Math.min(0.28, this.pendingDistance + dt);
+        this.requestField();
+      }
+      return;
+    }
     this.u.clock.value = t;
     this.u.fade.value = this.opts.speed ? (this.focus ? 0.63 : 1) : 0;
     this.u.viewport.value.set(width * dpr, height * dpr);

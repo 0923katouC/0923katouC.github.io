@@ -1,10 +1,11 @@
 import * as T from './three.mjs';
 import { root, parts, set } from './car/kit.js';
-import { rotors, leads } from './car/pods.js';
+import { exhaust } from './propulsion.js';
+import { rotors, leads } from './car/pods.js?v=20261229';
 import { pose } from './ark/core.js';
 import { pose as counter } from './cw/core.js';
-import { smooth, clamp, mix, H0, drives } from './flight.mjs';
-import { portal } from './cables.js';
+import { smooth, drives } from './flight.mjs?v=20261229';
+import { portal } from './cables.js?v=20261229';
 import { mergeGeometries } from './geometry.js';
 const V = (...p) => new T.Vector3(...p);
 // Retain an individually inspectable hierarchy, with a batched display copy of static skin.
@@ -17,7 +18,7 @@ export function exterior(ship) {
     const parent = o.parent,
       id = parent.userData.module;
     if (['hold', 'door', 'seat', 'cabin', 'crane'].includes(id)) return;
-    if (/(Fold|_Rotor|_Ignition)/.test(parent.name)) return;
+    if (['thrust', 'brake', 'ice'].includes(id) || /Fold/.test(parent.name)) return;
     if (o.material.transparent) return;
     const k = o.material;
     if (!grouped.has(k)) grouped.set(k, []);
@@ -147,82 +148,6 @@ function seats() {
   }
   return { move, rows, posts };
 }
-function exhaust() {
-  const jets = [];
-  const gas = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: true,
-    blending: T.AdditiveBlending,
-    toneMapped: false,
-    uniforms: { sim: { value: 0 }, rocket: { value: 0 }, power: { value: 0 } },
-    vertexShader: `
-  #include <common>
-  #include <logdepthbuf_pars_vertex>
-  varying vec2 coord;varying vec3 v,n;
-  uniform float sim;
-  void main(){
-    vec3 jet=position;
-    float t=1.-uv.y;
-    float swing=.048*t*t;
-    jet.x+=swing*(sin(7.*sim+t*21.)+cos(51.*t+sim*4.));
-    jet.z+=swing*(cos(8.*sim+t*31.)+cos(37.*t+sim*3.));
-    jet.xz*=.886+.087*cos(39.*t-8.*t*t)+.024*sin(37.*t-sim*13.);
-    coord=uv;vec4 q=modelViewMatrix*vec4(jet,1.);v=q.xyz;
-    n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*q;
-    #include <logdepthbuf_vertex>
-  }`,
-    fragmentShader: `
-  #include <common>
-  #include <logdepthbuf_pars_fragment>
-  uniform float sim,rocket,power;
-  varying vec2 coord;varying vec3 v,n;
-  void main(){
-    #include <logdepthbuf_fragment>
-    float y=1.-coord.y;
-    float mask=abs(dot(normalize(-v),normalize(n)));
-    float streak=pow(.5+.5*cos(38.*y/(1.+.41*y)-.98*sin(sim*6.)),5.);
-    float arc=.77+.15*sin(coord.x*62.83+y*12.-sim*23.)+.08*cos(coord.x*25.13-y*17.+sim*36.);
-    float flow=y*(8.-3.2*y);
-    float wave=.5+.5*sin(6.28318*flow+.24*cos(sim*17.));
-    float detail=.5+.31*sin(12.56*coord.x+139.*y-36.*sim)+.18*sin(43.9823*coord.x+237.*y-58.*sim);
-    float main=pow(max(mask,.022),1.22)*pow(max(.0,1.-y),2.02);
-    float f=main*(.71+.2*arc+.28*streak+.11*detail)*(.79+.23*wave);
-    vec3 col=mix(vec3(.061,.17,.334),vec3(.077,.269,1.24),rocket);
-    col=mix(col,vec3(1.41,.457,.108),rocket*smoothstep(.066,.397,f+.17*wave*main));
-    col=mix(col,vec3(.624,.931,1.62),smoothstep(.363,.85,f));
-    col+=vec3(.53,.689,1.09)*pow(wave,6.)*pow(main,1.38);
-    gl_FragColor=vec4(col,min(1.,f*(2.12+1.27*rocket))*power);
-  }`,
-  });
-  const sleeve = new T.CylinderGeometry(0.913, 2.66, 1, 32, 56, true).translate(0, -0.5, 0);
-  const core = new T.CylinderGeometry(0.789, 0.108, 1, 32, 44, true).translate(0, -0.5, 0);
-  for (const p of parts.filter((o) => o.name.includes('_Ignition'))) {
-    const main = new T.Mesh(sleeve, gas),
-      inner = new T.Mesh(core, gas);
-    main.position.copy(p.position);
-    main.position.y -= 0.329;
-    inner.position.copy(main.position);
-    main.renderOrder = inner.renderOrder = 5;
-    p.parent.add(main, inner);
-    jets.push([main, inner, p]);
-  }
-  return (f, z) => {
-    const power = Math.max(0.47 * z.fan * smooth(0.35, 2.8, f.t), z.boost);
-    gas.uniforms.sim.value = f.t;
-    gas.uniforms.rocket.value = z.boost;
-    gas.uniforms.power.value = power;
-    for (let i = 0; i < jets.length; i++) {
-      const [m, n, p] = jets[i];
-      p.visible = m.visible = n.visible = power > 0.003;
-      m.scale.y =
-        (0.43 + power * 0.57) *
-        (8.8 + z.boost * mix(13, 25, smooth(64, 171, f.t))) *
-        (0.963 + 0.033 * Math.sin(i + f.t * 32.6));
-      n.scale.y = m.scale.y * 0.62;
-    }
-  };
-}
 function driveRings() {
   const mats = [0x61d5ff, 0xffb04a].map(
     (color) =>
@@ -247,10 +172,10 @@ function driveRings() {
   }
   return (f, z) => {
     for (const o of reels) {
-      o.material = mats[f.k === 5 ? 1 : 0];
+      o.material = mats[z.braking ? 1 : 0];
       o.visible = z.pull > 0.001 || z.impulse > 0.001;
     }
-    for (let m of mats) m.opacity = 0.91 * z.impulse + z.pull * (f.k === 4 ? 0.31 : 0.85);
+    for (let m of mats) m.opacity = 0.91 * z.impulse + z.pull * (f.phase[3] === 'CRUISE' ? 0.31 : 0.85);
   };
 }
 export function mechanisms() {
@@ -275,7 +200,7 @@ export function mechanisms() {
   const lamps = [flash, arc];
   let crewMode;
   function control(f, anchor, interior = false) {
-    const z = drives(f.t);
+    const z = drives(f.t, f.down);
     if (interior !== crewMode) {
       for (const obj of [...cabins, ...lights]) obj.visible = interior;
       crewMode = interior;
@@ -285,12 +210,19 @@ export function mechanisms() {
     set('dock', z.dock);
     set('lock', z.lock);
     set('burn', z.burn);
+    set('ice', z.ice);
+    set('brake', z.ice);
     for (let i = 0; i < rotors.length; i++) rotors[i].rotation.y = z.spin * 199.356 * (i % 2 === 0 ? -1 : 1);
     crew.move(z.tilt);
     exhaustUpdate(f, z);
     reels(f, z);
-    flash.intensity = z.impulse * 12597 + z.pull * 284;
-    arc.intensity = z.boost * 581;
+    const side = 2 * z.flip - 1;
+    flash.position.y = side * (f.heat > 0 ? 15.5 : 9.4);
+    flash.color.set(f.heat > 0.05 ? 0xff5717 : z.boost > 0.4 ? 0xff9a5a : 0x72d6ff);
+    flash.intensity = z.impulse * 11900 + z.pull * 284 + z.burn * 2200 + f.heat * 7600 + z.frost * 780;
+    arc.position.y = side * 6.6;
+    arc.color.set(f.heat > 0.05 ? 0xff6218 : z.boost > 0.4 ? 0xffb876 : 0x66cfff);
+    arc.intensity = z.burn * 1170 + f.heat * 1760;
     for (let k of ['capture', 'locks', 'bridge']) pose(k, z[k]);
     pose('transit', 0.5 - 0.5 * Math.cos(f.t * 0.0136));
     counter('wings', 0.72 + 0.14 * Math.cos(0.0018 * f.t));

@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07111c">
-  <meta name="description" content="乘坐 02 号轿厢，从加蓬海上始发站沿导缆上行 35,786 公里，抵达方舟国际空间站。可切换 11 个机位、倍速和飞行曲线。">
+  <meta name="description" content="乘坐 02 号轿厢往返加蓬与方舟。体验千米弹射、突破音障、引擎翻转和冰盾再入，切换 13 个机位或查看双程飞行曲线。">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="canonical" href="https://0923katouC.github.io/projects/pond/space-elevator/">
-  <meta property="og:title" content="太空电梯 · 加蓬至方舟">
-  <meta property="og:description" content="乘坐 02 号轿厢，从加蓬海上始发站沿导缆上行 35,786 公里，抵达方舟国际空间站。可切换 11 个机位、倍速和飞行曲线。">
+  <meta property="og:title" content="太空电梯 · 加蓬与方舟往返">
+  <meta property="og:description" content="乘坐 02 号轿厢往返加蓬与方舟。体验千米弹射、突破音障、引擎翻转和冰盾再入，切换 13 个机位或查看双程飞行曲线。">
   <meta property="og:image" content="https://0923katouC.github.io/projects/pond/space-elevator/cover.webp">
   <meta property="og:url" content="https://0923katouC.github.io/projects/pond/space-elevator/">
-  <title>太空电梯 · 加蓬至方舟 | CMC 池沼仿真</title>
+  <title>太空电梯 · 加蓬与方舟往返 | CMC 池沼仿真</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
-  <link rel="preload" as="image" href="./cover.webp">
+  <link rel="preload" as="image" href="./cover.webp?v=20261229">
   <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
   <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
   <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
@@ -26,8 +26,8 @@
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./start.js"></script>
+  <link rel="stylesheet" href="./style.css?v=20261229">
+  <script type="module" src="./start.js?v=20261229"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#viewport"><span data-zh="跳到模拟" data-en="Skip to simulation">跳到模拟</span></a>
@@ -71,7 +71,11 @@
   <div class="fade fadeB"></div>
   <header class="flight-head">
    <div class="mission"><svg class="logo"><use href="#i-logo"/></svg><div>
-    <h1>加蓬 <svg class="i"><use href="#i-arrow"/></svg> 方舟</h1><span>太空电梯 <b> / </b> SEV-02</span>
+    <h1><strong id="from">加蓬</strong><svg class="i"><use href="#i-arrow"/></svg><strong id="to">方舟</strong></h1><span>太空电梯 <b> / </b> SEV-02</span>
+   </div>
+   <div class="route" role="group" aria-label="选择航程">
+     <button id="outbound" aria-pressed="true" title="加蓬至方舟">上行</button>
+     <button id="inbound" aria-pressed="false" title="从方舟返回加蓬">返航</button>
    </div></div>
    <nav class="toptools" aria-label="场景工具">
     <a class="chip chart-link" id="openCurves" href="./curves/" title="飞行曲线" aria-label="飞行曲线">
@@ -88,12 +92,13 @@
   </header>
   <div class="hud">
     <div id="stage">
-     <div class="eyebrow"><i id="signal"></i><span id="phaseNo">01</span> <b></b> <span id="phaseEN">MAGLEV</span> <span id="compactRate"></span></div>
+     <div class="eyebrow"><i id="signal"></i><span id="phaseNo">01</span> <b></b> <span id="phaseEN">MAGLEV</span> <span id="liveCue"></span><span id="compactRate"></span></div>
      <div class="event"><span id="phase">准备发射</span><span id="detail">始发站 · 02 号发射位</span></div>
     </div>
     <dl id="telemetry">
      <div class="metric"><dt id="met1">距起点</dt><dd id="position">0 <em>m</em></dd></div>
      <div class="metric"><dt>沿缆速度</dt><dd id="speed">0 <em>m/s</em></dd></div>
+     <div class="metric acceleration"><dt>沿缆加速度</dt><dd id="accel">0 <em>g</em></dd></div>
      <div class="metric"><dt>乘员过载</dt><dd id="force">1.00 <em>g</em></dd></div>
      <div class="metric"><dt>飞行时间</dt><dd id="physical">00:00:00</dd></div>
     </dl>
@@ -126,31 +131,32 @@
  <div id="notice" role="status" hidden></div>
  <button id="show" title="显示界面 H" aria-label="显示界面" class="round" hidden><svg class="i"><use href="#i-hide"/></svg></button>
  <div id="loading" aria-live="polite">
-   <img class="loading-art" alt="" src="./cover.webp" width="1440" height="810" fetchpriority="high">
-   <div class="splash"><svg class="logo"><use href="#i-logo"/></svg><h2>加蓬至方舟</h2><div class="meter"><i></i></div><div id="loadingStatus">正在启动三维引擎</div>
+   <img class="loading-art" alt="" src="./cover.webp?v=20261229" width="1440" height="810" fetchpriority="high">
+   <div class="splash"><svg class="logo"><use href="#i-logo"/></svg><h2>加蓬 ↔ 方舟</h2><div class="meter"><i></i></div><div id="loadingStatus">正在启动三维引擎</div>
     <noscript>打开 JavaScript 即可飞行。</noscript>
-    <div class="splash-links"><a href="./media/preview.mp4">60 秒速览</a><a href="./curves/">飞行曲线</a><a hidden id="retry" href="./">重新加载</a></div>
+    <div class="splash-links"><a href="./media/preview.mp4?v=20261229">60 秒速览</a><a href="./curves/">飞行曲线</a><a hidden id="retry" href="./">重新加载</a></div>
    </div>
  </div>
 </main>
 <dialog id="help">
  <div class="dialog-head"><h2>飞行手册</h2><button class="round" id="close" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="sections">
-  <p>02 号轿厢从加蓬海上始发站上行 35,786 公里，停在方舟国际空间站的 02 号泊位。九万公里处的顶部配重站可从机位菜单单独查看。</p>
-  <p class="guide-links"><a id="quickWatch" href="./media/preview.mp4">观看 60 秒速览</a><a id="openCurvesHelp" href="./curves/">飞行曲线</a><a href="./curves/flight.csv" download="太空电梯飞行记录.csv">下载飞行记录</a></p>
+  <p>在左上角选择「上行」或「返航」，再按播放。02 号轿厢沿导缆往返于加蓬海上始发站和方舟国际空间站，单程 35,786 公里。打开「飞行阶段」可直接跳到音爆、引擎翻转、冰盾展开或再入。</p>
+  <p class="guide-links"><a id="quickWatch" href="./media/preview.mp4?v=20261229">观看 60 秒速览</a><a id="openCurvesHelp" href="./curves/">飞行曲线</a><a id="flightData" href="./curves/flight.csv" download="太空电梯上行记录.csv">下载上行记录</a></p>
   <h3>播放方式</h3>
   <p>十分钟放映保留前 3 分钟及最后 2 分钟的原速，中途平滑加快至 16 倍。实飞按物理时钟走完 70 分钟。手动选择固定倍速会切到实飞时间轴并保留当前位置。</p>
   <h3>观察与操作</h3>
   <p>拖动旋转，滚轮或双指捏合缩放。右键拖动平移。点击机位菜单可看舱内、接驳平台和各站。选择「返回跟拍」恢复连续镜头。全线总览的定位点仅作导航，位置按实际距离绘制。</p>
-  <div class="keys"><span><kbd>空格</kbd> 播放与暂停</span><span><kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒</span><span><kbd>H</kbd> 隐藏界面</span><span><kbd>F</kbd> 全屏</span><span><kbd>M</kbd> 环境声</span><span><kbd>R</kbd> 回到起点</span><span><kbd>1</kbd> 至 <kbd>0</kbd> 切换机位</span><span><kbd>W</kbd> 方舟牵引机</span></div>
-  <p>牵引机上有四组对转轮。每束导缆里的两股铜色牵引索随轿厢同步运动，火箭关机后由方舟端接手牵引。进入最后两分钟后，按 W 可观察轮组减速至静止。</p>
+  <div class="keys"><span><kbd>空格</kbd> 播放与暂停</span><span><kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒</span><span><kbd>H</kbd> 隐藏界面</span><span><kbd>F</kbd> 全屏</span><span><kbd>M</kbd> 环境声</span><span><kbd>R</kbd> 回到起点</span><span><kbd>1</kbd> 至 <kbd>0</kbd> 切换机位</span><span><kbd>W</kbd> 方舟牵引机</span><span><kbd>E</kbd> 动力舱</span><span><kbd>I</kbd> 冰盾下方</span></div>
+  <p>上行时约第 3.44 秒突破音障，第 4.52 秒抵达千米弹射终点，第 11 秒冲出云层。涡轮和火箭共用八个喷口。制动时，四座动力舱先向外滑出，再翻转 180° 并反推。按 M 可听到弹射、音爆与机械锁定声。</p>
   <h3>仪表读数</h3>
-  <p>沿缆速度相对随地球转动的导缆测量。过载取乘员支承加速度的模，包括当地有效重力和随缆共转所需的横向加速度。动力、耐热和承力按科幻设定处理。峰值 10 g 是剧情参数。</p>
+  <p>速度和加速度以随地球转动的导缆为参考，朝向方舟为正。上行前 60 秒，沿缆加速度保持 10 g。乘员过载还计入当地有效重力和共转所需的横向加速度，起飞后约为 11 g。马赫数取速率与当地声速之比。</p>
   <div id="extra"></div>
   <h3>运动模型</h3>
-  <p>以发射时轿厢中心为零点，弹射阶段使用 4 秒正弦平方加速度脉冲。随后各段按半余弦曲线调整速度，最高达 13.681 km/s，第 25 至 45 分钟匀速巡航。最后两分钟驶过余下 600 米，停靠时速度为零。</p>
+  <p>前 60 秒的恒加速跨越电磁弹射、涡轮和火箭三个阶段，随后用 8 秒平滑卸载推力。两趟航程各自在第 25 至 45 分钟匀速巡航，上行速度约 11.918 km/s，返航速率约 12.966 km/s。上行最后两分钟驶过余下 600 米。返航在距地面站约 118 公里处以 3.2 km/s 进入末段减速。</p>
   <p>在赤道共转近似下，地心距为 r，速度为 v，沿缆加速度为 a。地球引力参数和自转角速度分别记作 μ 和 Ω。乘员支承加速度的径向分量为 a + μ/r² − Ω²r，向东分量为 2Ωv。两者的平方和开方后除以标准重力加速度 9.80665 m/s²，即为过载读数。</p>
-  <p>近景按米建模，渲染原点跟随轿厢移动。背景采用球面投影，地表纹理和天气分别取自不同日期。岸线高程沿用 1.52 倍显示。气动加热、缆绳强度和供能采用科幻设定。</p>
+  <p>返航时，底部桁架和四片防护翼先展开，再凝结冰层。再入发光强度参考<a target="_blank" rel="noopener" href="https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56">驻点对流加热的近似关系</a>，随空气密度的平方根和速率的三次方变化。冷却后，残冰脱落，支架收起，涡轮接手近地制动。</p>
+  <p>航程遵循预设运动曲线。推进能力、人体耐受、冰盾防护与喷流形态均属科幻设定。热流只控制视觉与声音，未计算材料温度或热防护极限。近景按米建模，地表纹理和天气取自不同日期，岸线高程采用 1.52 倍显示。</p>
   <h3>地表与云层</h3>
   <p class="credit">全球地表和夜光采用 NASA Earth Observatory 的 <a target="_blank" rel="noopener" href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/">Blue Marble</a> 及 <a target="_blank" rel="noopener" href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">Black Marble</a>。云层由 Greg Shirah 制作，取自 <a target="_blank" rel="noopener" href="https://svs.gsfc.nasa.gov/3657/">NASA SVS / GEOS-5</a> 并叠加程序生成的近地云。近岸由 <a target="_blank" rel="noopener" href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> 和 <a target="_blank" rel="noopener" href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> 合成。天空来自 <a href="https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a>，由 Greg Zaal 和 Jarod Guest 发布。<br>© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
  <p class="credit">地球参数参考 <a href="https://earth-info.nga.mil/?action=wgs84&amp;dir=wgs84" target="_blank" rel="noopener">NGA WGS 84</a>。三维渲染采用 <a href="/projects/games/rooftop-reunion/vendor/LICENSE">Three.js r180</a>。</p>

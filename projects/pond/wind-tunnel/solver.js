@@ -1,5 +1,6 @@
-// This worker uses a coarse potential-flow guide field and a separate illustrative
-// wake. It is not a force or pressure solver. Distances are in model metres.
+// Shared triangle voxelization and worker entry. The original mode below
+// combines potential flow and an illustrative wake. The unsteady mode
+// transfers control to fluid.mjs. Distances are in model metres.
 // x runs downstream, y is up, z points to the car's left.
 const centre = 1.45,
   clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -620,10 +621,15 @@ function paths(params) {
     [starts.buffer, values.buffer]
   );
 }
-self.onmessage = ({ data }) => {
+self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'init') {
       version = data.version;
+      if (data.real) {
+        const { startFluid } = await import('./fluid.mjs');
+        startFluid(data, voxelize);
+        return;
+      }
       shape = data.shape;
       let start = performance.now();
       grid = null;

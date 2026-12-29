@@ -1,4 +1,14 @@
-import { T, state, screen, display, clock, clamp } from '../flight.mjs';
+import {
+  T,
+  state,
+  screen,
+  display,
+  preciseClock,
+  clamp,
+  EJECT,
+  phases,
+  returnPhases,
+} from '../flight.mjs?v=20261229';
 const $ = (k) => document.getElementById(k),
   svg = $('svg'),
   modes = Array.from(document.querySelectorAll('#modes button'));
@@ -9,48 +19,53 @@ let mode = 0,
   L,
   W,
   span,
-  yTop,
-  Y,
   height;
-const events = [
-  [0, '发射'],
-  [2, '过载峰值'],
-  [4, '涡扇爬升'],
-  [64, '火箭推进'],
-  [180, '缆索牵引'],
-  [1500, '匀速巡航'],
-  [2700, '反向制动'],
-  [3390, '最大减速度'],
-  [4080, '进站接驳'],
-  [4167, '磁吸梁下放'],
-  [4192, '锁靴合拢'],
-  [4200, '接驳完成'],
-];
-$('events').innerHTML =
-  '<option value="">定位至阶段</option>' +
-  events.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('');
+let down = new URLSearchParams(location.hash.slice(1)).get('trip') === 'return';
+let events, intervals;
+function configure() {
+  events = down ? returnPhases : phases;
+  intervals = [[0, T], [0, 600], [0, down ? 120 : EJECT], [4080, T], down ? [4150, T] : [0, 68]];
+  $('trip').value = down ? 'return' : 'up';
+  $('depart').textContent = down ? '离站 120 秒' : '千米弹射';
+  $('arrive').textContent = down ? '再入 120 秒' : '进站 120 秒';
+  $('detail').textContent = down ? '着陆 50 秒' : '加速 68 秒';
+  $('csv').href = (down ? './return.csv' : './flight.csv') + '?v=20261229';
+  $('csv').download = '太空电梯' + (down ? '返航' : '上行') + '记录.csv';
+  $('events').innerHTML =
+    '<option value="">定位至阶段</option>' +
+    events.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('');
+}
+$('trip').onchange = () => {
+  down = $('trip').value === 'return';
+  configure();
+  switchMode(mode);
+  history.replaceState(null, '', '#s=' + display(time) + (down ? '&trip=return' : ''));
+};
+configure();
 const colors = ['#123f75', '#69399d', '#a33f2e', '#00705b'];
 function timeAt(q) {
-  return [T * q, screen(q * 600).t, 4 * q, 4080 + 120 * q][mode];
+  const [lo, hi] = intervals[mode];
+  return mode === 1 ? screen(600 * q).t : lo + q * (hi - lo);
 }
 function axis(t) {
-  return [t / T, display(t) / 600, t / 4, (t - 4080) / 120][mode];
+  const [lo, hi] = intervals[mode];
+  return mode === 1 ? display(t) / 600 : (t - lo) / (hi - lo);
 }
 function value(x, n = 2) {
   return x.toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n });
 }
 function cursor() {
-  const f = state(time),
+  const f = state(time, down),
     s = display(time);
-  $('physical').textContent = clock(time, true) + '.' + String(Math.floor((time % 1) * 100)).padStart(2, '0');
-  $('film').textContent = clock(s) + '.' + String(Math.floor((s % 1) * 100)).padStart(2, '0');
+  $('physical').textContent = preciseClock(time, true);
+  $('film').textContent = preciseClock(s);
   $('dist').textContent = f.h < 1000 ? value(f.h, 2) + ' m' : value(f.h / 1000, 3) + ' km';
   $('speed').textContent = value(f.v, 2) + ' m/s';
   $('acc').textContent = value(f.a, 3) + ' m/s²';
   $('force').textContent = value(f.n, 3) + ' g';
   const u = axis(time);
   $('scrub').value = Math.round(u * 100000);
-  $('jump').href = '../#s=' + s.toFixed(7);
+  $('back').href = $('jump').href = '../#s=' + Math.ceil(s * 1e7) / 1e7 + (down ? '&trip=return' : '');
   $('events').value = events.some(([v]) => Math.abs(v - time) < 1e-8) ? String(time) : '';
   document.querySelectorAll('.cursor').forEach((l) => {
     l.setAttribute('x1', L + u * span);
@@ -63,41 +78,71 @@ function draw() {
   height = Math.max(568, Math.min(925, innerHeight - (mobile ? 268 : 221)));
   L = mobile ? 73 : 105;
   span = W - L - (mobile ? 22 : 33);
-  const font = mobile ? 11 : 14,
-    ends = mode === 3,
-    starts = mode === 2,
-    short = starts || ends;
-  const spec = [
-    [
-      ends ? '距泊位 [m]' : starts ? '距起点 [m]' : '距起点 [km]',
-      ends ? [0, 200, 400, 600] : starts ? [0, 100, 200, 300, 400] : [0, 10000, 20000, 30000, 40000],
-      (f) => (ends ? f.rem : starts ? f.h : f.h / 1000),
-    ],
-    [
-      '速度 ' + (short ? '[m/s]' : '[km/s]'),
-      ends ? [0, 2.5, 5, 7.5, 10] : starts ? [0, 50, 100, 150, 200] : [0, 5, 10, 15],
-      (f) => (short ? f.v : f.v / 1000),
-    ],
-    [
-      '加速度 [m/s²]',
-      ends ? [-0.15, -0.1, -0.05, 0] : starts ? [0, 25, 50, 75, 100] : [-20, 0, 20, 40, 60, 80, 100],
-      (f) => f.a,
-    ],
-    ['过载 [g]', ends ? [0, 0.005, 0.01, 0.015] : [0, 2, 4, 6, 8, 10], (f) => f.n],
+  const font = mobile ? 11 : 14;
+  const ground = '距地面站 [km]';
+  const profiles = [
+    [ground, [0, 10000, 20000, 30000, 40000], (f) => f.h / 1000],
+    ['速度 [km/s]', down ? [-15, -10, -5, 0] : [0, 5, 10, 15], (f) => f.v / 1000],
+    ['加速度 [m/s²]', down ? [-20, 0, 20, 40, 60, 80] : [-20, 0, 20, 40, 60, 80, 100], (f) => f.a],
+    ['过载 [g]', [0, 3, 6, 9, 12], (f) => f.n],
   ];
-  const maximum = [70, 10, 4, 120][mode],
-    count = [7, mobile ? 5 : 10, 4, 6][mode],
-    label = ['飞行时间 [min]', '放映时间 [min]', '飞行时间 [s]', '自进站开始的时间 [s]'][mode];
+  let spec = profiles;
+  if ((!down && mode === 3) || (down && mode === 2)) {
+    spec = [
+      ['距泊位 [m]', [0, 200, 400, 600], (f) => f.rem],
+      ['速度 [m/s]', down ? [-10, -7.5, -5, -2.5, 0] : [0, 2.5, 5, 7.5, 10], (f) => f.v],
+      ['加速度 [m/s²]', [-0.15, -0.1, -0.05, 0], (f) => f.a],
+      ['过载 [g]', [0, 0.005, 0.01, 0.015], (f) => f.n],
+    ];
+  } else if (!down && mode === 2) {
+    spec = [
+      ['位移 [m]', [0, 250, 500, 750, 1000], (f) => f.h],
+      ['速度 [m/s]', [0, 125, 250, 375, 500], (f) => f.v],
+      ['加速度 [m/s²]', [0, 25, 50, 75, 100], (f) => f.a],
+      profiles[3],
+    ];
+  } else if (!down && mode === 4) {
+    spec = [
+      [ground, [0, 60, 120, 180, 240], (f) => f.h / 1000],
+      ['速度 [km/s]', [0, 2, 4, 6, 8], (f) => f.v / 1000],
+      ['加速度 [m/s²]', [0, 25, 50, 75, 100], (f) => f.a],
+      profiles[3],
+    ];
+  } else if (down && mode === 3) {
+    spec = [
+      [ground, [0, 30, 60, 90, 120], (f) => f.h / 1000],
+      ['速度 [km/s]', [-4, -3, -2, -1, 0], (f) => f.v / 1000],
+      ['加速度 [m/s²]', [0, 20, 40, 60, 80], (f) => f.a],
+      profiles[3],
+    ];
+  } else if (down && mode === 4) {
+    spec = [
+      [ground, [0, 2, 4, 6, 8], (f) => f.h / 1000],
+      ['速度 [m/s]', [-500, -375, -250, -125, 0], (f) => f.v],
+      ['加速度 [m/s²]', [0, 10, 20, 30], (f) => f.a],
+      ['过载 [g]', [0, 1, 2, 3, 4], (f) => f.n],
+    ];
+  }
+  const [loTime, hiTime] = intervals[mode];
+  const maximum = mode < 2 ? hiTime / 60 : hiTime - loTime;
+  const count = [7, mobile ? 5 : 10, down ? 6 : 4, 6, down ? 5 : 4][mode];
+  const label =
+    mode === 0
+      ? '飞行时间 [min]'
+      : mode === 1
+        ? '放映时间 [min]'
+        : loTime
+          ? '自本段开始的时间 [s]'
+          : '飞行时间 [s]';
   const grid = Array.from({ length: count + 1 }, (_, i) => (i * maximum) / count);
   const times = [];
   const n = Math.max(750, Math.ceil(span * 1.6));
   for (let i = 0; i <= n; i++) times.push(timeAt(i / n));
-  if (mode !== 3) for (let i = 0; i <= 400; i++) times.push(i * 0.01);
+  for (const [v] of events) if (axis(v) >= 0 && axis(v) <= 1) times.push(v);
   if (mode < 2) {
-    for (let i = 4; i < 260; i += 0.25) times.push(i);
-    for (let [v] of events) times.push(v);
+    for (let j = 0; j <= 480; j++) times.push(j / 4, T - j / 4);
   }
-  const data = times.sort((a, b) => a - b).map(state);
+  const data = times.sort((a, b) => a - b).map((t) => state(t, down));
   const boxHeight = (height - 52) / 4,
     hh = boxHeight - (mobile ? 21 : 26);
   let result =
@@ -144,7 +189,7 @@ function draw() {
           '" y="' +
           (y0 + hh + font + 7) +
           '" text-anchor="middle">' +
-          Math.round(x) +
+          (mode === 2 && !down && x ? x.toFixed(2) : Math.round(x)) +
           '</text>';
     }
     for (let ytick of ticks) {
@@ -199,8 +244,7 @@ function switchMode(k) {
     b.classList.toggle('on', k === i);
     b.setAttribute('aria-pressed', String(k === i));
   });
-  if (mode === 2 && time > 4) time = 2;
-  if (mode === 3 && time < 4080) time = 4140;
+  if (axis(time) < 0 || axis(time) > 1) time = timeAt(0.5);
   draw();
 }
 modes.forEach((b, i) => (b.onclick = () => switchMode(i)));
@@ -242,7 +286,7 @@ $('save').onclick = () => {
   a.href = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml;charset=utf-8' })
   );
-  a.download = '太空电梯-' + modes[mode].textContent + '.svg';
+  a.download = '太空电梯-' + (down ? '返航-' : '上行-') + modes[mode].textContent + '.svg';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };

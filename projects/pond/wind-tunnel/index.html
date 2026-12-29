@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07111c">
-  <meta name="description" content="从法拉利 F2005 到 SF-26，在同一座虚拟风洞里对照七款 F1 赛车的绕流。点击前轮、侧箱或尾翼集中放烟，也可以导入自己的三维模型。">
+  <meta name="description" content="在七款 F1 赛车和自定义模型上切换原版示意与三维流体仿真。调节风速、偏航角和翼位，用烟流、粒子和水平切片观察绕流与回流。">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob:; style-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="canonical" href="https://0923katouC.github.io/projects/pond/wind-tunnel/">
   <meta property="og:title" content="赛博风洞 · F1 车库">
-  <meta property="og:description" content="从法拉利 F2005 到 SF-26，在同一座虚拟风洞里对照七款 F1 赛车的绕流。点击前轮、侧箱或尾翼集中放烟，也可以导入自己的三维模型。">
+  <meta property="og:description" content="在七款 F1 赛车和自定义模型上切换原版示意与三维流体仿真。调节风速、偏航角和翼位，用烟流、粒子和水平切片观察绕流与回流。">
   <meta property="og:image" content="https://0923katouC.github.io/projects/pond/wind-tunnel/cover.webp">
   <meta property="og:url" content="https://0923katouC.github.io/projects/pond/wind-tunnel/">
   <title>赛博风洞 · F1 车库 | CMC 池沼仿真</title>
@@ -26,11 +26,11 @@
   <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=20261229">
   <link rel="modulepreload" href="../../games/rooftop-reunion/vendor/three.module.min.js">
   <link rel="modulepreload" href="../../games/rooftop-reunion/vendor/three.core.min.js">
   <link rel="stylesheet" href="./fleet/garage.css">
-  <script type="module" src="./start.js"></script>
+  <script type="module" src="./start.js?v=20261229"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#viewport"><span data-zh="跳到风洞" data-en="Skip to the wind tunnel">跳到风洞</span></a>
@@ -53,7 +53,7 @@
     <div class="shade"></div>
     <header class="hud lab-header">
       <div class="identity">
-        <svg class="brand" viewBox="0 0 197 32" role="img" aria-label="AEROLAB">
+        <div class="wordmark"><svg class="brand" viewBox="0 0 197 32" role="img" aria-label="AEROLAB">
           <g fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round">
             <path d="M9 6.5h6C24 6.5 25 2 34 2h7M2 15.5h12C24 15.5 25 9.5 35 9.5h8M6 24.5h8c10 0 11 5.5 21 5.5h4"/>
           </g>
@@ -71,8 +71,12 @@
               <path fill-rule="evenodd" d="M47 0h14.3q6 0 6 5.2 0 3.2-2.8 4.4 3.5 1.2 3.5 4.6 0 5.8-6 5.8H47Zm5.2 4.2v3.7h8.2q1.7 0 1.7-1.9t-1.7-1.8Zm0 7.7v3.9h8.6q1.9 0 1.9-2t-1.9-1.9Z"/>
             </g>
           </g>
-        </svg>
+        </svg></div>
         <span class="brandLine"></span><span class="cn">风洞实验室</span>
+        <div class="method" role="group" aria-label="流场计算方式">
+          <button data-solver="classic" aria-pressed="true" title="势流与示意尾迹  T">原版示意</button>
+          <button data-solver="real" aria-pressed="false" title="实时计算三维速度场  T">真实仿真</button>
+        </div>
       </div>
       <div class="tools">
         <span class="state" id="state" data-run="pending"><i></i><span id="status" role="status">准备模型</span></span>
@@ -121,6 +125,12 @@
       <button data-view="rear" title="后侧视角  4">车尾</button>
       <button id="more" aria-label="更多视角" aria-expanded="false" aria-haspopup="true" aria-controls="moreViews" title="更多视角"><i data-icon="more"></i></button>
      </div>
+     <div id="fieldTools" hidden>
+       <span id="gridInfo"></span>
+       <button id="slice" class="dropdown" title="显示可调高度的水平速度切片" aria-pressed="false">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM2 13l10 5 10-5M2 17l10 5 10-5"/></svg>流场切片
+       </button>
+     </div>
      <div class="popup" id="moreViews" hidden>
       <button data-view="front"><i data-icon="front"></i>正前方<kbd>5</kbd></button>
       <button data-view="wake"><i data-icon="wind"></i>尾流<kbd>6</kbd></button>
@@ -168,7 +178,7 @@
         <input id="yaw" type="range" min="-18" max="18" value="0" step="1" aria-label="来流偏航角，度"></label>
        <label class="control"><span class="field"><span id="densityTitle">流线密度</span><span class="val"><output id="densityRead">32</output><span>%</span></span></span>
         <input id="density" type="range" min="5" max="100" value="32" step="1" aria-label="示踪密度，百分比"></label>
-       <label class="control" id="smokeHeight" hidden><span class="field"><span>烟流高度</span><span class="val"><output id="heightRead">0.42</output> <span>m</span></span></span>
+       <label class="control" id="smokeHeight" hidden><span class="field"><span id="heightLabel">烟流高度</span><span class="val"><output id="heightRead">0.42</output> <span>m</span></span></span>
         <input id="height" type="range" min="0.05" max="1.85" value="0.42" step="0.01" aria-label="烟流高度，米"></label>
       </div>
       <button id="reset" class="square" title="复位所有参数和视角  R" aria-label="复位参数和视角"><i data-icon="reset"></i><span>复位</span></button>
@@ -176,6 +186,7 @@
     </section>
     <button id="show" hidden class="square glass" aria-label="恢复界面" title="恢复界面  H"><i data-icon="show"></i></button>
     <div id="spot" hidden></div>
+    <output class="hud" id="sample" hidden></output>
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <div id="drag" hidden><div><i data-icon="upload"></i><b>松开以载入风洞</b><span>本地单文件 · GLB / OBJ / STL</span></div></div>
     <dialog id="garage" aria-labelledby="garageTitle">
@@ -195,21 +206,24 @@
      <h3>切换赛车</h3>
      <p>点击「车库」或车型名称选车。左右箭头和方括号键可逐辆切换。地址栏会保留当前车型，复制链接即可分享。</p>
      <p>F2005 使用固定翼。RB7、W06、W11、RB21 和 MCL39 可以打开减阻系统（DRS），改变后翼上襟翼角度。SF-26 的前后翼联动。</p>
+     <h3>选择计算方式</h3>
+     <p>按 T 或点击顶部开关切换。原版示意在 3.6 厘米网格上求解势流，叠加示意性的轮胎尾迹和翼尖涡。真实仿真在后台持续计算三维气流，车身、翼面、轮胎与移动地面共同影响流速。风速、偏航角或几何形状改变后，流场从新条件开始演化。</p>
+     <p>在真实仿真中，先选「俯视」，再打开「流场切片」。拖动高度滑块，比较前轮后方和尾翼附近的气流。底色表示当地速率与来流速率的比值，白色箭头表示水平速度方向。切片与烟流共用高度滑块。将鼠标移到切片上可读取该高度的局部速率和来流倍数，触屏可在流线或粒子模式轻点读取。</p>
      <h3>观察气流</h3>
      <p>用流线看整体绕行，用烟流追踪指定高度的空气，用粒子观察局部速度变化。换车、调整翼位或改变来流偏航角，风洞会重新计算轨迹。正角度让来流向赛车左侧偏转。</p>
      <p>在烟流模式下点选模型，风洞会从上游寻找靠近该部位的轨迹，并集中放烟。滑动烟流高度可上下移动这束烟，点击空白处恢复全宽。</p>
-     <p>风速决定示踪物的推进速度。为方便观察，1× 播放对应实际来流速度的 1/30。开启流速着色后，橙黄、青色、蓝紫依次表示低于、接近和高于来流速度。</p>
+     <p>流线表示当前速度场的方向。真实仿真中的烟流和粒子随局部速度移动，可观察随时间变化的尾迹。1× 播放以实际来流速度的 1/30 展示。开启流速着色后，橙黄、青色、蓝紫依次表示低于、接近和高于来流速度。</p>
      <h3>导入和导出</h3>
      <p>把单个 GLB、OBJ 或 STL 文件拖进窗口。GLB 需内嵌贴图并使用未压缩的网格，OBJ 和 STL 用统一材质。模型会自动缩放到试验区，初始来流从左向右。导入和渲染均在本机完成。</p>
      <button class="dropdown" id="exportModel"><i data-icon="box"></i><span>导出当前赛车 · GLB</span></button>
      <h3>快捷操作</h3>
      <div class="shortcuts">
       <span>赛车车库<kbd>G</kbd></span><span>快速换车<kbd>[ / ]</kbd></span>
-      <span>暂停或播放<kbd>空格</kbd></span><span>切换视角<kbd>1 – 9</kbd></span>
+      <span>切换计算方式<kbd>T</kbd></span><span>暂停或播放<kbd>空格</kbd></span><span>切换视角<kbd>1 – 9</kbd></span>
       <span>仅看模型<kbd>V</kbd></span><span>隐藏界面<kbd>H</kbd></span>
       <span>保存截图<kbd>P</kbd></span><span>复位<kbd>R</kbd></span>
      </div>
-     <div class="limitation"><a id="sourceLink" target="_blank" rel="noopener noreferrer"></a><span id="extraSource"></span>。各车参照公开影像重建，外形、涂装和翼角为近似。风洞用 3.6 厘米的体素网格近似求解势流，再叠加示意性的轮胎尾迹与翼尖涡。流场用于观察和对照，不能用来估算阻力或下压力。</div>
+     <div class="limitation"><a id="sourceLink" target="_blank" rel="noopener noreferrer"></a><span id="extraSource"></span>。各车参照公开影像重建，外形、涂装和翼角为近似。真实仿真采用三维交错网格、半拉格朗日平流和压力投影，并逐截面校正体积流量。常规网格间距为 8 厘米，轻量版为 12 厘米。模型忽略气体压缩，近壁摩擦与湍流混合采用粗略近似，并用<a href="https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-38-fast-fluid-dynamics-simulation-gpu" target="_blank" rel="noopener">涡量约束</a>补偿部分数值耗散，难以分辨狭缝和边界层。结果适合观察绕流，不可用于估算阻力或下压力。<a href="https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-30-real-time-simulation-and-rendering-3d-fluids" target="_blank" rel="noopener">实时流体方法参考</a></div>
      </div>
     </dialog>
     <div id="fallback" hidden><img src="./cover.webp" alt="虚拟风洞中的 F1 赛车" width="1440" height="960"><h2>三维视图无法启动</h2><p>请在支持 WebGL 2 的浏览器中启用图形加速，再重新载入。</p><button id="reload">重新载入</button></div>

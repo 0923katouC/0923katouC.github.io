@@ -1,8 +1,8 @@
 import * as T from './three.mjs';
-import * as land from './earth/environment.js';
+import * as land from './earth/environment.js?v=20261229';
 import { front } from './earth/works.js';
-import { R, OMEGA, clamp, smooth } from './flight.mjs';
-import { loadTexture, skyFX } from './resources.js';
+import { R, OMEGA, clamp, smooth } from './flight.mjs?v=20261229';
+import { loadTexture, skyFX } from './resources.js?v=20261229';
 const V = (...v) => new T.Vector3(...v),
   Y = V(0, 1, 0);
 const vs = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,1.,1.);}';
@@ -100,6 +100,8 @@ export async function backdrop(renderer, scene) {
     ...procedural(),
     sunDir: V(),
     pos: V(),
+    vehicle: V(),
+    signY: 1,
     rightDir: V(),
     topDir: V(),
     frontDir: V(),
@@ -132,7 +134,8 @@ export async function backdrop(renderer, scene) {
   plate.frustumCulled = false;
   plate.renderOrder = -10000;
   scene.add(plate);
-  const air = { value: new T.Vector4() },
+  const viewport = { value: new T.Vector2() },
+    air = { value: new T.Vector4() },
     bg = { value: out.texture };
   const seen = new Set();
   function fog(objects) {
@@ -147,6 +150,7 @@ export async function backdrop(renderer, scene) {
         previous.call(mat, shader, r);
         shader.uniforms.air = air;
         shader.uniforms.skyLayer = bg;
+        shader.uniforms.fullViewport = viewport;
         shader.vertexShader =
           'varying vec3 sight;\n' +
           shader.vertexShader.replace(
@@ -154,14 +158,14 @@ export async function backdrop(renderer, scene) {
             '#include <project_vertex>\nsight=mvPosition.xyz;'
           );
         shader.fragmentShader =
-          'uniform sampler2D skyLayer; uniform vec4 air; varying vec3 sight;\n' +
+          'uniform sampler2D skyLayer; uniform vec2 fullViewport; uniform vec4 air; varying vec3 sight;\n' +
           shader.fragmentShader.replace(
             '#include <fog_fragment>',
             `
          float distAir=length(sight);
          float veil=(1.-exp(-distAir*air.x))*.96;
          float mergeSky=smoothstep(air.y*.44,air.y,distAir);
-         vec3 back=texture2D(skyLayer,gl_FragCoord.xy/vec2(textureSize(skyLayer,0))).rgb;
+         vec3 back=texture2D(skyLayer,gl_FragCoord.xy/fullViewport).rgb;
          vec3 fogged=mix(sRGBTransferOETF(gl_FragColor).rgb,vec3(.647,.754,.831),veil);
          float cloud=air.z*smoothstep(23.,1260.,distAir);
          gl_FragColor.rgb=sRGBTransferEOTF(vec4(mix(fogged,back,max(mergeSky,cloud)),1.)).rgb;
@@ -172,8 +176,12 @@ export async function backdrop(renderer, scene) {
     });
   }
   const sun = V();
-  function draw(cam, t, anchor, quality = 1) {
+  function draw(cam, flight, cabin, anchor, quality = 1) {
+    const t = flight.t;
+    unis.vehicle.set(cabin.x, flight.alt, cabin.z).multiplyScalar(.001).applyAxisAngle(Y, front);
+    uniforms.signY.value = flight.down ? -1 : 1;
     const dim = renderer.getDrawingBufferSize(new T.Vector2());
+    viewport.value.copy(dim);
     let w = Math.round(dim.x * quality),
       h = Math.round(dim.y * quality);
     if (out.width !== w || out.height !== h) out.setSize(w, h);
@@ -204,5 +212,5 @@ export async function backdrop(renderer, scene) {
     renderer.setRenderTarget(null);
     return { sun, ht };
   }
-  return { fog, draw, target: out };
+  return { fog, draw, target: out, volume: unis.volume };
 }

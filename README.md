@@ -306,12 +306,24 @@ also runs `tests/orbits-browser.mjs` with desktop/mobile screenshots.
 
 ## Pond experiment 005 · Space elevator
 
-[Fly from Gabon to Ark](https://0923katouC.github.io/projects/pond/space-elevator/)
+[Launch from Gabon](https://0923katouC.github.io/projects/pond/space-elevator/),
+[return from Ark](https://0923katouC.github.io/projects/pond/space-elevator/#trip=return&s=0)
 or [inspect the flight plots](https://0923katouC.github.io/projects/pond/space-elevator/curves/).
-The player follows car 02 for 35,786 km. Its ten-minute cut and 70-minute
-real-time mode use the same trajectory. The plots link back to the selected
-instant with `#s=` in presentation seconds. Press H for a clean view, 4 for
-the cabin, W for the drive or 1 to return to the tracking camera.
+Each 35,786 km journey has a ten-minute cut and a 70-minute real-time clock.
+The plots and chapters link to the same instant with `#s=` in presentation
+seconds. Press H for a clean view, E for the engine pod, I for the shield,
+4 for the cabin, W for the drive or 1 for tracking.
+
+The first 60 seconds of ascent have a guide-relative acceleration of 10 g.
+The car crosses Mach 1 at 3.44 s and leaves the electromagnetic launcher
+1,000 m above the departure point at 4.52 s. The proper load includes
+local effective gravity and the force that keeps the car co-rotating.
+Engine cases extend, turn 180° and reseat before retrofire. On the separate
+descent trajectory the cooling truss unfolds below the cabin, ice grows on
+the frame and the leading surface ablates. The lighting follows a relative
+[convective heating proxy](https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56)
+with a fixed nose radius and a prescribed atmosphere. The material and
+propulsion effects are cinematic.
 
 The project serves native modules and reuses the site's Three.js r180 files.
 The model uses a moving origin. Small screens and reduced-data connections
@@ -319,8 +331,9 @@ load smaller textures. A one-minute video is available on demand in the guide
 and on browsers without WebGL 2. Earth imagery, terrain credits and modeling
 assumptions are in the flight guide.
 
-Run `node --test tests/space-elevator.test.mjs` to verify the clocks,
-trajectory, docking sequence and downloadable telemetry.
+Run `node scripts/elevator-telemetry.mjs` to regenerate the two public CSVs.
+Run `node --test tests/space-elevator.test.mjs` to check the clocks,
+trajectories, actuators, sound cues and downloadable telemetry.
 
 ## Pond experiment 006 · F1 wind tunnel
 
@@ -343,12 +356,40 @@ and STL imports stay in the browser.
 
 These visual reconstructions use approximate sections and representative liveries.
 The browser generates the geometry and paint. Only the selected car needs its
-baked vertex shading. A worker voxelizes each new shape on a 36 mm grid and
-combines potential flow with illustrative wheel wakes and tip vortices. Wind
-speed sets tracer travel speed. The display cannot predict drag or downforce.
+baked vertex shading. Press T to switch between the original potential-flow
+display (36 mm voxels, illustrative wheel wakes and tip vortices) and the
+[unsteady 3D solver](https://0923katouC.github.io/projects/pond/wind-tunnel/?solver=real).
+Try the [horizontal velocity slice](https://0923katouC.github.io/projects/pond/wind-tunnel/?solver=real&slice=1).
+The arrows show the in-plane velocity and colour represents the local speed
+relative to the inlet. Hover or tap the slice to sample the flow.
 
-Run `node --test tests/wind-tunnel.test.mjs` to check the catalogue, model
-stations, assets and worker.
+A Web Worker rasterizes the current triangles at twice the linear resolution
+of a staggered Cartesian grid. The 144 × 33 × 66 interior cells have 80 mm
+spacing, or 96 × 22 × 44 cells at 120 mm on smaller devices. Each time step
+backtraces the face velocities, applies coarse viscous mixing and wall shear,
+then projects the velocity using a red-black pressure solve. A separate axial
+pressure correction balances the volume flux through each open cross-section.
+The ground belt
+moves with the longitudinal component of the incoming air. Tyre wall velocities
+approximate rolling for the built-in cars. The dynamic solver uses
+[semi-Lagrangian advection](https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-30-real-time-simulation-and-rendering-3d-fluids)
+and [vorticity confinement](https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-38-fast-fluid-dynamics-simulation-gpu)
+to retain rotation lost to interpolation. Flow reversal and separation can
+develop on custom shapes as well. Streamlines use one snapshot. Smoke joins
+successive parcels released from each nozzle and advected through the changing
+field. Only the visual copies sent to the renderer are quantized.
+
+This is a qualitative, incompressible model with coarse boundary conditions.
+Narrow gaps, tyre motion and boundary layers are under-resolved. Avoid using
+it to estimate drag, downforce or lap times. Run
+`node --test tests/wind-tunnel.test.mjs tests/wind-fluid.test.mjs`
+to check geometry, the garage, both worker paths, boundary flux, divergence,
+wake formation and smoke transport.
+
+To exercise both players in a browser, serve the repository root on port
+8765 and run `node tests/pond-browser.mjs`. Set `PLAYWRIGHT_MODULE` to an
+external Playwright module and `CHROME_PATH` to a local Chrome executable
+when using an isolated installation. `ODD_SITE_URL` selects a different origin.
 
 ## Research tools
 

@@ -37,7 +37,8 @@ import {
 
 // Four identical nacelles in their own orthonormal local frames. +X points outboard.
 export const leads = [],
-  rotors = [];
+  rotors = [],
+  nacelles = [];
 export function pods() {
   let id = 0;
   for (let sz of [1, -1])
@@ -76,12 +77,25 @@ export function pods() {
       }
       deck(p, 'rim', -2.54, 0, 0, 0.83, 6.243, 4.306, 0.212);
       deck(p, 'tiles', -1.989, 0, 0, 0.487, 5.774, 4.146, 0.143);
+      // The entire engine case translates clear of the yoke before rolling.
+      // The four guide sleeves and inboard vanes stay on the fixed outriggers.
+      const motor = part(p, tag + '_Nacelle', 'thrust');
+      const axle = part(p, tag + '_Spindle', 'thrust', 4.67, 0, 0);
+      pipe(axle, 'iron', [0, 0, 0], [1, 0, 0], 1.35, 32);
+      for (const s of signs) {
+        pipe(axle, 'bronze', [0, s * 1.45, 0], [1, s * 1.45, 0], 0.24, 16);
+        pipe(axle, 'silver', [0, 0, s * 1.51], [1, 0, s * 1.51], 0.17, 16);
+      }
+      for (const x of [4.1, 4.4, 4.61]) {
+        pipe(motor, x === 4.4 ? 'gold' : 'rim', [x, 0, 0], [x + 0.15, 0, 0], 1.91, 36);
+      }
+      nacelles.push({ motor, axle, sign: sx * sz });
       // Main outer casing. The exposed curved wall sits between two panelled cheeks.
-      rounded(p, 'coal', 5.693, 0, 0, 3.986, 6.524, 3.813, 0.68, 0.086);
-      cyl(p, 'tiles', 6.142, 0.05, 0, 1.609, 6.352, 48, 2.097);
+      rounded(motor, 'coal', 5.693, 0, 0, 3.986, 6.524, 3.813, 0.68, 0.086);
+      cyl(motor, 'tiles', 6.142, 0.05, 0, 1.609, 6.352, 48, 2.097);
       for (let s of signs) {
-        rounded(p, 'tiles', 6.38, 0.097, s * 1.872, 3.501, 6.876, 0.868, 0.374, 0.074);
-        let q = group(p, '整流罩', 6.81, 0, s * 2.326, s < 0 ? pi : 0);
+        rounded(motor, 'tiles', 6.38, 0.097, s * 1.872, 3.501, 6.876, 0.868, 0.374, 0.074);
+        let q = group(motor, '整流罩', 6.81, 0, s * 2.326, s < 0 ? pi : 0);
         panel(q, 'silver', 0, -1.06, 0, 0.907, 3.425, 0.054, 0.415);
         panel(q, 'edge', 0, -1.062, 0.03, 0.807, 3.313, 0.038, 0.373);
         panel(q, 'ivory', 0, -1.073, 0.059, 0.737, 3.136, 0.047, 0.325);
@@ -103,10 +117,10 @@ export function pods() {
         for (let y of [2.401, -3.012]) for (let j of signs) bolt(q, j * 0.537, y, 0.026);
       }
       for (let y of [-3.589, 3.583]) {
-        rounded(p, y < 0 ? 'armor' : 'tiles', 6.083, y, 0, 4.363, 1.211, 4.633, 0.51, 0.13);
-        rounded(p, 'edge', 6.083, y > 0 ? 3.065 : -3.064, 0, 4.368, 0.047, 4.647, 0.508, 0.012);
+        rounded(motor, y < 0 ? 'armor' : 'tiles', 6.083, y, 0, 4.363, 1.211, 4.633, 0.51, 0.13);
+        rounded(motor, 'edge', 6.083, y > 0 ? 3.065 : -3.064, 0, 4.368, 0.047, 4.647, 0.508, 0.012);
       }
-      const tip = group(p, '外端', 8.121, 1.433, 0, pi / 2);
+      const tip = group(motor, '外端', 8.121, 1.433, 0, pi / 2);
       panel(tip, 'rim', 0, 0.209, 0, 1.197, 2.262, 0.308, 0.13);
       panel(tip, 'silk', 0, 0.116, 0.152, 1.079, 1.961, 0.211, 0.122, 0.063);
       vent(tip, 0, 0.929, 0.298, 1.024, 0.364, 8, true);
@@ -115,16 +129,16 @@ export function pods() {
       }
       panel(tip, 'silver', 0, -0.564, 0.259, 0.98, 0.183, 0.063, 0.039);
       for (let s of signs) {
-        const a = part(p, tag + '_Spoiler' + s, 'brake', 8.14, -1.342, 1.773 * s);
+        const a = part(motor, tag + '_Spoiler' + s, 'brake', 8.14, -1.342, 1.773 * s);
         panel(a, 'iron', 0, 1.284, 0, 0.187, 2.665, 0.856, 0.067);
         deck(a, 'ivory', 0.115, 1.316, 0, 0.211, 2.704, 0.977, 0.081, 0.041);
         deck(a, 'silk', 0.115, 1.916, 0, 0.218, 0.058, 0.981, 0.082);
         for (let j of signs) bolt(a, 0.204, 2.313, j * 0.311, 0.044);
         box(a, 'gold', -0.127, 1.961, 0, 0.179, 0.231, 0.331);
-        pipe(p, 'edge', [8.14, -1.321, s * 1.766 - 0.48], [8.14, -1.321, s * 1.766 + 0.48], 0.129, 14);
+        pipe(motor, 'edge', [8.14, -1.321, s * 1.766 - 0.48], [8.14, -1.321, s * 1.766 + 0.48], 0.129, 14);
         move('brake', [a], (v) => (a.rotation.z = -tween(v) * 25 * rad));
         actuator(
-          p,
+          motor,
           'brake',
           tag + '_FlapAct' + s,
           [7.467, 0.374, s * 1.771],
@@ -148,7 +162,7 @@ export function pods() {
       for (let q of [-1, 0, 1]) for (let x of signs) bolt(t, x * 0.329, q * 1.21, 0.64, 0.05);
       face(t, 'code', 0, 0, 0.734, 0.64, 0.237);
       guide(p, tag);
-      engines(p, tag);
+      engines(motor, tag, p);
     }
 }
 function guide(p, tag) {
@@ -238,7 +252,7 @@ function guide(p, tag) {
     }
   }
 }
-function engines(p, tag) {
+function engines(p, tag, arm) {
   const e = part(p, tag + '_Turbine', 'thrust', 6.073, 0, 0, 0, [2.6, 1.25, 0]);
   rounded(e, 'rubber', 0, 4.353, 0, 3.813, 0.398, 3.916, 0.492, 0.085);
   rounded(e, 'rim', 0, 4.536, 0, 3.641, 0.131, 3.757, 0.451, 0.056);
@@ -300,7 +314,7 @@ function engines(p, tag) {
     move('burn', [flame], (v) => flame.scale.setScalar(0.0001 + 0.9999 * tween(v)));
   }
   // Lower curved vane. Held vertical in the illustrated states.
-  const f = part(p, tag + '_Vane', 'pod', 2.099, -4.014, 0, 0, [0, -2.18, 0]);
+  const f = part(arm, tag + '_Vane', 'pod', 2.099, -4.014, 0, 0, [0, -2.18, 0]);
   for (let i = -3; i <= 3; i++) {
     const a = group(f, '筋板', 0.047 * i * i, 0, 0.623 * i, 0.129 * i);
     panel(a, 'gold', 0, -3.091, 0, 0.207, 6.221, 0.157, 0.038);

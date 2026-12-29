@@ -1,26 +1,26 @@
-import { compact } from './resources.js';
+import { compact } from './resources.js?v=20261229';
 import * as T from './three.mjs';
-import { D, H0, CW, R, state, smooth, mix, display, screen, drives } from './flight.mjs';
-import { assets, ropes, front, geo, v, engine, coast, datum, cabs } from './earth/works.js';
+import { CW, state, smooth, mix } from './flight.mjs?v=20261229';
+import { assets, ropes, front, geo, v, engine, coast } from './earth/works.js';
 import { foundation, mainTowers } from './earth/foundation.js';
-import { bays, manifest, details, updateShips } from './earth/bays.js';
+import { bays, manifest, details, updateShips } from './earth/bays.js?v=20261229';
 import { finer } from './earth/refine.js';
-import { logistics, landscape } from './earth/civil.js';
+import { logistics, landscape } from './earth/civil.js?v=20261229';
 import { atmosphere } from './earth/air.js';
-import { ground, sky } from './earth/environment.js';
-import { root, parts } from './car/kit.js';
-import { leads } from './car/pods.js';
+import { ground, sky } from './earth/environment.js?v=20261229';
+import { root } from './car/kit.js';
 import { asset as ark } from './ark/core.js';
 import { build as makeArk } from './ark/ark.js';
-import { berths } from './ark/capture.js';
 import { asset as counter } from './cw/core.js';
 import { build as makeCounter } from './cw/counterweight.js';
-import { backdrop } from './sky.js';
-import { cinema } from './finish.js';
-import { release } from './release.js';
-import { mechanisms } from './mechanics.js';
-import { buildGuides, anchorBlocks, rise, portal, rackRadius } from './cables.js';
-import { viewPose, applyPose, initialOrbit } from './camera.js';
+import { backdrop } from './sky.js?v=20261229';
+import { airEffects } from './air-effects.js';
+import { thermalShield } from './thermal-shield.js';
+import { cinema } from './finish.js?v=20261229';
+import { release } from './release.js?v=20261229';
+import { mechanisms } from './mechanics.js?v=20261229';
+import { buildGuides, anchorBlocks, rise } from './cables.js?v=20261229';
+import { viewPose, applyPose, initialOrbit } from './camera.js?v=20261229';
 
 function lights(scene) {
   const fill = new T.HemisphereLight(0xbcdcff, 0x9eabbd, 0.44);
@@ -97,7 +97,7 @@ export async function assembly(host, report = () => {}) {
   });
   host.prepend(renderer.domElement);
   renderer.domElement.id = 'world';
-  renderer.domElement.setAttribute('aria-label', '地面至方舟的实时三维场景');
+  renderer.domElement.setAttribute('aria-label', '加蓬与方舟之间的往返航程');
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.014;
   renderer.shadowMap.enabled = true;
@@ -139,6 +139,8 @@ export async function assembly(host, report = () => {}) {
   const light = lights(scene);
   const skyLayer = await backdrop(renderer, scene),
     fx = cinema(renderer, scene, camera);
+  const flow = airEffects(root, skyLayer.volume),
+    thermal = thermalShield(root, skyLayer.volume);
   skyLayer.fog(assets);
   skyLayer.fog(root);
   skyLayer.fog(ark);
@@ -161,17 +163,19 @@ export async function assembly(host, report = () => {}) {
     counter.position.y = CW + 819.2 - anchor;
     const z = mech.control(f, anchor, id === 'crew');
     launch.update(f, z);
+    flow(f, z);
+    thermal(f, z);
     hoist.update(f);
     return z;
   }
   let current;
-  function frame(t = 0, id = 'film', orbit = initialOrbit(), override = null) {
-    const f = state(t),
+  function frame(t = 0, id = 'film', orbit = initialOrbit(), override = null, down = false) {
+    const f = state(t, down),
       q = override || viewPose(f, id, camera.aspect, orbit),
       { anchor } = q;
     const z = model(f, anchor, id);
     applyPose(camera, q);
-    const { sun, ht } = skyLayer.draw(camera, f.t, anchor, quality);
+    const { sun, ht } = skyLayer.draw(camera, f, root.position, anchor, quality);
     const e = camera.position;
     const lineView = id === 'line';
     line.g.visible = lineView;
@@ -199,7 +203,7 @@ export async function assembly(host, report = () => {}) {
     if (!lineView)
       links.update(f, anchor, e, camera, sun, z, dim.y * 0.5 * camera.projectionMatrix.elements[5]);
     light.update(q, sun, ht, camera, f);
-    const metrics = fx.draw(q, ht);
+    const metrics = fx.draw(q, ht, f);
     current = { f, z, q, sun: sun.toArray(), ht, ...metrics };
     return current;
   }

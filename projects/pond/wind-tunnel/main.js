@@ -2,7 +2,7 @@ import * as T from './three.mjs';
 import { exportCar } from './export.js';
 import { icon, mountIcons } from './icons.js';
 import { Tunnel } from './tunnel.js';
-import { Wind, packModel } from './flow.js';
+import { Wind, packModel } from './flow.js?v=20261229';
 import { loadRaceCar, linkCar } from './fleet/load.js';
 import { cars, setupGarage, openGarage, renderCar } from './fleet/garage.js';
 import { fromFile, disposeModel, orient } from './import.js';
@@ -47,6 +47,8 @@ function controls() {
 let reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const defaults = () => ({
   probe: null,
+  real: new URL(location.href).searchParams.get('solver') === 'real',
+  slice: false,
   speed: 220,
   yaw: 0,
   density: 0.32,
@@ -58,6 +60,7 @@ const defaults = () => ({
   heat: false,
   playing: !reduced.matches,
 });
+const initial = new URL(location.href).searchParams;
 let opts = defaults(),
   lab,
   racer,
@@ -71,6 +74,7 @@ let opts = defaults(),
 let lastTime = 0,
   busyImport = false;
 let pending = null;
+opts.slice = opts.real && initial.get('slice') === '1';
 function status() {
   let txt, state;
   if (pending) {
@@ -85,7 +89,7 @@ function status() {
   } else if (!opts.visible) {
     txt = '模型预览';
     state = 'pause';
-  } else if (wingMotion || working === 'solving') {
+  } else if (wingMotion || working === 'solving' || working === 'tracing') {
     txt = '生成流场';
     state = 'pending';
   } else if (!opts.playing) {
@@ -99,6 +103,15 @@ function status() {
     state = 'run';
   }
   $('state').dataset.run = state;
+  $('viewport').dataset.solver = opts.real ? 'real' : 'classic';
+  $('gridInfo').textContent =
+    working === 'error'
+      ? '求解失败'
+      : state === 'pending'
+        ? '计算中…'
+        : opts.real && wind.stats
+          ? Math.round(wind.stats.h * 100) + ' cm 网格'
+          : '';
   $('status').textContent = txt;
 }
 function range(id, value) {
@@ -143,21 +156,35 @@ function sync() {
   $('wing').querySelector('svg').outerHTML = icon(opts.straight ? 'flat' : 'wing');
   toggleSet('wing', opts.straight ? 'straight' : 'curve');
   toggleSet('mode', opts.visible ? opts.mode : 'car');
+  for (const b of all('button[data-solver]')) press(b, (b.dataset.solver === 'real') === opts.real);
+  $('fieldTools').hidden = !opts.real || !opts.visible;
+  press($('slice'), opts.slice);
+  $('heightLabel').textContent =
+    opts.slice && opts.mode !== 'smoke' ? '切片高度' : opts.slice ? '烟流与切片高度' : '烟流高度';
+  $('height').setAttribute('aria-label', $('heightLabel').textContent + '，米');
   $('height').disabled = !opts.visible;
   const smoke = opts.mode === 'smoke' && opts.visible;
   $('probe').hidden = !smoke;
   $('probeHint').hidden = !!opts.probe;
   $('clearProbe').hidden = !opts.probe;
   if (!smoke || !opts.probe?.target) $('spot').hidden = true;
-  $('smokeHeight').hidden = !smoke;
-  document.body.classList.toggle('smoking', smoke);
+  const showHeight = smoke || (opts.visible && opts.slice);
+  $('smokeHeight').hidden = !showHeight;
+  document.body.classList.toggle('smoking', showHeight);
+  document.body.classList.toggle('sliceOnly', showHeight && !smoke);
+  if (!opts.slice || !opts.visible || !opts.speed) $('sample').hidden = true;
+  const legend = opts.real ? ['0.3×', '1×', '1.4×'] : ['慢', '来流', '快'];
+  [...$('key').children].forEach((b, i) => {
+    b.textContent = legend[i];
+  });
   $('densityTitle').textContent = { smoke: '烟流密度', lines: '流线密度', points: '粒子密度' }[opts.mode];
   press($('heat'), opts.heat);
   $('heat').disabled = !opts.visible;
-  $('key').hidden = !opts.visible || !opts.heat || !opts.speed;
+  $('key').hidden = !opts.visible || !(opts.heat || opts.slice) || !opts.speed;
   status();
   lab.dirty = true;
   wind.update(opts);
+  if (opts.real && opts.probe?.target && wind.focus) range('height', +opts.height.toFixed(2));
   wind.u.fade.value = opts.speed ? 1 : 0;
 }
 function selectView(next, instant = false) {
@@ -260,6 +287,20 @@ function changeWing(straight, instant = false) {
   };
   sync();
 }
+function changeSolver(real) {
+  dismiss();
+  if (opts.real === real && working !== 'error') return;
+  opts.real = real;
+  opts.slice = false;
+  const url = new URL(location.href);
+  url.searchParams.delete('slice');
+  if (real) url.searchParams.set('solver', 'real');
+  else url.searchParams.delete('solver');
+  history.replaceState(null, '', url);
+  wind.init(lab.root, lab.shape, opts);
+  sync();
+  lab.offset();
+}
 function setMode(mode) {
   const old = opts.visible;
   if (mode !== 'car') opts.mode = mode;
@@ -283,6 +324,9 @@ function reset() {
   dismiss();
   const change = opts.straight || wingMotion;
   opts = defaults();
+  const url = new URL(location.href);
+  url.searchParams.delete('slice');
+  history.replaceState(null, '', url);
   simTime = 0;
   wingMotion = null;
   if (custom) runModel('reset');
@@ -363,6 +407,8 @@ function snapshot() {
     const title =
       (custom ? 'Model' : racer.info.name) +
       '-' +
+      (opts.real ? 'real-' : '') +
+      (opts.slice ? 'slice-' : '') +
       (opts.visible ? opts.mode : 'studio') +
       '-' +
       opts.speed +
@@ -461,9 +507,90 @@ function nozzle() {
   });
   on('clearProbe', releaseProbe);
 }
+// Intersect the pointer ray with the same horizontal plane used by the
+// colour map. Read only air cells, with no raycast through millions of faces.
+function sliceProbe() {
+  const world = $('world'),
+    label = $('sample');
+  const ray = new T.Raycaster(),
+    plane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  const hit = new T.Vector3(),
+    mouse = new T.Vector2();
+  let cursor = null,
+    last = 0;
+  const hide = () => {
+    cursor = null;
+    label.hidden = true;
+  };
+  function sample() {
+    const grid = wind.live?.grid;
+    if (!grid || !opts.slice || !opts.visible || !opts.speed || lab.clean || !wind.ready || !cursor) {
+      label.hidden = true;
+      return;
+    }
+    const { width, height, left, top } = world.getBoundingClientRect();
+    const x = cursor.x - left,
+      y = cursor.y - top;
+    mouse.set((2 * x) / width - 1, 1 - (2 * y) / height);
+    ray.setFromCamera(mouse, lab.camera);
+    plane.constant = -opts.height;
+    const point = ray.ray.intersectPlane(plane, hit);
+    if (
+      !point ||
+      hit.x < grid.origin + grid.h ||
+      hit.x > grid.end ||
+      Math.abs(hit.z) > (grid.nz / 2 - 1) * grid.h
+    ) {
+      label.hidden = true;
+      return;
+    }
+    const [u, v, w, solid] = grid.sample(hit.x, hit.y, hit.z);
+    if (solid) {
+      label.hidden = true;
+      return;
+    }
+    const rel = Math.hypot(u, v, w);
+    label.textContent =
+      Math.round(rel * opts.speed) + ' km/h  ·  ' + rel.toFixed(2) + '×' + (u < -0.02 ? '  回流' : '');
+    const tools = $('fieldTools').getBoundingClientRect();
+    const leftEdge = clamp(x + 14, 8, width - 169);
+    const nearControls = leftEdge + 162 > tools.left - left && y - 42 < tools.bottom - top + 5;
+    label.style.left = leftEdge + 'px';
+    label.style.top =
+      clamp(nearControls ? Math.max(y + 16, tools.bottom - top + 6) : y - 42, 4, height - 48) + 'px';
+    label.hidden = false;
+  }
+  world.addEventListener('pointermove', (e) => {
+    if (e.buttons || !opts.slice) {
+      hide();
+      return;
+    }
+    cursor = { x: e.clientX, y: e.clientY };
+    sample();
+  });
+  world.addEventListener('pointerdown', hide);
+  world.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'touch') hide();
+  });
+  world.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch' && opts.slice && opts.mode !== 'smoke') {
+      cursor = { x: e.clientX, y: e.clientY };
+      sample();
+    }
+  });
+  addEventListener('resize', hide);
+  return (time) => {
+    if (cursor && time - last > 100) {
+      last = time;
+      sample();
+    }
+  };
+}
+let sampleSlice;
 function wire() {
   controls();
   nozzle();
+  sampleSlice = sliceProbe();
   setupGarage(selectCar, stepCar, browse);
   for (let id of ['speed', 'yaw', 'density', 'height']) {
     $(id).addEventListener('input', (e) => {
@@ -477,6 +604,16 @@ function wire() {
   }
   on('play', play);
   on('reset', reset);
+  for (const b of all('button[data-solver]')) b.onclick = () => changeSolver(b.dataset.solver === 'real');
+  on('slice', () => {
+    opts.slice = !opts.slice;
+    const url = new URL(location.href);
+    if (opts.slice) url.searchParams.set('slice', '1');
+    else url.searchParams.delete('slice');
+    history.replaceState(null, '', url);
+    sync();
+    lab.offset();
+  });
   on('heat', () => {
     opts.heat = !opts.heat;
     sync();
@@ -593,6 +730,7 @@ function wire() {
       return;
     }
     if (key === '?') $('manual').showModal();
+    if (key === 't') changeSolver(!opts.real);
     if (key === 'v') setMode(opts.visible ? 'car' : opts.mode);
     if (key === 'f') full();
     if (key === 'p') snapshot();
@@ -648,6 +786,7 @@ function loop(time) {
     lab.dirty = true;
   }
   lab.animate(time);
+  sampleSlice(time);
   if (lab.dirty || lab.refresh) {
     wind.draw(simTime, lab.w, lab.h, lab.dpr);
     lab.render();
@@ -660,6 +799,10 @@ export function start(initialModel) {
     lab = new Tunnel($('world'));
     racer = initialModel;
     wind = new Wind(lab.scene, (s) => {
+      if (s === 'frame') {
+        lab.dirty = true;
+        return;
+      }
       working = s;
       status();
       lab.dirty = true;
@@ -668,7 +811,7 @@ export function start(initialModel) {
     });
     wire();
     runModel();
-    selectView('main', true);
+    selectView(opts.slice ? 'top' : 'main', true);
     lastTime = performance.now();
     requestAnimationFrame(loop);
   } catch (e) {

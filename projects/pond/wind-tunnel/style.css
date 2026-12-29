@@ -1671,3 +1671,127 @@ noscript {
   padding: 1em;
   text-align: center;
 }
+
+.wordmark { display: flex; overflow: hidden; align-items: center; flex-shrink: 0; }
+.method {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #b9e5f133;
+  background: #10213199;
+  border-radius: 10px;
+}
+.method button {
+  border-radius: 7px;
+  height: 30px;
+  padding: 0 15px;
+  font-size: 13px;
+  color: #c2cfde;
+}
+.method button[aria-pressed=true],
+#fieldTools button[aria-pressed=true] {
+  background: #5ce1cd24;
+  box-shadow: inset 0 0 0 1px #82ffec21;
+  color: var(--aqua);
+}
+#fieldTools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 9px;
+}
+#gridInfo {
+  font-size: 11px;
+  color: #c1d3df;
+  text-shadow: 0 1px 5px #000;
+  font-variant-numeric: tabular-nums;
+}
+#slice { font-size: 12px; padding: 0 12px; height: 33px; }
+#slice .ico { width: 16px; color: var(--aqua); }
+#fieldTools[hidden] { display:none; }
+@media(max-width:1140px) {
+  .identity {gap:12px}
+  .identity .cn,.identity .brandLine {display:none}
+  .method button {font-size:12px; padding:0 12px}
+}
+@media(max-width:970px) {
+  .lab-header .state {display:none}
+}
+@media(max-width:820px) {
+  .method button {height:28px; padding:0 9px}
+  .identity .brand {height:19px}
+}
+@media(max-width:700px) {
+  .identity .wordmark {width:32px}
+  .wordmark .brand {flex:none; min-width:117px}
+  .identity {gap:8px}
+  .method button {padding:0 8px;height:28px}
+  #fieldTools {flex-direction:column-reverse;gap:5px;align-items:flex-end}
+  #slice {font-size:11px; padding:0 8px;height:30px}
+  #gridInfo {font-size:10px}
+  .smoking #heightLabel {font-size:11px}
+}
+@media(max-width:450px) {
+  .lab-header .identity .wordmark {display:none}
+  .method button {padding:0 7px; font-size:11px}
+}
+@media(max-width:345px) {
+  .method button {padding:0 5px}
+}
+@container (max-height:540px) and (min-width:500px) {
+  .method button {height:24px; font-size:11px}
+  #fieldTools {margin-top:4px;gap:4px}
+  #slice {height:25px; font-size:11px}
+  #gridInfo {display:none}
+}
+
+.toolbar .modes { grid-column: 2; }
+.toolbar .mini { grid-column: 3; }
+.sliceOnly #world { cursor: crosshair; }
+#sample {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid #b6f4ff42;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: #091727ed;
+  color: #d4fffb;
+  white-space: nowrap;
+}
+
+/* The camera bar shares the header in landscape on phones. */
+#viewport[data-solver=real] .key {
+  background: #07131e99;
+  border-radius: 5px;
+  text-shadow: 0 1px 3px #07111e;
+}
+#viewport[data-solver=real] .key:after {
+  background: linear-gradient(90deg,#ff7923,#ffe268 31%,#15d7ff 55%,#4055ff);
+}
+@container (max-height:540px) and (min-width:500px) {
+  #viewport .views { transform: translateX(-50%); }
+  #viewport #fieldTools {
+    position: absolute;
+    top: 100%;
+    right: calc(50% - 50cqw + var(--pad));
+    white-space: nowrap;
+  }
+  #viewport .probe {right: 165px;}
+  #viewport .key {bottom:calc(100% + 5px)}
+  #heightLabel {font-size:10px}
+}
+@container (max-height:540px) and (min-width:500px) and (max-width:760px) {
+  #viewport .wordmark {display:none}
+  #viewport .views .seg {display:flex}
+  #viewport .views .seg button {min-width:29px; padding:0 6px}
+  #viewport .views .seg button[data-view=main] span {display:none}
+  #viewport .method button {padding-inline:7px}
+  #viewport .probe {right:135px;}
+  #viewport #heightLabel {font-size:0}
+  #viewport #heightLabel:before {content:'高度';font-size:10px}
+}

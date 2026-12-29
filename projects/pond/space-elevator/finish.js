@@ -1,10 +1,11 @@
-import { compact } from './resources.js';
+import { compact } from './resources.js?v=20261229';
 import * as T from './three.mjs';
 // The depth buffer is logarithmic. Reconstruct view-space positions, including the
 // 1 added in the logarithmic projection, before estimating contact occlusion.
 const look = `
  uniform sampler2D frame, depth;
- uniform float farLog,strength,low,focus;
+ uniform float farLog,strength,low,focus,shutter;
+ uniform vec3 travel;
  uniform vec2 metric,stepUV;
  varying vec2 st;
  float zAt(vec2 uv){return exp2(texture2D(depth,uv).r*farLog)-1.;}
@@ -41,6 +42,23 @@ const look = `
   vec2 d=stepUV,q=st-.5;
   vec3 base=textureLod(frame,st,0.).rgb;
   float grain=rand(gl_FragCoord.xy);
+  // Integrate a short exposure along the projected flight axis. Depth rejection
+  // keeps the tracked vehicle sharp against the rushing tower and cloud deck.
+  float depthHere=zAt(st);
+  if(shutter>.001 && max(base.r,base.b)<.94 && (depthHere>focus+23. || depthHere<focus-34.)){
+    float weight=1.;
+    vec2 axis=travel.xy/(2.*metric)+q*travel.z;
+    vec2 motion=axis*shutter*clamp(focus/max(depthHere,12.),.36,1.8);
+    for(int i=0;i<9;i++){
+      vec2 uv=st+motion*((float(i)+grain)/9.-.5);
+      float z=zAt(uv);
+      vec3 trail=textureLod(frame,uv,.85).rgb;
+      float mask=smoothstep(20.,32.,abs(z-focus))*(1.-smoothstep(.9,1.45,max(trail.r,trail.b)));
+      base+=trail*mask;
+      weight+=mask;
+    }
+    base/=weight;
+  }
   float ao=occlusion(grain);
   base*=1.-ao*strength;
   vec3 broad=textureLod(frame,st,1.445).rgb;
@@ -60,6 +78,7 @@ const look = `
   gl_FragColor=vec4(max(C,vec3(.009,.014,.023)),1.);
  }`;
 export function cinema(renderer, scene, camera) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const scene2 = new T.Scene(),
     fixed = new T.Camera();
   const raw = new T.WebGLRenderTarget(4, 4, {
@@ -82,6 +101,8 @@ export function cinema(renderer, scene, camera) {
     metric: { value: new T.Vector2() },
     stepUV: { value: new T.Vector2() },
     focus: { value: 0 },
+    shutter: { value: 0 },
+    travel: { value: new T.Vector3() },
   };
   const mat = new T.ShaderMaterial({
     uniforms: u,
@@ -94,7 +115,7 @@ export function cinema(renderer, scene, camera) {
   const q = new T.Mesh(new T.PlaneGeometry(2, 2), mat);
   q.frustumCulled = false;
   scene2.add(q);
-  function draw(pose, ht) {
+  function draw(pose, ht, f) {
     const size = renderer.getDrawingBufferSize(new T.Vector2());
     if (raw.width !== size.x || raw.height !== size.y) raw.setSize(size.x, size.y);
     u.stepUV.value.set(1 / size.x, 1 / size.y);
@@ -102,6 +123,10 @@ export function cinema(renderer, scene, camera) {
     u.metric.value.set(1 / camera.projectionMatrix.elements[0], 1 / camera.projectionMatrix.elements[5]);
     u.low.value = 1 - T.MathUtils.smoothstep(ht, 10000, 89000);
     u.focus.value = pose.d;
+    u.travel.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
+    u.shutter.value = pose.id === 'film' && !f.down && f.t < 15 && !reduced.matches
+      ? .081 * T.MathUtils.smoothstep(f.t, .25, 2.4) * (1 - T.MathUtils.smoothstep(f.t, 4.5, 15))
+      : 0;
     renderer.setRenderTarget(raw);
     renderer.render(scene, camera);
     const { calls, triangles } = renderer.info.render;

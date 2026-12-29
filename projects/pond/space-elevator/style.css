@@ -605,7 +605,8 @@ footer {
 .idle footer {
   transform: translateY(6px);
 }
-.idle .toptools button,
+.idle .flight-head a,
+.idle .flight-head button,
 .idle footer button,
 .idle #scrub {
   pointer-events: none;
@@ -1369,4 +1370,63 @@ body.immersive,
   .splash-links {
     margin-top: 12px;
   }
+}
+
+.mission h1 strong { font-weight: inherit; }
+.route {
+  display: flex;
+  margin-left: 10px;
+  padding: 3px;
+  border: 1px solid #c9e8ff42;
+  border-radius: 11px;
+  background: #071522ba;
+  backdrop-filter: blur(14px);
+}
+.route button {
+  border-radius: 8px;
+  font-size: 13px;
+  min-width: 57px;
+  min-height: 30px;
+  color: #e2eaf3;
+}
+.route button[aria-pressed=true] {
+  background: var(--orange);
+  color: #101922;
+  font-weight: 560;
+}
+#liveCue { color: #fff3d7; letter-spacing: .055em; font-variant-numeric: tabular-nums; }
+#liveCue:not(:empty)::before { content: '·'; color: var(--orange); margin-right: 8px; }
+#stage { flex: 1 1 auto; }
+#telemetry { flex: 0 0 auto; }
+#detail { line-height: 1.44; }
+#phase { white-space: nowrap; }
+#steps { scrollbar-width: thin; }
+@media (max-width: 1250px) {
+  .metric { padding: 0 11px; }
+  .metric dd { font-size: 20px; }
+  #detail { font-size: 12px; }
+}
+@media (max-width: 980px) {
+  .metric { padding: 0 8px; }
+  .metric dd { font-size: 18px; }
+  .route { margin-left: 2px; }
+  .route button { min-width: 46px; }
+  #follow { position: absolute; right: 0; top: 48px; }
+}
+@media (max-width: 860px) {
+  .metric.acceleration { display: none; }
+  .eyebrow { letter-spacing: .06em; gap: 5px; }
+  .eyebrow b { width: 11px; }
+  .flight-head .chart-link span { display: none; }
+}
+@media (max-width: 660px) {
+  .route { position: absolute; left: 0; top: 45px; margin: 0; padding: 2px; }
+  .route button { min-width: 51px; font-size: 12px; min-height: 28px; }
+  .metric { padding: 0 4px; }
+  .metric dd { font-size: clamp(14px,3.5vw,18px); }
+  #liveCue { font-size: 10px; }
+}
+@media (max-height: 500px) and (min-width: 580px) {
+  .route { position: static; }
+  #telemetry .metric dd { font-size: 14px; }
 }

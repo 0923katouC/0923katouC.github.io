@@ -1,8 +1,8 @@
 import * as T from './three.mjs';
-import { H0, D, CW, clamp, smooth, mix } from './flight.mjs';
+import { H0, D, CW, clamp, smooth, mix } from './flight.mjs?v=20261229';
 import { Forge, group, place } from './ark/works.js';
-import { rise, portal, mainPoint, mainStart, mainEnd, balancePoint, terminal } from './datum.js';
-export * from './datum.js';
+import { rise, portal, mainPoint, mainStart, mainEnd, balancePoint, terminal } from './datum.js?v=20261229';
+export * from './datum.js?v=20261229';
 const S = [-1, 1];
 export function anchorBlocks(ark, cw) {
   // Both the traction and locking assemblies sit above the maximum open SEV envelope.
@@ -130,7 +130,7 @@ export function anchorBlocks(ark, cw) {
       const angle = (f.h / 1.41) % (Math.PI * 2);
       for (const [i, q] of wheels.entries()) {
         q.rotation.y = q.userData.driveDirection * angle;
-        turns[i].visible = f.v < 16;
+        turns[i].visible = Math.abs(f.v) < 16;
       }
     },
   };
@@ -268,7 +268,7 @@ export function buildGuides(scene) {
       uniforms.towY.value = (anchor - f.h) % 32;
       uniforms.fogH.value = 1 - smooth(4000, 19800, earthY);
       uniforms.traction.value = drive.pull;
-      uniforms.velocity.value = f.v;
+      uniforms.velocity.value = Math.abs(f.v);
       uniforms.zoom.value = px;
       const bottom = Math.max(153.65, earthY - 7000),
         top = Math.min(rise + 16.1, earthY + 7000);

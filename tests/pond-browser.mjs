@@ -1,0 +1,131 @@
+// Optional WebGL check against a local site or a deployed Pages revision.
+// The browser, downloads and profile are temporary. No fixtures are uploaded.
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+const { chromium } = await import(
+  process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright'
+);
+const base = (process.env.ODD_SITE_URL || 'http://127.0.0.1:8765').replace(/\/$/, '') + '/projects/pond/';
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.CHROME_PATH || undefined,
+  args: ['--enable-webgl', '--enable-unsafe-swiftshader'],
+});
+const errors = [];
+const settle = (p) =>
+  p.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  );
+const waitForField = async (page) => {
+  await page.waitForFunction(() => document.querySelector('#state')?.dataset.run !== 'pending');
+  assert.equal(await page.locator('#fallback').isVisible(), false);
+  assert.notEqual(await page.locator('#state').getAttribute('data-run'), 'error');
+  await settle(page);
+};
+async function elevation(page) {
+  await page.goto(base + 'space-elevator/');
+  await page.locator('#viewport[data-ready=true]').waitFor();
+  await page.locator('#loading').waitFor({ state: 'hidden' });
+  const button = async (selector) => page.locator(selector).click();
+  const phase = async (name) => {
+    await button('#chapter');
+    await page.locator('#steps button').filter({ hasText: name }).click();
+    await page.waitForFunction((n) => document.querySelector('#phase').textContent === n, name);
+    await settle(page);
+  };
+  await phase('突破音障');
+  assert.match(await page.locator('#liveCue').textContent(), /M 1\.00/);
+  await phase('涡轮接力');
+  assert.match(await page.locator('#position').textContent(), /1\.00 km/);
+  assert.match(await page.locator('#accel').textContent(), /10\.00 g/);
+  await phase('冲出云层');
+  await phase('火箭推进');
+  await phase('引擎翻转');
+  await page.keyboard.press('e');
+  assert.equal(await page.locator('#viewName').textContent(), '动力舱');
+  await page.keyboard.press('1');
+  await phase('反推制动');
+  await phase('接驳完成');
+  await button('#inbound');
+  assert.equal(await page.locator('#play').getAttribute('aria-label'), '离站');
+  await phase('冰层凝结');
+  await page.keyboard.press('i');
+  assert.equal(await page.locator('#viewName').textContent(), '冰盾下方');
+  await page.keyboard.press('1');
+  await phase('冰盾烧蚀');
+  assert.match(await page.locator('#speed').textContent(), /^-/);
+  await button('#real');
+  await button('#cine');
+  await phase('着陆完成');
+  assert.match(await page.locator('#speed').textContent(), /^0\.00 m\/s/);
+  await button('#openCurves');
+  await page.locator('#svg path').first().waitFor();
+  assert.equal(await page.locator('#trip').inputValue(), 'return');
+  assert.equal(await page.locator('#svg path').count(), 4);
+  await page.locator('#events').selectOption({ label: '大气再入' });
+  assert.match(await page.locator('#jump').getAttribute('href'), /trip=return/);
+  assert.match(await page.locator('#csv').getAttribute('href'), /return\.csv/);
+}
+async function wind(page) {
+  await page.goto(base + 'wind-tunnel/');
+  const click = async (s) => {
+    await page.locator(s).click();
+    await waitForField(page);
+  };
+  await waitForField(page);
+  assert.equal(await page.locator('#viewport').getAttribute('data-solver'), 'classic');
+  await click('button[data-solver=real]');
+  assert.match(await page.locator('#gridInfo').textContent(), /^(8|12) cm/);
+  await click('[data-view=top]');
+  await click('#slice');
+  assert.equal(await page.locator('#height').isVisible(), true);
+  await click('[data-mode=smoke]');
+  await click('#heat');
+  for (const [key, value] of [
+    ['yaw', 12],
+    ['speed', 280],
+    ['height', 0.35],
+  ]) {
+    await page.locator('#' + key).evaluate((el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+    await waitForField(page);
+  }
+  await click('#wing');
+  await click('[data-wing=straight]');
+  await click('#nextCar');
+  assert.equal(await page.locator('#viewport').getAttribute('data-car'), 'f2005');
+  assert.equal(await page.locator('#speed').inputValue(), '280');
+  assert.equal(await page.locator('#yaw').inputValue(), '12');
+  assert.equal(await page.locator('#slice').getAttribute('aria-pressed'), 'true');
+  await click('[data-mode=points]');
+  await click('[data-mode=car]');
+  await click('[data-mode=lines]');
+  await click('button[data-solver=classic]');
+  assert.equal(await page.locator('#fieldTools').isVisible(), false);
+}
+try {
+  for (const viewport of [
+    { width: 1360, height: 840 },
+    { width: 390, height: 844 },
+  ]) {
+    for (const check of [elevation, wind]) {
+      const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+      page.setDefaultTimeout(90000);
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      page.on('response', (r) => {
+        if (r.status() >= 400) errors.push(r.url() + ' ' + r.status());
+      });
+      await check(page);
+      assert.deepEqual(errors, []);
+      console.log(check.name, viewport.width, 'OK');
+      await page.close();
+    }
+  }
+} finally {
+  await browser.close();
+}

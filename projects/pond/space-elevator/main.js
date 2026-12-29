@@ -1,9 +1,26 @@
-import { compact } from './resources.js';
+import { compact } from './resources.js?v=20261229';
 import * as THREE from './three.mjs';
-import { assembly } from './stage.js';
-import { state, clamp, phases, screen, display, clock, phaseDetail, D, CW, H0, T, SHOW } from './flight.mjs';
-import { initialOrbit, track, views } from './camera.js';
-import { engineSound } from './audio.mjs';
+import { assembly } from './stage.js?v=20261229';
+import {
+  state,
+  clamp,
+  phases,
+  returnPhases,
+  screen,
+  display,
+  clock,
+  preciseClock,
+  phaseDetail,
+  grav,
+  G,
+  D,
+  CW,
+  H0,
+  T,
+  SHOW,
+} from './flight.mjs?v=20261229';
+import { initialOrbit, track, views } from './camera.js?v=20261229';
+import { engineSound } from './audio.mjs?v=20261229';
 const $ = (s) => document.getElementById(s),
   all = (s) => Array.from(document.querySelectorAll(s));
 const el = (id, str) => {
@@ -36,8 +53,9 @@ export async function boot(loading, onFailure) {
     help = $('help');
   const get = (k, alt = 0) => Number(new URLSearchParams(location.hash.slice(1)).get(k)) || alt;
   const startView = new URLSearchParams(location.hash.slice(1)).get('view');
+  let returning = new URLSearchParams(location.hash.slice(1)).get('trip') === 'return';
   let film = true,
-    s = clamp(get('s'), 0, 600),
+    s = clamp(get('s'), 0, SHOW),
     t = screen(s).t,
     rate = 1,
     view = views.some((v) => v[0] === startView) ? startView : 'film',
@@ -55,24 +73,35 @@ export async function boot(loading, onFailure) {
     needsResume = false;
   let previousPhase = -1;
 
-  const cuts = [0, 4, 64, 180, 1500, 2700, 4080, 4167, 4192, 4200];
-  const names = [
-    '电磁弹射',
-    '涡扇爬升',
-    '火箭推进',
-    '缆索牵引',
-    '匀速巡航',
-    '反向制动',
-    '进站接驳',
-    '磁吸梁下放',
-    '锁靴和廊桥',
-    '接驳完成',
-  ];
+  let cuts, names;
+  function route(down) {
+    returning = down;
+    const list = down ? returnPhases : phases;
+    cuts = list.map((item) => item[0]);
+    names = list.map((item) => item[1]);
+    setToggle('outbound', !down);
+    setToggle('inbound', down);
+    el('from', down ? '方舟' : '加蓬');
+    el('to', down ? '加蓬' : '方舟');
+    $('restart').title = down ? '返回空间站 R' : '返回始发站 R';
+    $('flightData').href = './curves/' + (down ? 'return' : 'flight') + '.csv?v=20261229';
+    const label = down ? '返航' : '上行';
+    $('flightData').download = '太空电梯' + label + '记录.csv';
+    el('flightData', '下载' + label + '记录');
+    host.dataset.trip = down ? 'return' : 'up';
+    previousPhase = -1;
+  }
+  function selectTrip(down) {
+    if (returning === down) return;
+    route(down);
+    reset();
+    bar();
+    history.replaceState(null, '', down ? '#trip=return&s=0' : '#s=0');
+  }
   const speeds = [0, 1, 2, 4, 8, 16, 32, 64];
   const marks = () => cuts.map((t) => (film ? display(t) : t));
   const getRate = () => (film ? screen(s).rate : rate);
   const position = () => (film ? s : t);
-  const meta = () => ({ film, play, s, t, view, rate: getRate(), hidden, duration, user: { ...user } });
   const setToggle = (id, b) => {
     $(id).classList.toggle('on', b);
     $(id).setAttribute('aria-pressed', b ? 'true' : 'false');
@@ -130,6 +159,7 @@ export async function boot(loading, onFailure) {
     document.querySelector('[data-menu="' + k + '"]').setAttribute('aria-expanded', 'true');
     activity();
     highlights();
+    $(k).querySelector('.active')?.scrollIntoView({ block: 'nearest' });
   }
   function showHide(h = !hidden) {
     closeMenu();
@@ -160,7 +190,7 @@ export async function boot(loading, onFailure) {
             '" class="' +
             (i === 5 ? 'split' : '') +
             '"><b>' +
-            (i === 10 ? 'W' : (i + 1) % 10) +
+            (i >= 10 ? 'WEI'[i - 10] : (i + 1) % 10) +
             '</b>' +
             name +
             '<small>' +
@@ -218,7 +248,7 @@ export async function boot(loading, onFailure) {
             '</b>' +
             names[i] +
             '<small>' +
-            clock(m[i]) +
+            (Number.isInteger(m[i]) ? clock(m[i]) : preciseClock(m[i])) +
             '</small></button>'
         )
         .join('');
@@ -226,6 +256,14 @@ export async function boot(loading, onFailure) {
       (b) =>
         (b.onclick = () => {
           seekTo(+b.dataset.seek);
+          history.replaceState(
+            null,
+            '',
+            '#s=' +
+              Math.ceil(s * 1e7) / 1e7 +
+              (returning ? '&trip=return' : '') +
+              (view === 'film' ? '' : '&view=' + view)
+          );
           closeMenu();
         })
     );
@@ -233,8 +271,17 @@ export async function boot(loading, onFailure) {
   }
   function playButton() {
     use('play', play ? 'pause' : t >= T ? 'restart' : 'play');
-    $('play').querySelector('span').textContent = play ? '暂停' : t >= T ? '重播' : t <= 0 ? '发射' : '继续';
+    $('play').querySelector('span').textContent = play
+      ? '暂停'
+      : t >= T
+        ? '重播'
+        : t <= 0
+          ? returning
+            ? '离站'
+            : '发射'
+          : '继续';
     $('play').setAttribute('aria-label', $('play').textContent);
+    $('play').title = $('play').textContent + '  空格';
   }
   function selectView(k, freeze = false) {
     if (!views.some((x) => x[0] === k)) return;
@@ -242,7 +289,7 @@ export async function boot(loading, onFailure) {
     view = k;
     document.body.classList.toggle('diagram', k === 'line');
     user = initialOrbit();
-    if (freeze) user.freeze = track(s);
+    if (freeze) user.freeze = track(s, returning);
     const q = views.find((x) => x[0] === view);
     el('viewName', q[1]);
     $('follow').hidden = k === 'film';
@@ -285,19 +332,19 @@ export async function boot(loading, onFailure) {
     last = performance.now();
     dirty();
     playButton();
-    sound.update(t, play);
+    sound.update(t, play, returning);
     activity();
   }
   function reset() {
     play = false;
     seekTo(0);
     selectView('film');
-    sound.update(0, false);
+    sound.update(0, false, returning);
   }
   function toggleSound() {
     try {
       sound.enable(!sound.active);
-      sound.update(t, play);
+      sound.update(t, play, returning);
       const on = sound.active;
       use('sound', on ? 'sound' : 'mute');
       setToggle('sound', on);
@@ -310,24 +357,30 @@ export async function boot(loading, onFailure) {
   }
   function readouts(f) {
     const standby = f.t <= 0 && !play,
-      n = phases[f.k];
-    el('phaseNo', f.k === 7 ? '08' : String(f.k + 1).padStart(2, '0'));
-    el('phase', standby ? '准备发射' : n[1]);
+      n = f.phase;
+    el('phaseNo', String(f.k + 1).padStart(2, '0'));
+    el('phase', standby ? (returning ? '准备返航' : '准备发射') : n[1]);
     el('phaseEN', standby ? 'STANDBY' : n[3]);
-    el('detail', phaseDetail(f));
+    el('detail', standby ? (returning ? '方舟 · 02 号泊位' : '加蓬 · 02 号发射位') : phaseDetail(f));
+    let cue = '';
+    if (!standby && f.mach !== null && f.mach > 0.2) cue = 'M ' + f.mach.toFixed(2);
+    if (!standby && !returning && f.t <= 60) cue += (cue ? '   ·   ' : '') + '10 g  /  60 s';
+    el('liveCue', cue);
     const speed = rateText(getRate());
     el('rateLabel', (film ? '自动 ' : '') + speed);
     el('compactRate', speed);
-    const end = f.rem <= 10000,
-      dist = end ? f.rem : f.h;
-    el('met1', end ? '距泊位' : '距起点');
+    const end = f.left <= (returning ? D / 2 : 10000),
+      dist = end ? f.left : f.distance;
+    el('met1', end ? (returning ? '距地面站' : '距泊位') : returning ? '距方舟' : '距起点');
     if (dist < 1 && end) units('position', num(dist * 100, 1), 'cm');
-    else if (dist < 1000 || end) units('position', num(dist, dist < 10 ? 2 : 1), 'm');
+    else if (dist < 1000 || (end && dist < 10000)) units('position', num(dist, dist < 10 ? 2 : 1), 'm');
     else units('position', num(dist * 0.001, dist < 100000 ? 2 : 1), 'km');
-    if (f.v >= 1000) units('speed', num(f.v / 1000, 3), 'km/s');
-    else units('speed', num(f.v, f.v < 10 ? 2 : 1), 'm/s');
-    units('force', num(f.n, f.n < 0.1 ? 3 : 2), 'g');
-    $('force').parentElement.classList.toggle('alert', f.n > 4);
+    if (Math.abs(f.v) >= 1000) units('speed', num(f.v / 1000, 3), 'km/s');
+    else units('speed', num(f.v, Math.abs(f.v) < 10 ? 2 : 1), 'm/s');
+    const load = standby ? Math.abs(grav(f.h)) / G : f.n;
+    units('accel', num(standby ? 0 : f.a / G, 2), 'g');
+    units('force', num(load, load < 0.1 ? 3 : 2), 'g');
+    $('force').parentElement.classList.toggle('alert', load > 4);
     el('physical', clock(f.t, true));
     el('elapsed', clock(position()));
     slider.value = position();
@@ -376,13 +429,13 @@ export async function boot(loading, onFailure) {
     });
   }
   function draw() {
-    const r = a.frame(t, view, user);
-    const curveLink = './curves/#s=' + s.toFixed(6);
+    const r = a.frame(t, view, user, null, returning);
+    const curveLink = './curves/#s=' + Math.ceil(s * 1e7) / 1e7 + (returning ? '&trip=return' : '');
     $('openCurves').href = curveLink;
     $('openCurvesHelp').href = curveLink;
     if (view === 'line') updatePins(r.f, r.q);
     readouts(r.f);
-    sound.update(t, play);
+    sound.update(t, play, returning);
   }
   function tick() {
     raf = 0;
@@ -391,7 +444,7 @@ export async function boot(loading, onFailure) {
     if (play) {
       const dt = Math.max(0, (now - last) / 1000);
       if (film) {
-        s = clamp(s + dt, 0, 600);
+        s = clamp(s + dt, 0, SHOW);
         t = screen(s).t;
       } else {
         t = clamp(t + rate * dt, 0, T);
@@ -526,7 +579,7 @@ export async function boot(loading, onFailure) {
   if (window.ResizeObserver) new ResizeObserver(resize).observe(host);
   document.addEventListener('visibilitychange', () => {
     last = performance.now();
-    sound.update(t, play && !document.hidden);
+    sound.update(t, play && !document.hidden, returning);
     if (!document.hidden) dirty();
   });
   document.addEventListener('fullscreenchange', () => {
@@ -546,7 +599,7 @@ export async function boot(loading, onFailure) {
     needsResume = play;
     toggle(false);
     help.showModal();
-    const f = state(t);
+    const f = state(t, returning);
     el(
       'extra',
       '当前沿缆加速度 ' +
@@ -569,6 +622,8 @@ export async function boot(loading, onFailure) {
   $('follow').onclick = () => selectView('film');
   $('full').onclick = full;
   $('restart').onclick = reset;
+  $('outbound').onclick = () => selectTrip(false);
+  $('inbound').onclick = () => selectTrip(true);
   $('cine').onclick = () => mode(0);
   $('real').onclick = () => mode(1);
   slider.oninput = () => seek(+slider.value);
@@ -576,11 +631,16 @@ export async function boot(loading, onFailure) {
     let box = slider.getBoundingClientRect();
     const x = clamp((e.clientX - box.left - 6) / (box.width - 12)),
       tt = x * duration,
-      ff = state(film ? screen(tt).t : tt);
+      ff = state(film ? screen(tt).t : tt, returning);
     $('hint').hidden = false;
     el(
       'hint',
-      clock(tt) + '  ·  ' + phases[ff.k][1] + '  ·  ' + num(ff.h / 1000, ff.h < 10000 ? 1 : 0) + ' km'
+      clock(tt) +
+        '  ·  ' +
+        ff.phase[1] +
+        '  ·  ' +
+        num(ff.distance / 1000, ff.distance < 10000 ? 1 : 0) +
+        ' km'
     );
     $('hint').style.left = clamp(x * (box.width - 12), 99, box.width - 108) + 'px';
   };
@@ -603,6 +663,8 @@ export async function boot(loading, onFailure) {
     else if (key === 'h') showHide();
     else if (key === 'm') toggleSound();
     else if (key === 'w') selectView('hoist');
+    else if (key === 'e') selectView('engine');
+    else if (key === 'i') selectView('shield');
     else if (key === 'f') full();
     else if (key === '?') helpOpen();
     else if (/^\d$/.test(key)) selectView(views[(+key + 9) % 10][0]);
@@ -613,6 +675,7 @@ export async function boot(loading, onFailure) {
     } else return;
     e.preventDefault();
   });
+  route(returning);
   initMenus();
   setupPins();
   bar();
@@ -630,10 +693,10 @@ export async function boot(loading, onFailure) {
   });
   window.addEventListener('hashchange', () => {
     const params = new URLSearchParams(location.hash.slice(1));
-    if (!params.has('s')) return;
     toggle(false);
+    route(params.get('trip') === 'return');
     mode(0);
-    seek(clamp(get('s'), 0, 600));
+    seek(clamp(get('s'), 0, SHOW));
     selectView(params.get('view') || 'film');
   });
 
