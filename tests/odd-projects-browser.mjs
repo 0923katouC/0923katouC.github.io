@@ -16,9 +16,12 @@ const viewports = [
 const pages = [
   { name: 'projects', path: '/projects.html', links: ['/projects/games/', '/projects/toys/', '/projects/ai/'], interact: switchDirectoryLanguage },
   { name: 'pond', path: '/projects/pond/', interact: switchDirectoryLanguage },
-  { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/'], interact: switchDirectoryLanguage },
+  { name: 'ai', path: '/projects/ai/', links: ['/projects/ai/reactor/', '/projects/ai/physics-paper-eval/', '/projects/ai/research-atlas/'], interact: switchDirectoryLanguage },
+  { name: 'physics-paper-eval', path: '/projects/ai/physics-paper-eval/', interact: tryEvaluation },
+  { name: 'research-atlas', path: '/projects/ai/research-atlas/', interact: browseAtlas },
   { name: 'games', path: '/projects/games/', links: ['rain-reel', 'night-train', 'quota-arcade', 'rooftop-reunion', 'fog-harbor', 'fog-letter', 'from-shenzhen'].map(name => `/projects/games/${name}/`), interact: switchDirectoryLanguage },
-  { name: 'toys', path: '/projects/toys/', links: ['rain-radio', 'odd-inventions', 'planetary-engine', 'elevator-cabin', 'gabon-terminal', 'navigator', 'ark', 'counterweight'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
+  { name: 'toys', path: '/projects/toys/', links: ['/projects/toys/3d-models/', '/projects/toys/rain-radio/', '/projects/toys/odd-inventions/'], interact: switchDirectoryLanguage },
+  { name: '3d-models', path: '/projects/toys/3d-models/', links: ['planetary-engine', 'elevator-cabin', 'gabon-terminal', 'navigator', 'ark', 'counterweight'].map(name => `/projects/toys/${name}/`), interact: switchDirectoryLanguage },
   { name: 'from-shenzhen', path: '/projects/games/from-shenzhen/', interact: exploreShenzhen },
   { name: 'rooftop-reunion', path: '/projects/games/rooftop-reunion/', interact: exploreRooftop },
   { name: 'rain-reel', path: '/projects/games/rain-reel/', interact: investigate },
@@ -337,17 +340,18 @@ async function checkParentNavigation(browser, viewport) {
     const rootTitle = await page.locator('h1').innerText();
     const shelves = await paths('main a.collection-card');
     assert.ok(shelves.length >= 3);
-    for (const shelf of shelves) {
-      await page.goto(baseURL + shelf);
-      const shelfTitle = await page.locator('h1').innerText();
-      const works = await paths('main a.play-card, main a.experiment-card');
-      assert.ok(works.length, 'No entries linked from ' + shelf);
-      await checkReturn(root, rootTitle);
-      for (const work of works) {
-        await page.goto(baseURL + work);
-        await checkReturn(shelf, shelfTitle);
-      }
+    const visited = new Set();
+    async function visit(path, parent, parentTitle, directory = false) {
+      assert.ok(!visited.has(path), 'Duplicate or cyclic catalogue entry: ' + path);
+      visited.add(path);
+      await page.goto(baseURL + path);
+      const children = await paths('main a.play-card, main a.experiment-card');
+      if (directory) assert.ok(children.length, 'No entries linked from ' + path);
+      const title = children.length ? await page.locator('h1').innerText() : '';
+      await checkReturn(parent, parentTitle);
+      for (const child of children) await visit(child, path, title);
     }
+    for (const shelf of shelves) await visit(shelf, root, rootTitle, true);
     if (viewport.name === 'desktop') {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.goto(baseURL + '/projects/pond/orbits/');
@@ -360,6 +364,40 @@ async function checkParentNavigation(browser, viewport) {
   } finally {
     await page.close();
   }
+}
+
+async function tryEvaluation(page) {
+  const ab = page.locator('#ab');
+  assert.equal(await ab.innerText(), '47.46%');
+  await page.locator('.pair summary').click();
+  assert.match(await page.locator('#pair-result').innerText(), /PRL\s+64\.37%/);
+  await page.locator('input[name=S]').fill('82');
+  assert.notEqual(await ab.innerText(), '47.46%');
+  await page.locator('input[name=S]').fill('101');
+  assert.ok(await page.locator('#invalid').isVisible());
+  assert.ok(await ab.isHidden());
+  await page.locator('#restore').click();
+  assert.equal(await ab.innerText(), '47.46%');
+  await page.selectOption('#category', 'astro-ph.HE');
+  assert.equal(await page.locator('#ranking tr').count(), 9);
+  await page.selectOption('#method', 'v22');
+  await page.locator('.lang-switch').click();
+  assert.equal(await page.locator('#method').inputValue(), 'v22');
+  assert.equal(await page.locator('#category').inputValue(), 'astro-ph.HE');
+  assert.equal(await page.locator('#restore').innerText(), 'Reset example');
+}
+
+async function browseAtlas(page) {
+  const visiblePanel = page.locator('[role=tabpanel]:visible');
+  for (const name of ['library', 'research', 'writing', 'explore']) {
+    await page.locator('#show-' + name).click();
+    assert.equal(await visiblePanel.getAttribute('id'), name);
+    await checkLayout(page);
+  }
+  await page.locator('#show-explore').press('ArrowRight');
+  assert.equal(await visiblePanel.getAttribute('id'), 'library');
+  await page.locator('.lang-switch').click();
+  assert.equal(await page.locator('[role=tab][aria-selected=true]').innerText(), 'Library');
 }
 
 async function switchDirectoryLanguage(page) {

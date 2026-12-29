@@ -16,9 +16,9 @@ Personal website hosted with GitHub Pages.
   - `writing/fiction.html` — fiction
   - `writing/essays.html` — redirect to server-authenticated private essays and the protected collection list
 - `projects.html` — games, AI tools, pond simulations and little toys
-- `projects/ai/` — sound visualizer and personal tools
+- `projects/ai/` — Physics Paper Eval, Research Atlas and Reactor
 - `projects/games/` — detective, railway and card-strategy games
-- `projects/toys/` — imaginary radio and absurd inventions
+- `projects/toys/` — 3D models, imaginary radio and absurd inventions
 - `assets/css/style.css` — site-wide styles
 - `assets/js/main.js` — language switch and common behavior
 
@@ -261,7 +261,7 @@ pages themselves have no npm dependencies.
 
 ### The Wandering Earth · Engineering models
 
-[Six interactive viewers](https://0923katouC.github.io/projects/toys/#planetary-models)
+[Six interactive viewers](https://0923katouC.github.io/projects/toys/3d-models/)
 share navigation, the site's Three.js r180 distribution and locally hosted rendering
 passes. Each model loads in its own page. The controls include assemblies, cutaways,
 individual motion controls and flight around Gabon. The terminal's coastal menu
@@ -349,6 +349,22 @@ speed sets tracer travel speed. The display cannot predict drag or downforce.
 
 Run `node --test tests/wind-tunnel.test.mjs` to check the catalogue, model
 stations, assets and worker.
+
+## Research tools
+
+[Physics Paper Eval](https://0923katouC.github.io/projects/ai/physics-paper-eval/)
+includes a bilingual preview of the two score-only models from
+[version 2.3.0](https://github.com/0923katouC/physics-paper-eval/releases/tag/v2.3.0).
+The local `calibration.mjs` contains the weights, field normalizations, regression
+parameters, classes and sampling shares from the offline calculator. The preview
+does all calculations in the browser. The full release provides text features,
+case review and the blind evaluation workflow. The MIT notice is in
+`projects/ai/physics-paper-eval/LICENSE`.
+
+[Research Atlas](https://0923katouC.github.io/projects/ai/research-atlas/)
+presents the four workspaces documented in the
+[Better_zotero fork](https://github.com/0923katouC/Better_zotero).
+Mac beta downloads go to the upstream releases.
 
 ## AI tool 001: Reactor
 

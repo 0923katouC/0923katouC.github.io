@@ -16,15 +16,20 @@ const pages = ['planetary-engine', 'elevator-cabin', 'gabon-terminal', 'navigato
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} vs ${b}`);
 
 test('The toy catalogue, model selector and sitemap link to the six individual viewers', async () => {
-  const list = await text('index.html'),
+  const toys = await text('index.html'),
+    list = await text('3d-models/index.html'),
     map = await text('../../sitemap.xml');
+  assert(toys.includes('href="/projects/toys/3d-models/" data-play-card'));
+  assert(list.includes('class="back-link project-back" href="/projects/toys/"'));
+  assert(map.includes('/projects/toys/3d-models/</loc>'));
   for (const [index, slug] of pages.entries()) {
     const path = '/projects/toys/' + slug + '/';
+    assert(!toys.includes('href="' + path + '" data-play-card'));
     assert(list.includes('href="' + path + '" data-play-card'));
     assert(map.includes(path + '</loc>'));
     const source = await text(slug + '/index.html');
     assert(source.includes('data-page="' + index + '" aria-current="page"'));
-    assert(source.includes('href="/projects/toys/"'));
+    assert(source.includes('class="back-link project-back shelf-back" href="/projects/toys/3d-models/"'));
     assert(source.includes('href="/projects/pond/space-elevator/"'));
     for (let model of pages) assert(source.includes('href="/projects/toys/' + model + '/"'));
     for (const asset of ['cover.webp', 'main.js', 'view.css'])

@@ -140,7 +140,7 @@ export function controlsUI(api) {
     $('parts').hidden = !b;
   }
   function build() {
-    document.title = md.title + ' | CMC 小玩具';
+    document.title = md.title + ' | CMC 3D 模型';
     $('logo').innerHTML = md.diagram;
     for (let i = 0; i < 9; i++) {
       const b = document.createElement('button');

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="把论文和计算笔记本并排打开，从批注跳回原文。复算完成后，把结果图拖进 LaTeX 稿件，编译并对照 PDF。">
+  <link rel="canonical" href="https://0923katouC.github.io/projects/ai/research-atlas/">
+  <meta property="og:title" content="Research Atlas | CMC">
+  <meta property="og:description" content="把论文和计算笔记本并排打开，从批注跳回原文。复算完成后，把结果图拖进 LaTeX 稿件，编译并对照 PDF。">
+  <meta property="og:url" content="https://0923katouC.github.io/projects/ai/research-atlas/">
+  <title>Research Atlas | CMC</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/projects/ai/product.css?v=1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script type="module" src="./workspaces.mjs"></script>
+</head>
+<body class="ui-page glass-ui project-shell product research-atlas">
+  <a class="skip-link" href="#main" data-zh="跳到正文" data-en="Skip to content">跳到正文</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="nav-brand"><a class="site-title" href="/">CMC</a><a class="back-link project-back" href="/projects/ai/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="AI 工具" data-en="AI Tools">AI 工具</span></a></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <section class="product-head">
+      <div>
+        <p class="edition" data-zh="科研工作台　/　macOS" data-en="Research workspace　/　macOS">科研工作台　/　macOS</p>
+        <h1>Research Atlas</h1>
+        <p class="deck" data-zh="把论文和计算笔记本并排打开，从批注跳回原文。复算完成后，把结果图拖进 LaTeX 稿件，编译并对照 PDF。" data-en="Read a paper beside a notebook and follow a note back to its source. Reproduce the result, drag the figure into a LaTeX manuscript and check the compiled PDF.">把论文和计算笔记本并排打开，从批注跳回原文。复算完成后，把结果图拖进 LaTeX 稿件，编译并对照 PDF。</p>
+        <div class="actions">
+          <a href="#workspaces" data-zh="浏览工作区 ↓" data-en="Take the tour ↓">浏览工作区 ↓</a>
+          <a href="https://github.com/fc-tphy/research-atlas/releases" data-zh="Mac 测试版 ↗" data-en="Mac beta ↗">Mac 测试版 ↗</a>
+          <a href="https://github.com/0923katouC/Better_zotero" data-zh="GitHub ↗" data-en="GitHub ↗">GitHub ↗</a>
+        </div>
+      </div>
+      <img class="product-cover" src="./cover.svg" width="1200" height="616" alt="" decoding="async">
+    </section>
+    <nav class="contents" aria-label="Research Atlas">
+      <a href="#workspaces" data-zh="工作区" data-en="Workspaces">工作区</a>
+      <a href="#projects" data-zh="项目关联" data-en="Projects">项目关联</a>
+      <a href="#connections" data-zh="AI 与权限" data-en="AI access">AI 与权限</a>
+      <a href="#setup" data-zh="安装与备份" data-en="Setup">安装与备份</a>
+    </nav>
+    <section class="chapter" id="workspaces">
+      <h2 id="workspace-heading" data-zh="四个工作区" data-en="Four workspaces">四个工作区</h2>
+      <div class="switcher" hidden>
+        <button type="button" id="show-library" aria-controls="library" data-zh="文献" data-en="Library">文献</button>
+        <button type="button" id="show-research" aria-controls="research" data-zh="研究" data-en="Research">研究</button>
+        <button type="button" id="show-writing" aria-controls="writing" data-zh="写作" data-en="Writing">写作</button>
+        <button type="button" id="show-explore" aria-controls="explore" data-zh="探索" data-en="Explore">探索</button>
+      </div>
+      <article class="workspace" id="library">
+        <div>
+          <h3 data-zh="从笔记回到证据所在的那一页" data-en="Jump from a note to its source">从笔记回到证据所在的那一页</h3>
+          <p data-zh="拖入 PDF 或书目文件，同一篇文章可以同时归到学科目录和论文章节。检索题名、全文与笔记，复制 BibTeX，或为已有条目补充可访问的原文。" data-en="Drop in PDFs or references. File the same paper by subject and by manuscript chapter. Search titles, full text and notes, copy BibTeX or attach an available PDF to a record.">拖入 PDF 或书目文件，同一篇文章可以同时归到学科目录和论文章节。检索题名、全文与笔记，复制 BibTeX，或为已有条目补充可访问的原文。</p>
+          <p data-zh="分屏对照两篇论文，预览可识别的文献引用、图表和公式。用高亮、下划线、画笔或便签做批注，把文字或选区引用到笔记，保留页码链接。" data-en="Compare papers side by side. Preview recognized citations, figures and equations. Highlight, underline, draw or add a note, then quote a passage or selection with a link back to its page.">分屏对照两篇论文，预览可识别的文献引用、图表和公式。用高亮、下划线、画笔或便签做批注，把文字或选区引用到笔记，保留页码链接。</p>
+        </div>
+        <aside>
+          <strong data-zh="动手试试" data-en="Try it">动手试试</strong>
+          <p data-zh="打开一篇 PDF，选中需要复算的公式，选择「引用到笔记」。点笔记里的页码，检查公式周围的条件。" data-en="Open a PDF, select an equation and quote it in a note. Click the page number to check assumptions in the surrounding text.">打开一篇 PDF，选中需要复算的公式，选择「引用到笔记」。点笔记里的页码，检查公式周围的条件。</p>
+        </aside>
+      </article>
+      <article class="workspace" id="research">
+        <div>
+          <h3 data-zh="在本机或服务器上复算" data-en="Repeat the calculation locally or over SSH">在本机或服务器上复算</h3>
+          <p data-zh="打开本地项目或 Remote SSH 工作目录，配置解释器、虚拟环境、依赖包和 Jupyter 内核。在脚本、笔记本、数据表与终端之间切换，按单元运行，查看输出，按需中断或重启内核。" data-en="Open a local folder or a Remote SSH workspace. Select the interpreter, virtual environment, packages and Jupyter kernel. Run notebook cells, switch between scripts, tables and terminals, and interrupt or restart a kernel.">打开本地项目或 Remote SSH 工作目录，配置解释器、虚拟环境、依赖包和 Jupyter 内核。在脚本、笔记本、数据表与终端之间切换，按单元运行，查看输出，按需中断或重启内核。</p>
+          <p data-zh="还可以配置 Wolfram、Julia、R 等已有程序及 C、C++、Fortran 编译器，在本机与服务器间传输文件。部分运行方式支持查看耗时和资源占用。" data-en="Configure existing Wolfram, Julia and R installations or compilers for C, C++ and Fortran. Transfer files between machines. Supported runners show timing and resource usage.">还可以配置 Wolfram、Julia、R 等已有程序及 C、C++、Fortran 编译器，在本机与服务器间传输文件。部分运行方式支持查看耗时和资源占用。</p>
+        </div>
+        <aside>
+          <strong data-zh="动手试试" data-en="Try it">动手试试</strong>
+          <p data-zh="选择 Python 解释器，运行下面的平方和示例。把 n 改成 5，再运行一次，结果应从 385 变为 55。" data-en="Choose a Python interpreter and run this sum of squares. Change n to 5 and run again. The result should change from 385 to 55.">选择 Python 解释器，运行下面的平方和示例。把 n 改成 5，再运行一次，结果应从 385 变为 55。</p>
+          <pre tabindex="0"><code>n = 10
+print(sum(k**2 for k in range(1, n + 1)))</code></pre>
+        </aside>
+      </article>
+      <article class="workspace" id="writing">
+        <div>
+          <h3 data-zh="把计算结果放进稿件" data-en="Bring results into a manuscript">把计算结果放进稿件</h3>
+          <p data-zh="打开已有的 LaTeX 文件夹，编辑 TeX 和 BibTeX，按大纲跳转章节。拖入图片或 PDF 图件，检查生成的路径和标签。多文件项目可以指定主文件、编译引擎和书目流程。" data-en="Open an existing LaTeX folder, edit TeX and BibTeX, and navigate by outline. Drop in an image or PDF figure to insert its path and label. Select the main file, engine and bibliography workflow for a multi-file project.">打开已有的 LaTeX 文件夹，编辑 TeX 和 BibTeX，按大纲跳转章节。拖入图片或 PDF 图件，检查生成的路径和标签。多文件项目可以指定主文件、编译引擎和书目流程。</p>
+          <p data-zh="并排查看源码与 PDF。编译生成 SyncTeX 后，双击可以在两侧互相定位。诊断信息提供文件和行号时，可从错误列表直接跳到源码。" data-en="Keep the source and PDF side by side. Once a build generates SyncTeX data, double-click to jump in either direction. Follow a diagnostic to its source line when file and line information are available.">并排查看源码与 PDF。编译生成 SyncTeX 后，双击可以在两侧互相定位。诊断信息提供文件和行号时，可从错误列表直接跳到源码。</p>
+        </div>
+        <aside>
+          <strong data-zh="动手试试" data-en="Try it">动手试试</strong>
+          <p data-zh="将下面的内容保存为 main.tex 并编译。双击 PDF 中的公式，检查能否回到对应的源码。" data-en="Save the example as main.tex and compile. Double-click the equation in the PDF to find the matching source.">将下面的内容保存为 main.tex 并编译。双击 PDF 中的公式，检查能否回到对应的源码。</p>
+          <pre tabindex="0"><code>\documentclass{article}
+\begin{document}
+\[ \sum_{k=1}^{10} k^2 = 385 \]
+\end{document}</code></pre>
+        </aside>
+      </article>
+      <article class="workspace" id="explore">
+        <div>
+          <h3 data-zh="对照原文整理自己的推导" data-en="Develop a derivation beside the paper">对照原文整理自己的推导</h3>
+          <p data-zh="在原文旁边打开伴读笔记，用 Markdown 记录公式、图片、引用和链接。在编辑、源码和预览之间切换，核对数学排版，沿引用的页码返回原文。" data-en="Open a companion note beside a source. Keep equations, images, quotations and links in Markdown. Switch between editing, source and preview to check typesetting, then follow a page link back to the paper.">在原文旁边打开伴读笔记，用 Markdown 记录公式、图片、引用和链接。在编辑、源码和预览之间切换，核对数学排版，沿引用的页码返回原文。</p>
+          <p data-zh="关联馆藏、研究项目和稿件，按目录查找其他材料。笔记中的图片可以使用相对路径，方便和项目一起迁移。" data-en="Link the library, research folders and manuscripts. Browse related material by folder and use relative image paths to move notes with their projects.">关联馆藏、研究项目和稿件，按目录查找其他材料。笔记中的图片可以使用相对路径，方便和项目一起迁移。</p>
+        </div>
+        <aside>
+          <strong data-zh="动手试试" data-en="Try it">动手试试</strong>
+          <p data-zh="在 check.md 中写下平方和公式，切到预览，将 n 取为 10 和 5，和脚本结果交叉核对。" data-en="Put the sum in check.md and switch to preview. Evaluate it at n = 10 and n = 5 and compare with the script.">在 check.md 中写下平方和公式，切到预览，将 n 取为 10 和 5，和脚本结果交叉核对。</p>
+          <pre tabindex="0"><code>$$
+\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}
+$$</code></pre>
+        </aside>
+      </article>
+    </section>
+    <section class="chapter" id="projects">
+      <h2 data-zh="分屏阅读与项目关联" data-en="Panes and linked projects">分屏阅读与项目关联</h2>
+      <dl class="features">
+        <div><dt data-zh="分屏与搜索" data-en="Panes and search">分屏与搜索</dt><dd data-zh="把标签拖到窗格边缘，左右对照或上下分屏。用标签组整理材料，专注模式收起周围面板。在 Mac 上按 ⌘K 全局搜索已收录的资料。" data-en="Drag a tab to the edge to split horizontally or vertically. Group tabs, hide side panels in focus mode or press ⌘K on Mac to search indexed material.">把标签拖到窗格边缘，左右对照或上下分屏。用标签组整理材料，专注模式收起周围面板。在 Mac 上按 ⌘K 全局搜索已收录的资料。</dd></div>
+        <div><dt data-zh="项目关联" data-en="Linked folders">项目关联</dt><dd data-zh="为课题选择文献目录，再关联稿件和笔记。外部项目文件保留在原文件夹。关联书目后，仍可自行决定把哪些条目导入馆藏。" data-en="Associate a collection with a research project, then link a draft or notes. External files stay in place. Choose which bibliography entries to import into the library.">为课题选择文献目录，再关联稿件和笔记。外部项目文件保留在原文件夹。关联书目后，仍可自行决定把哪些条目导入馆藏。</dd></div>
+        <div><dt data-zh="外观与分享" data-en="Appearance and sharing">外观与分享</dt><dd data-zh="切换中英文、日间、夜间、护眼或系统主题，调整字体、图标和 PDF 纸张。Mac 版支持系统分享，Dock 图标会随明暗外观切换黑洞与白洞。" data-en="Choose Chinese or English, day, night, eye comfort or system appearance. Adjust text, icons and PDF paper. The Mac app includes system sharing and light and dark Dock icons depicting a black or white hole.">切换中英文、日间、夜间、护眼或系统主题，调整字体、图标和 PDF 纸张。Mac 版支持系统分享，Dock 图标会随明暗外观切换黑洞与白洞。</dd></div>
+      </dl>
+    </section>
+    <section class="chapter" id="connections">
+      <h2 data-zh="按工作区选择 AI" data-en="Choose AI by workspace">按工作区选择 AI</h2>
+      <p data-zh="阅读、记本地笔记和基本编辑无需 AI 账号。需要辅助时，可以只发一段推导、一块 PDF 选区或多个附件，分别指定前台对话和后台任务使用的模型。" data-en="Read, take local notes and edit without an AI account. For assistance, attach a passage, a selected PDF region or multiple files. Choose conversation models for each workspace and a separate model for background tasks.">阅读、记本地笔记和基本编辑无需 AI 账号。需要辅助时，可以只发一段推导、一块 PDF 选区或多个附件，分别指定前台对话和后台任务使用的模型。</p>
+      <dl class="features">
+        <div><dt data-zh="连接方式" data-en="Connections">连接方式</dt><dd data-zh="接入本机的 Codex、Claude Code 或 Gemini CLI，也可配置 OpenAI、Anthropic、Gemini 等模型接口或 Ollama。可用工具与思考深度取决于连接及模型。" data-en="Connect a local client such as Codex, Claude Code or Gemini CLI. Configure an OpenAI, Anthropic or Gemini API, or use Ollama. Tools and reasoning controls depend on the provider and model.">接入本机的 Codex、Claude Code 或 Gemini CLI，也可配置 OpenAI、Anthropic、Gemini 等模型接口或 Ollama。可用工具与思考深度取决于连接及模型。</dd></div>
+        <div><dt data-zh="资料与操作权限" data-en="Data and permissions">资料与操作权限</dt><dd data-zh="按目录或条目控制文献可见范围，单独设置新文献自动分析。可授权支持相应工具的模型读写文件、运行程序、操作 Atlas、调用 Git 或与网页交互。远程服务可能收到获准发送的内容。" data-en="Set visibility for collections and items, separately from automatic analysis. With permission, compatible tools can edit files, run programs, operate Atlas, use Git or interact with sites. Remote providers may receive authorized material.">按目录或条目控制文献可见范围，单独设置新文献自动分析。可授权支持相应工具的模型读写文件、运行程序、操作 Atlas、调用 Git 或与网页交互。远程服务可能收到获准发送的内容。</dd></div>
+        <div><dt data-zh="任务与用量" data-en="Tasks and usage">任务与用量</dt><dd data-zh="管理网站登录及 GitHub、GitLab 授权。查看下载、文字提取、分析、编译和对话进度，展开操作记录，重试失败项，检查模型用量并清理历史。" data-en="Manage website sessions and GitHub or GitLab access. Inspect downloads, text extraction, analysis, builds and chats. Review actions, retry failures, check usage and clean up history.">管理网站登录及 GitHub、GitLab 授权。查看下载、文字提取、分析、编译和对话进度，展开操作记录，重试失败项，检查模型用量并清理历史。</dd></div>
+      </dl>
+    </section>
+    <section class="chapter" id="setup">
+      <h2 data-zh="安装、运行与备份" data-en="Install, run and back up">安装、运行与备份</h2>
+      <p data-zh="Better_zotero 是 Research Atlas 的 GitHub 分支。这里的功能介绍和手册对应这个分支，Mac 测试版由上游 fc-tphy/research-atlas 发布。" data-en="Better_zotero is a GitHub fork of Research Atlas. This tour and the guides describe that fork. The upstream project, fc-tphy/research-atlas, distributes the Mac beta.">Better_zotero 是 Research Atlas 的 GitHub 分支。这里的功能介绍和手册对应这个分支，Mac 测试版由上游 fc-tphy/research-atlas 发布。</p>
+      <div class="resources">
+        <a href="https://github.com/fc-tphy/research-atlas/releases" data-zh="上游 Mac 下载页 ↗" data-en="Upstream Mac releases ↗">上游 Mac 下载页 ↗</a>
+        <a href="https://github.com/0923katouC/Better_zotero" data-zh="Better_zotero 源码 ↗" data-en="Better_zotero source ↗">Better_zotero 源码 ↗</a>
+        <a href="https://github.com/0923katouC/Better_zotero/blob/main/docs/guide.zh-CN.md" data-zh="中文操作手册 ↗" data-en="Chinese guide ↗">中文操作手册 ↗</a>
+        <a href="https://github.com/0923katouC/Better_zotero/blob/main/docs/guide.md" data-zh="英文操作手册 ↗" data-en="English guide ↗">英文操作手册 ↗</a>
+      </div>
+      <details>
+        <summary data-zh="Mac 测试版的系统要求" data-en="Mac beta requirements">Mac 测试版的系统要求</summary>
+        <p data-zh="分支手册所列的 v1.6.124 测试版适用于 Apple 芯片的 Mac，要求 macOS 26 或更高版本，尚未通过 Apple 公证。请在发布页核对所选版本的要求，下载磁盘映像和对应的校验文件，按说明校验后将应用拖入「应用程序」。" data-en="The v1.6.124 beta documented by the fork targets Apple silicon and macOS 26 or later. That build is not notarized by Apple. Check the selected release, download its disk image and matching checksum, verify the file as documented and drag the app to Applications.">分支手册所列的 v1.6.124 测试版适用于 Apple 芯片的 Mac，要求 macOS 26 或更高版本，尚未通过 Apple 公证。请在发布页核对所选版本的要求，下载磁盘映像和对应的校验文件，按说明校验后将应用拖入「应用程序」。</p>
+        <p data-zh="运行计算和编译稿件需要对应的解释器、编译器或 TeX 发行版，部分引擎需要许可。通过 SSH 打开工作区还需要服务器具备 Python 3.8 或更高版本。" data-en="Install the interpreter, compiler or TeX distribution required by your project. Some engines require a license. Remote SSH workspaces also need Python 3.8 or later on the server.">运行计算和编译稿件需要对应的解释器、编译器或 TeX 发行版，部分引擎需要许可。通过 SSH 打开工作区还需要服务器具备 Python 3.8 或更高版本。</p>
+      </details>
+      <details>
+        <summary data-zh="从源码运行" data-en="Run from source">从源码运行</summary>
+        <p data-zh="按分支 README 准备 Python 3.12、Node.js 24 和 pnpm 11，在本机仓库内构建前端和 Python 环境，用 atlasctl start 启动服务，打开输出的本地网址。结束时运行 atlasctl stop。原生窗口、系统分享和浏览器账号会话需要 Mac 应用。" data-en="Follow the fork README with Python 3.12, Node.js 24 and pnpm 11. Build the frontend and Python environment, start the service with atlasctl start and open the printed local URL. Stop it with atlasctl stop. Native windows, system sharing and browser account sessions require the Mac app.">按分支 README 准备 Python 3.12、Node.js 24 和 pnpm 11，在本机仓库内构建前端和 Python 环境，用 atlasctl start 启动服务，打开输出的本地网址。结束时运行 atlasctl stop。原生窗口、系统分享和浏览器账号会话需要 Mac 应用。</p>
+        <div class="resources">
+          <a href="https://github.com/0923katouC/Better_zotero#run-from-source--从源码运行" data-zh="查看构建命令 ↗" data-en="View build instructions ↗">查看构建命令 ↗</a>
+        </div>
+      </details>
+      <details>
+        <summary data-zh="资料库迁移与恢复" data-en="Move or restore a library">资料库迁移与恢复</summary>
+        <p data-zh="可导出原件清单、增量备份 PDF，或完整备份并校验资料库。恢复笔记与分类需要完整备份。可选备份关联的外部目录，隐藏项、依赖和远程服务器资料需另行保留。恢复到独立资料库后，先核对原件、笔记与目录。" data-en="Export an inventory, back up original files incrementally or verify a full library backup. Notes and collections require the full backup. Linked folders are optional. Back up hidden items, dependencies and remote files separately. Restore to a separate library and verify files, notes and collections.">可导出原件清单、增量备份 PDF，或完整备份并校验资料库。恢复笔记与分类需要完整备份。可选备份关联的外部目录，隐藏项、依赖和远程服务器资料需另行保留。恢复到独立资料库后，先核对原件、笔记与目录。</p>
+      </details>
+    </section>
+    <footer class="product-footer">
+      <a href="/projects/ai/" data-zh="← AI 工具" data-en="← AI Tools">← AI 工具</a>
+      <a href="/projects/ai/physics-paper-eval/" data-zh="Physics Paper Eval →" data-en="Physics Paper Eval →">Physics Paper Eval →</a>
+    </footer>
+  </main>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+</body>
+</html>

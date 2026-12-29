@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN" class="ui-root">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="从原文证据出发，评价一篇论文新增了什么、结论能否成立。完成匿名初读后，还可以比较它在同一研究方向内的期刊去向。">
+  <link rel="canonical" href="https://0923katouC.github.io/projects/ai/physics-paper-eval/">
+  <meta property="og:title" content="Physics Paper Eval | CMC">
+  <meta property="og:description" content="从原文证据出发，评价一篇论文新增了什么、结论能否成立。完成匿名初读后，还可以比较它在同一研究方向内的期刊去向。">
+  <meta property="og:url" content="https://0923katouC.github.io/projects/ai/physics-paper-eval/">
+  <title>Physics Paper Eval | CMC</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/favicon.ico">
+  <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
+  <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
+  <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/style.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-ui.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/liquid-glass.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/site-motion.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/assets/css/project-navigation.css?v=20261213-ui1">
+  <link rel="stylesheet" href="/projects/ai/product.css?v=1">
+  <script src="/assets/js/site-motion.js?v=20261213-ui1" defer></script>
+  <script type="module" src="./trial.mjs"></script>
+</head>
+<body class="ui-page glass-ui project-shell product physics-paper-eval">
+  <a class="skip-link" href="#main" data-zh="跳到正文" data-en="Skip to content">跳到正文</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <div class="nav-brand"><a class="site-title" href="/">CMC</a><a class="back-link project-back" href="/projects/ai/"><span class="back-icon" aria-hidden="true">←</span><span class="back-label" data-zh="AI 工具" data-en="AI Tools">AI 工具</span></a></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" data-zh="首页" data-en="Home">首页</a>
+        <a href="/photography.html" data-zh="摄影集" data-en="Photography">摄影集</a>
+        <a href="/academics.html" data-zh="学术集" data-en="Academics">学术集</a>
+        <a href="/writing.html" data-zh="码字集" data-en="Writing">码字集</a>
+        <a class="active" aria-current="location" href="/projects.html" data-zh="奇怪项目" data-en="Odd Projects">奇怪项目</a>
+        <button class="lang-switch" type="button" aria-label="Switch language">EN</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container">
+    <section class="product-head">
+      <div>
+        <p class="edition" data-zh="物理与天文论文评价　/　v2.3" data-en="Physics &amp; astronomy　/　v2.3">物理与天文论文评价　/　v2.3</p>
+        <h1>Physics Paper Eval</h1>
+        <p class="deck" data-zh="从原文证据出发，评价一篇论文新增了什么、结论能否成立。完成匿名初读后，还可以比较它在同一研究方向内的期刊去向。" data-en="Trace a paper’s contribution and the evidence for its claims. After a blind reading, compare possible journals within its research field.">从原文证据出发，评价一篇论文新增了什么、结论能否成立。完成匿名初读后，还可以比较它在同一研究方向内的期刊去向。</p>
+        <div class="actions">
+          <a href="#calculator" data-zh="在线试算 ↓" data-en="Try the calculator ↓">在线试算 ↓</a>
+          <a href="https://github.com/0923katouC/physics-paper-eval/releases/download/v2.3.0/physics-paper-eval-v2.3.txt" data-zh="下载提示词" data-en="Get the prompt">下载提示词</a>
+          <a href="https://github.com/0923katouC/physics-paper-eval" data-zh="GitHub ↗" data-en="GitHub ↗">GitHub ↗</a>
+        </div>
+      </div>
+      <img class="product-cover" src="./cover.svg" width="1200" height="616" alt="" decoding="async">
+    </section>
+    <nav class="contents" aria-label="Physics Paper Eval">
+      <a href="#review" data-zh="论文评阅" data-en="Review">论文评阅</a>
+      <a href="#calculator" data-zh="期刊定位" data-en="Journals">期刊定位</a>
+      <a href="#evidence" data-zh="盲测结果" data-en="Evidence">盲测结果</a>
+      <a href="#resources" data-zh="下载与文档" data-en="Downloads">下载与文档</a>
+    </nav>
+    <section class="chapter" id="review">
+      <h2 data-zh="贡献、可信度与期刊去向" data-en="Contribution, reliability and venue">贡献、可信度与期刊去向</h2>
+      <dl class="features">
+        <div><dt data-zh="增加了什么知识" data-en="What changed?">增加了什么知识</dt><dd data-zh="把论文与相同条件下最接近的前序工作对照。例如，一条新上限排除了哪些模型参数？分别依据发表时和今天的证据评估贡献，记录相关性、用途与阅读优先级。" data-en="Compare the result with the closest prior work under the same conditions. Which parameter values did a new upper limit rule out? Assess the contribution at publication and today, then record relevance, uses and reading priority.">把论文与相同条件下最接近的前序工作对照。例如，一条新上限排除了哪些模型参数？分别依据发表时和今天的证据评估贡献，记录相关性、用途与阅读优先级。</dd></div>
+        <div><dt data-zh="哪些结论可靠" data-en="Which claims hold?">哪些结论可靠</dt><dd data-zh="按研究任务选用 15 类物理核查表，逐条追踪关键假设、推导和证据页码。可信度单独评估推理、方法、物理自洽性、稳健性与可追溯性。核心命题若有反例，单列它影响的结论。" data-en="Choose from 15 physics checklists. Trace assumptions and derivations to specific pages. Assess reasoning, methods, physical consistency, robustness and traceability separately. Record which conclusions a counterexample affects.">按研究任务选用 15 类物理核查表，逐条追踪关键假设、推导和证据页码。可信度单独评估推理、方法、物理自洽性、稳健性与可追溯性。核心命题若有反例，单列它影响的结论。</dd></div>
+        <div><dt data-zh="可能发表于哪里" data-en="Where might it appear?">可能发表于哪里</dt><dd data-zh="先匿名评阅首版并封存分项与证据，再给出 arXiv 主分类。模型覆盖 12 个研究方向、26 个主分类和 34 本期刊，每个主分类限定 2 至 9 本候选刊。" data-en="Review the anonymized first version and freeze the evidence before entering its primary arXiv category. The model covers 12 fields, 26 categories and 34 journals, with 2 to 9 candidates per category.">先匿名评阅首版并封存分项与证据，再给出 arXiv 主分类。模型覆盖 12 个研究方向、26 个主分类和 34 本期刊，每个主分类限定 2 至 9 本候选刊。</dd></div>
+      </dl>
+      <details>
+        <summary data-zh="怎样给一篇论文做完整评阅" data-en="How to run a full review">怎样给一篇论文做完整评阅</summary>
+        <p data-zh="把 v2.3 提示词与论文全文交给评阅者或 AI，注明版本、知识截止日和自己的研究问题。先列核心命题及其依赖关系，再核查前序文献、必要的复算、后续采用与反例。对多篇论文，可以按同一口径汇总对照。" data-en="Give the v2.3 prompt and paper to a reviewer or AI with the version, knowledge cutoff and research question. Map the main claims and their dependencies. Check prior work, repeat critical calculations and trace later uses or counterexamples. Compare multiple papers under the same rubric.">把 v2.3 提示词与论文全文交给评阅者或 AI，注明版本、知识截止日和自己的研究问题。先列核心命题及其依赖关系，再核查前序文献、必要的复算、后续采用与反例。对多篇论文，可以按同一口径汇总对照。</p>
+        <p data-zh="两次学术质量评价都按问题重要性 25%、创新性 35%、成果用途 20%、设计 13%、同期需求 5% 和清晰度 2% 加权。只有摘要时保留缺项。材料不足以判断核心命题时，报告尚缺哪些证据。" data-en="Both assessments weight importance at 25%, novelty at 35%, use at 20%, design at 13%, contemporary demand at 5% and clarity at 2%. Leave gaps explicit when only an abstract is available. State what evidence would resolve an undecided claim.">两次学术质量评价都按问题重要性 25%、创新性 35%、成果用途 20%、设计 13%、同期需求 5% 和清晰度 2% 加权。只有摘要时保留缺项。材料不足以判断核心命题时，报告尚缺哪些证据。</p>
+        <div class="resources">
+          <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/docs/weights.zh.md" data-zh="分项权重与缺失处理 ↗" data-en="Rubric and missing evidence ↗">分项权重与缺失处理 ↗</a>
+          <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/prompts/claim-check.zh.md" data-zh="命题核查表 ↗" data-en="Claim checklist ↗">命题核查表 ↗</a>
+          <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/docs/usage.zh.md" data-zh="158 对后续引用记录 ↗" data-en="158 citation pairs ↗">158 对后续引用记录 ↗</a>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="calculator">
+      <h2 data-zh="用七项初评分试算" data-en="Try a seven-score review">用七项初评分试算</h2>
+      <p data-zh="示例把七项都设为 80。试着改变问题重要性或研究分类，观察候选刊的概率如何变化。计算只在浏览器里进行。" data-en="The example starts at 80 for every rating. Change the importance score or primary category to see how the distribution changes. Calculations run in your browser.">示例把七项都设为 80。试着改变问题重要性或研究分类，观察候选刊的概率如何变化。计算只在浏览器里进行。</p>
+      <p data-zh="本项目将 Nature、Science 列为 A 组，PRL、PRX 等列为 B 组，PRD、JHEP、JCAP 等列为 C 组。每个主分类按 A 或 B 与 C 各半抽样。概率只描述已发表样本在指定候选刊中的去向，不能用来估计投稿录用率。" data-en="The study places Nature and Science in A, journals such as PRL and PRX in B, and PRD, JHEP, JCAP and others in C. Each category balances A or B against C. The probabilities describe where published papers appeared within that set. The study has no submission or rejection data.">本项目将 Nature、Science 列为 A 组，PRL、PRX 等列为 B 组，PRD、JHEP、JCAP 等列为 C 组。每个主分类按 A 或 B 与 C 各半抽样。概率只描述已发表样本在指定候选刊中的去向，不能用来估计投稿录用率。</p>
+      <form id="trial" class="trial" hidden autocomplete="off">
+        <div class="trial-inputs">
+          <label class="selector"><span data-zh="arXiv 主分类" data-en="Primary arXiv category">arXiv 主分类</span><select id="category"></select></label>
+          <div class="ratings">
+            <label><b>S</b><span data-zh="问题重要性" data-en="Importance">问题重要性</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="S" value="80"></label>
+            <label><b>I2</b><span data-zh="跨过的障碍" data-en="Obstacle overcome">跨过的障碍</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="I2" value="80"></label>
+            <label><b>I3</b><span data-zh="知识或能力增量" data-en="New knowledge or capability">知识或能力增量</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="I3" value="80"></label>
+            <label><b>I4</b><span data-zh="成立范围" data-en="Scope">成立范围</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="I4" value="80"></label>
+            <label><b>V</b><span data-zh="成果用途" data-en="Practical use">成果用途</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="V" value="80"></label>
+            <label><b>D</b><span data-zh="设计与主张的匹配" data-en="Design fit">设计与主张的匹配</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="D" value="80"></label>
+            <label><b>P</b><span data-zh="信息清晰度" data-en="Clarity">信息清晰度</span><input type="number" inputmode="numeric" min="0" max="100" step="1" required name="P" value="80"></label>
+          </div>
+          <button type="button" id="restore"><span data-zh="还原示例" data-en="Reset example">还原示例</span></button>
+        </div>
+        <div class="trial-output">
+          <label class="selector"><span data-zh="定位模型" data-en="Model">定位模型</span>
+            <select id="method">
+              <option value="scores" data-zh="分项与领域校准" data-en="Field and component scores">分项与领域校准</option>
+              <option value="v22" data-zh="只用总分" data-en="Total score only">只用总分</option>
+            </select>
+          </label>
+          <p id="invalid" role="alert" hidden><span data-zh="请填齐七项，每项输入 0 到 100 的整数。" data-en="Enter a whole number from 0 to 100 for each of the seven ratings.">请填齐七项，每项输入 0 到 100 的整数。</span></p>
+          <div id="result">
+            <div class="results" aria-live="polite">
+              <div><span data-zh="学术初评分 q" data-en="Initial score q">学术初评分 q</span><strong id="score"></strong></div>
+              <div><span data-zh="A 或 B 组概率" data-en="Group A or B">A 或 B 组概率</span><strong id="ab"></strong></div>
+              <div><span data-zh="C 组概率" data-en="Group C">C 组概率</span><strong id="c"></strong></div>
+            </div>
+            <p id="outside" class="note" hidden><span data-zh="初评分超出校准样本范围，以下概率属于外推。" data-en="This score is outside the calibration range. Probabilities are extrapolations.">初评分超出校准样本范围，以下概率属于外推。</span></p>
+            <table>
+              <thead><tr><th data-zh="候选刊" data-en="Journal">候选刊</th><th data-zh="组别" data-en="Group">组别</th><th data-zh="条件概率" data-en="Probability">条件概率</th></tr></thead>
+              <tbody id="ranking"></tbody>
+            </table>
+            <details class="pair">
+              <summary data-zh="只比较两本期刊" data-en="Compare two journals">只比较两本期刊</summary>
+              <div class="pair-inputs">
+                <label><span data-zh="第一本" data-en="First">第一本</span><select id="one"></select></label>
+                <label><span data-zh="第二本" data-en="Second">第二本</span><select id="two"></select></label>
+              </div>
+              <output id="pair-result" for="one two"></output>
+              <p class="note" data-zh="两刊各自的概率除以二者之和，保留原抽样比例。" data-en="Each probability is divided by the sum for the pair, preserving the original sampling ratios.">两刊各自的概率除以二者之和，保留原抽样比例。</p>
+            </details>
+          </div>
+        </div>
+      </form>
+      <noscript>启用 JavaScript 即可在本页试算，也可下载离线计算器。</noscript>
+      <details>
+        <summary data-zh="为什么初评分变了，期刊概率可能不动？" data-en="Why can a score change without changing the probabilities?">为什么初评分变了，期刊概率可能不动？</summary>
+        <p data-zh="匿名初读暂缺前序差异和同期需求，七项合计占完整权重的 86.25%，初评分按这部分重新归一。分项模型拟合后，只有 S、I2、I3 的回归系数为正。改变其余四项会改变初评分。切换到「只用总分」即可观察它们对基准预测的影响。" data-en="The blind review leaves prior-work differences and contemporary demand unscored. The remaining weights total 86.25% and are renormalized for the initial score. Only S, I2 and I3 have positive coefficients in the fitted component model. The other four still affect the initial score. Switch to the total-score baseline to see their effect.">匿名初读暂缺前序差异和同期需求，七项合计占完整权重的 86.25%，初评分按这部分重新归一。分项模型拟合后，只有 S、I2、I3 的回归系数为正。改变其余四项会改变初评分。切换到「只用总分」即可观察它们对基准预测的影响。</p>
+        <p data-zh="此处演示两种评分模型。离线计算器还可以加入匿名英文节选，比较主题信息对分组和组内排序的影响。发现来源线索或主题词不足时，工具会说明原因并退回评分模型。" data-en="This example offers two score models. The offline calculator also accepts anonymous English excerpts to compare topic effects on groups and journal rankings. It explains when source clues or insufficient vocabulary require falling back to scores.">此处演示两种评分模型。离线计算器还可以加入匿名英文节选，比较主题信息对分组和组内排序的影响。发现来源线索或主题词不足时，工具会说明原因并退回评分模型。</p>
+      </details>
+    </section>
+    <section class="chapter" id="evidence">
+      <h2 data-zh="盲测结果与逐篇复查" data-en="Blind tests and case review">盲测结果与逐篇复查</h2>
+      <p data-zh="项目累计测试 2,705 篇去重论文。本轮用 2020 年的 240 篇论文校准，在独立的 2022 年样本上检验。480 篇中有 479 篇可评。表中各行使用同一批匿名初读记录。" data-en="Across all rounds, the project tested 2,705 distinct papers. After calibration on 240 papers from 2020, the study held out 480 papers from 2022. All three models below use the same 479 scorable blind reviews.">项目累计测试 2,705 篇去重论文。本轮用 2020 年的 240 篇论文校准，在独立的 2022 年样本上检验。480 篇中有 479 篇可评。表中各行使用同一批匿名初读记录。</p>
+      <table class="benchmark">
+        <thead><tr><th data-zh="模型" data-en="Model">模型</th><th data-zh="分组命中" data-en="Correct group">分组命中</th><th data-zh="首选刊名命中" data-en="Correct first choice">首选刊名命中</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-zh="只用总分" data-en="Total score">只用总分</th><td>333/479 <small>(69.5%)</small></td><td>197/479 <small>(41.1%)</small></td></tr>
+          <tr><th scope="row" data-zh="分项与领域" data-en="Scores and field">分项与领域</th><td>350/479 <small>(73.1%)</small></td><td>208/479 <small>(43.4%)</small></td></tr>
+          <tr><th scope="row" data-zh="分项、领域与主题" data-en="Scores, field and topic">分项、领域与主题</th><td>359/479 <small>(74.9%)</small></td><td>222/479 <small>(46.3%)</small></td></tr>
+        </tbody>
+      </table>
+      <p class="note" data-zh="本轮盲读使用 v2.2。v2.3 沿用评分规则，补入模型换算与使用说明。只在分组置信度达到 80% 时作答，联合模型判对 160/181，覆盖全部可评论文的 37.8%。" data-en="The reviews used v2.2. Version 2.3 retains the rubric and adds model calculations and instructions. At the 80% confidence threshold the combined model got 160 of 181 group decisions right, covering 37.8% of scorable papers.">本轮盲读使用 v2.2。v2.3 沿用评分规则，补入模型换算与使用说明。只在分组置信度达到 80% 时作答，联合模型判对 160/181，覆盖全部可评论文的 37.8%。</p>
+      <details>
+        <summary data-zh="组织独立盲评，复查预测错误" data-en="Run an independent blind review and inspect errors">组织独立盲评，复查预测错误</summary>
+        <p data-zh="用命令行从首版 PDF 提取匿名材料，人工核对遮蔽结果。评阅者记录分项、证据与识别风险，保管人保存初评，预测人按主分类封存概率。留下独立时间记录后再揭晓真实期刊。" data-en="Use the command line to extract a blind packet from the first PDF and check redactions by hand. Record ratings, evidence and recognition risks. Archive the review and freeze the forecast before creating an independent timestamp and revealing the journal.">用命令行从首版 PDF 提取匿名材料，人工核对遮蔽结果。评阅者记录分项、证据与识别风险，保管人保存初评，预测人按主分类封存概率。留下独立时间记录后再揭晓真实期刊。</p>
+        <p data-zh="离线工具可导入评阅或匿名材料的 JSON，比较模型，查看各输入的影响并导出结果。复查时按方向、实际刊名、arXiv 编号或改对与改错的记录筛选，回到首版证据页和出版登记。" data-en="Import a review or blind packet as JSON in the offline tool. Compare models, inspect feature contributions and export results. Filter by field, journal, arXiv ID or changed decisions, then follow links to evidence pages and publication records.">离线工具可导入评阅或匿名材料的 JSON，比较模型，查看各输入的影响并导出结果。复查时按方向、实际刊名、arXiv 编号或改对与改错的记录筛选，回到首版证据页和出版登记。</p>
+        <div class="resources">
+          <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/docs/workflow.zh.md" data-zh="盲评与封存步骤 ↗" data-en="Review and freeze workflow ↗">盲评与封存步骤 ↗</a>
+          <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/docs/venue-results.zh.md" data-zh="主检验与错例 ↗" data-en="Results and errors ↗">主检验与错例 ↗</a>
+          <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/docs/venue-reproduce.zh.md" data-zh="复算说明 ↗" data-en="Reproduction guide ↗">复算说明 ↗</a>
+        </div>
+      </details>
+    </section>
+    <section class="chapter" id="resources">
+      <h2 data-zh="下载与文档" data-en="Downloads and documentation">下载与文档</h2>
+      <div class="resources">
+        <a href="https://github.com/0923katouC/physics-paper-eval/releases/download/v2.3.0/physics-paper-eval-v2.3.txt" data-zh="v2.3 提示词 ↓" data-en="v2.3 prompt ↓">v2.3 提示词 ↓</a>
+        <a href="https://github.com/0923katouC/physics-paper-eval/releases/download/v2.3.0/venue-calculator.html" data-zh="离线计算器 ↓" data-en="Offline calculator ↓">离线计算器 ↓</a>
+        <a href="https://github.com/0923katouC/physics-paper-eval/releases/download/v2.3.0/physics-paper-eval-v2.3.0.zip" data-zh="完整使用包 ↓" data-en="Full toolkit ↓">完整使用包 ↓</a>
+        <a href="https://github.com/0923katouC/physics-paper-eval/releases/download/v2.3.0/paired-report.zh.pdf" data-zh="20 页中文报告 ↓" data-en="20-page report in Chinese ↓">20 页中文报告 ↓</a>
+        <a href="https://github.com/0923katouC/physics-paper-eval/releases/download/v2.3.0/paired-comparison.html" data-zh="两轮盲测对照工具 ↓" data-en="Paired review explorer ↓">两轮盲测对照工具 ↓</a>
+        <a href="https://github.com/0923katouC/physics-paper-eval/blob/v2.3.0/docs/venue-model.zh.md" data-zh="模型与公式 ↗" data-en="Model and equations ↗">模型与公式 ↗</a>
+        <a href="https://github.com/0923katouC/physics-paper-eval" data-zh="GitHub 源码与数据 ↗" data-en="GitHub code and data ↗">GitHub 源码与数据 ↗</a>
+      </div>
+      <p class="note" data-zh="下载 HTML 文件后用浏览器打开即可离线试算。仓库还保留了早期版本的测试、评分规则与工具，各轮样本和统计口径见对应报告。" data-en="Open downloaded HTML files in a browser for offline use. The repository also archives earlier studies, rubrics and tools. Each report describes its own sample and evaluation protocol.">下载 HTML 文件后用浏览器打开即可离线试算。仓库还保留了早期版本的测试、评分规则与工具，各轮样本和统计口径见对应报告。</p>
+    </section>
+    <footer class="product-footer">
+      <a href="/projects/ai/" data-zh="← AI 工具" data-en="← AI Tools">← AI 工具</a>
+      <a href="/projects/ai/research-atlas/" data-zh="Research Atlas →" data-en="Research Atlas →">Research Atlas →</a>
+    </footer>
+  </main>
+  <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
+  <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="616" viewBox="0 0 1200 616" fill="none">
+  <defs>
+    <radialGradient id="sky" cx=".46" cy=".3" r=".8">
+      <stop stop-color="#349798"/><stop offset=".5" stop-color="#105361"/><stop offset="1" stop-color="#072334"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff"/><stop offset=".35" stop-color="#ffeab8" stop-opacity=".9"/><stop offset="1" stop-color="#ffc973" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="page" x2="1" y2=".25">
+      <stop stop-color="#fffcdb"/><stop offset=".48" stop-color="#f3f7e5"/><stop offset=".93" stop-color="#a0d6d2"/><stop offset="1" stop-color="#62a9ab"/>
+    </linearGradient>
+    <linearGradient id="disc">
+      <stop stop-color="#e99c58" stop-opacity="0"/><stop offset=".22" stop-color="#ffbb68"/><stop offset=".51" stop-color="#fff8c9"/><stop offset=".82" stop-color="#ffb565"/><stop offset="1" stop-color="#ff9552" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dust" width="253" height="173" patternUnits="userSpaceOnUse" fill="white">
+      <circle cx="28" cy="149" r="1.6"/><circle cx="128" cy="114" r=".9"/><circle cx="165" cy="41" r="2.2"/><circle cx="6" cy="19" r="1"/><circle cx="99" cy="64" r="1.4"/>
+    </pattern>
+    <path id="star" d="M0-24Q2-2 24 0Q2 2 0 24Q-2 2-24 0Q-2-2 0-24" fill="#ffecba"/>
+    <g id="leaf" stroke-linejoin="round">
+      <path d="M0 5Q-129-53-302-54l-62-158Q-163-229 0-144" fill="#092f3e" stroke="#5cd0c8" stroke-width="6"/>
+      <path d="M0 4Q-136-63-284-63l-46-160Q-183-231 0-158" fill="#559d9f" stroke="#9cd4c6" stroke-width="4"/>
+      <path d="M-5-6Q-149-75-287-74M-5-15Q-149-88-291-85M-5-25Q-149-100-294-96" stroke="#cde4da" stroke-width="3"/>
+      <path d="M0-16Q-116-106-260-110l-42-149Q-111-250 0-161" fill="url(#page)" stroke="#fffbdc" stroke-width="5"/>
+      <path d="M0-17Q-89-127-217-142l-39-127Q-99-250 0-161" fill="url(#page)" stroke="#f7ffec" stroke-width="4"/>
+      <path d="M-201-225Q-115-204-55-154M-192-202Q-112-180-57-134M-184-180Q-121-162-80-129" stroke="#5ca3a4" stroke-width="4" opacity=".7"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v616H0z"/>
+  <path fill="url(#dust)" opacity=".68" d="M0 0h1200v616H0z"/>
+  <g transform="translate(600 222)" stroke="#a6e6d7">
+    <circle r="383" opacity=".26"/><circle r="354" opacity=".48" stroke-dasharray="2 12" stroke-width="6"/>
+    <circle r="300" opacity=".39"/><circle r="264" opacity=".22"/>
+    <ellipse rx="550" ry="125" transform="rotate(-14)" opacity=".58"/>
+    <ellipse rx="539" ry="210" transform="rotate(18)" opacity=".4" stroke-dasharray="7 8"/>
+  </g>
+  <g transform="translate(600 549)">
+    <use href="#leaf"/><use href="#leaf" transform="scale(-1 1)"/>
+    <path d="M126-88l32-10 14 105-21-13-19 21z" fill="#f6a857"/>
+  </g>
+  <g transform="translate(600 227) rotate(-12)">
+    <circle r="216" fill="url(#light)"/>
+    <circle r="107" fill="#031e2c" stroke="#ffdf96" stroke-width="11"/>
+    <circle r="95" stroke="#ce8549" stroke-width="2"/>
+    <path d="M-276 4Q0-41 276 4Q0 113-276 4" fill="url(#disc)"/>
+    <path d="M-245 9Q0 66 245 5M-198 0Q0 32 198 0" stroke="#fff5c9" stroke-width="5"/>
+    <path d="M-256 26Q0 108 256 21" stroke="url(#disc)" stroke-width="7"/>
+    <path d="M-146 2C-110-140 106-170 147 0" stroke="url(#disc)" stroke-width="6"/>
+  </g>
+  <use href="#star" x="298" y="155"/><use href="#star" x="875" y="213"/>
+  <use href="#star" transform="translate(796 82) scale(.65)"/><use href="#star" transform="translate(190 385) scale(.8)"/>
+  <circle cx="1000" cy="145" r="8" fill="#ffc669"/>
+</svg>

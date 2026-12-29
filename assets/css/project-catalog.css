@@ -1,4 +1,4 @@
-/* Loaded only on the four project directories. */
+/* Shared across the project directories and their subdirectories. */
 .project-shell main .page-head { padding: 18px 0; }
 .playground-page .collection-background::after {
   content: "";
@@ -57,6 +57,13 @@
   border-bottom: 1px solid var(--line);
 }
 .index-footnote { grid-column: 1 / -1; margin: 0; }
+.collection-preview {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  background: #243345;
+}
+.collection-preview img { min-width: 0; min-height: 0; }
 .play-number { bottom: 8px; right: 8px; padding: 1px 7px; }
 .play-copy, .experiment-copy { flex: 1; padding: 12px 15px 14px; }
 .play-kicker, .card-meta {
