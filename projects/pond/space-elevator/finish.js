@@ -1,5 +1,6 @@
-import { compact } from './resources.js?v=20261229d';
+import { compact } from './resources.js?v=20261230pe1';
 import * as T from './three.mjs';
+import { condensation } from './condensation.js?v=20261230pe1';
 // The depth buffer is logarithmic. Reconstruct view-space positions, including the
 // 1 added in the logarithmic projection, before estimating contact occlusion.
 const look = `
@@ -77,7 +78,7 @@ const look = `
   C+=(grain-.5)*.0085;
   gl_FragColor=vec4(max(C,vec3(.009,.014,.023)),1.);
  }`;
-export function cinema(renderer, scene, camera) {
+export function cinema(renderer, scene, camera, cabin, cables) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const scene2 = new T.Scene(),
     fixed = new T.Camera();
@@ -104,6 +105,15 @@ export function cinema(renderer, scene, camera) {
     shutter: { value: 0 },
     travel: { value: new T.Vector3() },
   };
+  const clouds = condensation(raw, camera, u, compact, scene);
+  // Layer 1 contains just the near field and its lights. Keep layer 0 for
+  // ordinary single-pass shots and for the raycaster used by diagnostics.
+  for (const group of [cabin, cables]) group.traverse((o) => o.layers.enable(1));
+  scene.traverse((o) => {
+    if (o.isLight) o.layers.enable(1);
+  });
+  renderer.shadowMap.autoUpdate = false;
+  let lastShadow = '';
   const mat = new T.ShaderMaterial({
     uniforms: u,
     vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -115,7 +125,7 @@ export function cinema(renderer, scene, camera) {
   const q = new T.Mesh(new T.PlaneGeometry(2, 2), mat);
   q.frustumCulled = false;
   scene2.add(q);
-  function draw(pose, ht, f) {
+  function draw(pose, ht, f, sun, plantVisible) {
     const size = renderer.getDrawingBufferSize(new T.Vector2());
     if (raw.width !== size.x || raw.height !== size.y) raw.setSize(size.x, size.y);
     u.stepUV.value.set(1 / size.x, 1 / size.y);
@@ -126,12 +136,35 @@ export function cinema(renderer, scene, camera) {
     u.travel.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
     const speed = Math.abs(f.v);
     const altitude = f.down ? f.rem : f.h;
-    const streak = T.MathUtils.smoothstep(speed, f.down?20:12, f.down?215:178) *
-      (1-T.MathUtils.smoothstep(altitude,f.down?520:2300,f.down?4800:11600));
-    u.shutter.value = pose.id==='film' && !reduced.matches ? (f.down?.055:.081)*streak : 0;
+    const streak =
+      T.MathUtils.smoothstep(speed, f.down ? 20 : 12, f.down ? 215 : 178) *
+      (1 - T.MathUtils.smoothstep(altitude, f.down ? 520 : 2300, f.down ? 4800 : 11600));
+    u.shutter.value = pose.id === 'film' && !reduced.matches ? (f.down ? 0.055 : 0.081) * streak : 0;
+    const layered = clouds.prepare(pose, f, sun, plantVisible);
+    const vehicle = cabin.visible,
+      guides = cables.visible;
+    const fixedSite = pose.id === 'planet' || pose.id === 'nozzle';
+    const shadowKey = fixedSite ? [pose.id, Math.floor(f.t / 16), ...pose.target.toArray()].join('/') : null;
+    if (layered) cabin.visible = cables.visible = false;
+    renderer.shadowMap.needsUpdate = fixedSite ? lastShadow !== shadowKey : !layered;
+    lastShadow = shadowKey;
     renderer.setRenderTarget(raw);
     renderer.render(scene, camera);
-    const { calls, triangles } = renderer.info.render;
+    let { calls, triangles } = renderer.info.render;
+    if (layered) {
+      clouds.draw(renderer);
+      cabin.visible = vehicle;
+      cables.visible = guides;
+      renderer.setRenderTarget(raw);
+      renderer.autoClear = false;
+      camera.layers.set(1);
+      renderer.shadowMap.needsUpdate = !fixedSite;
+      renderer.render(scene, camera);
+      camera.layers.set(0);
+      renderer.autoClear = true;
+      calls += renderer.info.render.calls + 1;
+      triangles += renderer.info.render.triangles + 2;
+    }
     renderer.setRenderTarget(null);
     renderer.render(scene2, fixed);
     return { calls, triangles };

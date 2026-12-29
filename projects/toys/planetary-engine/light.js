@@ -1,6 +1,6 @@
-import { T, v, xz, group, PI, TAU, random, map } from './base.js';
+import { T, v, xz, group, PI, TAU, random, map } from './base.js?v=20261230pe1';
 import { RoomEnvironment } from '../model-kit/render.js';
-import { ENGINE_X, PEAK_X, EARTH_RADIUS, clamp, blend } from './scale.mjs';
+import { ENGINE_X, PEAK_X, EARTH_RADIUS, clamp, blend } from './scale.mjs?v=20261230pe1';
 const V = (...q) => new T.Vector3(...q);
 export function lighting(s, renderer, lite) {
   const world = new RoomEnvironment(),
@@ -9,8 +9,8 @@ export function lighting(s, renderer, lite) {
   s.environment = env.texture;
   world.dispose();
   pm.dispose();
-  s.environmentIntensity = 0.357;
-  const hemi = new T.HemisphereLight(0xceebff, 0x737f90, 0.89);
+  s.environmentIntensity = 0.29;
+  const hemi = new T.HemisphereLight(0xe3ecf4, 0x666967, 0.89);
   s.add(hemi);
   const lamps = [];
   function lamp(p, color, f, casts = false) {
@@ -36,9 +36,9 @@ export function lighting(s, renderer, lite) {
     }
     return lamp;
   }
-  const main = lamp([-0.79, 0.815, 0.46], 0xffe6c1, 3.25, true),
-    rim = lamp([0.55, 0.258, -0.75], 0x9dcbff, 1.43),
-    fill = lamp([0.1, -0.11, 0.49], 0xc9e4ff, 0.431);
+  const main = lamp([-0.79, 0.815, 0.46], 0xfff1dc, 3.25, true),
+    rim = lamp([0.55, 0.258, -0.75], 0xbad8ef, 1.43),
+    fill = lamp([0.1, -0.11, 0.49], 0xe4ebf0, 0.431);
   const interior = new T.PointLight(0x46cffa, 24000000, 11400, 2);
   interior.position.set(ENGINE_X, 13014, 0);
   s.add(interior);
@@ -119,12 +119,12 @@ export function lighting(s, renderer, lite) {
   s.add(catcher);
   function sync(q, d) {
     const light = q.day ? 1 : 0;
-    interior.intensity = q.power * q.power * 1.38e8;
+    interior.intensity = q.power * q.power * 8.1e7;
     interior.position.y = d.height + 1406;
-    main.intensity = q.day ? 3.51 : 3.02;
-    rim.intensity = q.day ? 0.96 : 1.54;
-    hemi.intensity = q.day ? 0.978 : 0.707;
-    fill.intensity = q.day ? 0.36 : 0.32;
+    main.intensity = q.day ? 4.12 : 3.88;
+    rim.intensity = q.day ? 1.06 : 1.81;
+    hemi.intensity = q.day ? 1.13 : 0.94;
+    fill.intensity = q.day ? 0.57 : 0.46;
     bg.material.uniforms.day.value = grid.uniforms.day.value = light;
     grid.uniforms.radius.value = d.diameter * 0.5;
     grid.uniforms.mach.value = Number(q.engine);
@@ -138,11 +138,11 @@ export function lighting(s, renderer, lite) {
 }
 export function flame(scene) {
   const g = group(scene, 'Exhaust envelope', ENGINE_X);
-  const params = { power: { value: 0 }, t: { value: 0 } };
+  const params = { power: { value: 0 }, t: { value: 0 }, fade: { value: 1 } };
   const haze = `
  #include <common>
  #include <logdepthbuf_pars_fragment>
- uniform float t,power,mode;varying vec2 tc;varying vec3 v,n;
+ uniform float t,power,mode,fade;varying vec2 tc;varying vec3 v,n;
  float hash(vec2 p){return fract(sin(dot(p,vec2(117.42,313.84)))*17495.147);}
  float ns(vec2 q){vec2 i=floor(q),k=fract(q);k=k*k*(3.-2.*k);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),k.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.)),k.x),k.y);}
@@ -157,8 +157,12 @@ export function flame(scene) {
   vec3 col=mix(vec3(.006,.104,.58),vec3(.027,.578,1.22),noise);
   col=mix(col,vec3(.56,1.24,1.774),smoothstep(.412,.888,strength+noise*.35-.193*mode));
   float fall=mix(1.14,.25,mode*.5);
-  float alpha=(.21+column*.21+.76*noise)*strength*fall*power;
-  gl_FragColor=vec4(col,max(0.,alpha));
+  float filament=ns(vec2(128.*sin(a)+46.*cos(a),y*9.8-t*4.68));
+  float stream=pow(smoothstep(.42,.86,filament),2.)*(1.-smoothstep(.51,1.,y));
+  float hot=(1.-smoothstep(.3,1.2,mode))*pow(r,3.1)*(.37+.36*stream);
+  col+=vec3(.64,.61,.55)*hot;
+  float alpha=(.21+column*.19+.76*noise+.36*stream)*strength*fall*power;
+  gl_FragColor=vec4(col,max(0.,alpha*fade));
  }`;
   const vs = `
  #include <common>
@@ -213,14 +217,15 @@ export function flame(scene) {
   );
   glow.renderOrder = 17;
   scene.add(glow);
-  return (q, d, visible) => {
+  return (q, d, visible, visibility = 1) => {
     g.visible = glow.visible = visible && q.power > 0.004 && q.split < 0.03;
     g.position.y = 9620 * d.y;
     g.scale.set(d.x, 1400 + q.power * 47500, d.x);
     params.power.value = q.power;
+    params.fade.value = visibility;
     params.t.value = q.time;
     glow.position.set(ENGINE_X, d.height + 430, 0);
     glow.scale.set(24200, 16600, 1);
-    glow.material.opacity = q.power * 0.92;
+    glow.material.opacity = q.power * 0.75 * visibility;
   };
 }

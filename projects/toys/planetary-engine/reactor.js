@@ -24,8 +24,8 @@ import {
   leaves,
   hydraulic,
   fins,
-} from './base.js';
-import { EMITTER } from './scale.mjs';
+} from './base.js?v=20261230pe1';
+import { EMITTER } from './scale.mjs?v=20261230pe1';
 export function chamber() {
   const body = layers[5],
     outer = layers[6],
@@ -165,22 +165,24 @@ export function chamber() {
   wing.box('slate', 0, 8461, 5040, 1133, 191, 685);
   wing.box('zinc', 0, 8249, 5586, 1227, 602, 553, 0, -0.19, 0, 'armour');
   wing.box('iron', 0, 8309, 5903, 1109, 528, 148, 0, -0.19, 0, 'vents');
-  for (let x = -3; x <= 3; x++)
-    for (let y = -1; y <= 1; y++) {
-      wing.cylinder(
-        'carbon',
-        x * 142,
-        8295 + y * 146,
-        5994 - y * 25,
-        64,
-        114,
-        10,
-        64,
-        'metal',
-        PI / 2 - 0.18
-      );
-      wing.cylinder('sky', x * 142, 8301 + y * 146, 6057 - y * 25, 42, 15, 10, 42, 'arc', PI / 2 - 0.18);
-    }
+  // Recessed injector mouths behind a service grille, with two diagnostic
+  // strips. The lit area belongs to the throat rather than the whole casing.
+  wing.local(
+    0,
+    8306,
+    5998,
+    0,
+    (g) => {
+      for (let x = -3; x <= 3; x++) {
+        g.panel('steel', x * 147, 0, 0, 128, 477, 57);
+        g.box('soot', x * 147, 0, 34, 99, 416, 27, 0, 0, 0, 'vents');
+        for (let k = -2; k <= 2; k++) g.box('iron', x * 147, k * 79, 49, 105, 17, 37);
+        if (x % 3 === 0) g.box('sky', x * 147, 183, 61, 56, 9, 16, 0, 0, 0, 'blueLamp');
+      }
+      for (const s of S) g.panel('smoke', 0, s * 235, 61, 1076, 38, 121);
+    },
+    -0.18
+  );
   for (let s of S) {
     wing.beam('steel', [s * 525, 7677, 4569], [s * 461, 8121, 5670], 238, 224, 'armour');
     wing.beam('mid', [s * 441, 7223, 4084], [s * 522, 8029, 5534], 161, 166);
@@ -196,7 +198,7 @@ export function chamber() {
     wing.cylinder('bronze', s * 816, 8181, 4706, 141, 126, 18, 141, 'bronze', 0, PI / 2);
     wing.cylinder('deep', s * 871, 8181, 4706, 88, 81, 14, 88, 'metal', 0, PI / 2);
     wing.box('brick', s * 692, 8391, 5631, 126, 167, 585, 0, -0.18);
-    wing.box('white', s * 738, 8386, 5723, 51, 61, 319, 0, -0.17, 0, 'glow');
+    wing.box('white', s * 738, 8386, 5723, 23, 21, 201, 0, -0.17, 0, 'glow');
     wing.ball('red', s * 590, 8655, 5786, 24, 'beacon');
     for (let j = 0; j < 6; j++) wing.box('zinc', s * 575, 8238 + j * 58, 5140, 118, 22, 536, 0, -0.17);
   }
@@ -288,7 +290,8 @@ export function nozzleAssembly() {
         b.local(...xz(az, r0 + 110, 9694 + 58 * m), az, (g) => {
           g.box('mid', 0, 0, 0, 137, 80, 229, 0, 0, 0, 'vents');
           g.cylinder('silver', 0, 32, 0, 59, 92, 10);
-          g.cylinder('sky', 0, 92, 0, 39, 31, 10, 39, 'arc');
+          g.cylinder('graphite', 0, 92, 0, 47, 34, 10);
+          g.box('sky', 0, 111, 0, 22, 9, 63, 0, 0, 0, 'arc');
         });
       }
     }
@@ -365,7 +368,8 @@ export function nozzleAssembly() {
   ]);
   vane.box('graphite', 0, 451, 82, 628, 646, 98, 0, -0.179, 0, 'vents');
   for (let j = 0; j < 9; j++) {
-    vane.box('zinc', 0, 160 + j * 77, 145 - j * 13, 601, 27, 56, 0, -0.171);
+    vane.box('slate', 0, 160 + j * 77, 145 - j * 13, 601, 38, 121, 0, -0.351);
+    vane.box('zinc', 0, 166 + j * 77, 196 - j * 13, 563, 7, 32, 0, -0.351);
   }
   vane.cylinder('iron', 0, 0, 0, 117, 907, 14, 117, 'metal', 0, PI / 2);
   for (const s of S) {

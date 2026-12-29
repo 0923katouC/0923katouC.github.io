@@ -1,4 +1,5 @@
 // Shared, build-free launch surface for every exhibit.
+const revision = new URL(import.meta.url).search;
 const viewer = document.getElementById('viewerRoot');
 const menu = document.getElementById('viewerMenu');
 const active = menu.value;
@@ -18,7 +19,7 @@ const cover = new Image();
 cover.alt = document.title.split(' | ')[0] + ' · 模型预览';
 function showCover() {
   if (!cover.src) {
-    cover.src = './cover.webp';
+    cover.src = './cover.webp' + revision;
     backup.prepend(cover);
   }
   backup.hidden = false;
@@ -46,7 +47,7 @@ function start() {
     if (document.body.matches('.ready,.failed')) observer.disconnect();
   });
   observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  import(new URL('main.js', document.baseURI).href).catch((error) => {
+  import(new URL('main.js' + revision, document.baseURI).href).catch((error) => {
     console.error(error);
     fail();
   });

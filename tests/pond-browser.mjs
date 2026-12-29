@@ -33,6 +33,41 @@ async function elevation(page) {
     await page.waitForFunction((n) => document.querySelector('#phase').textContent === n, name);
     await settle(page);
   };
+  await button('#viewBtn');
+  await button('#views [data-id="planet"]');
+  await settle(page);
+  assert.equal(await page.locator('#viewName').textContent(), '行星发动机');
+  const coastal = await page.evaluate(async () => {
+    const { engine, T } = await import('./earth/works.js');
+    const body = engine.getObjectByName('PLANETARY_ENGINE');
+    const column = engine.getObjectByName('Exhaust envelope');
+    let weather = 0;
+    body.traverse((o) => {
+      if (o.isInstancedMesh && o.material.customProgramCacheKey().includes('pe01-weather'))
+        weather += o.count;
+    });
+    return {
+      installations: engine.children.length,
+      power: column.children[0].material.uniforms.power.value,
+      size: new T.Box3().setFromObject(body, true).getSize(new T.Vector3()).y,
+      layers: body.children.length,
+      weather,
+      position: body.getWorldPosition(new T.Vector3()).distanceTo(new T.Vector3()),
+    };
+  });
+  assert.equal(coastal.installations, 1);
+  assert.equal(coastal.power, 0.5);
+  assert.equal(coastal.size, 11000);
+  assert.equal(coastal.layers, 9);
+  assert.ok(coastal.weather > 100);
+  assert.ok(Math.abs(coastal.position - Math.hypot(17650, 8960)) < 1e-6);
+  await page.keyboard.press('n');
+  await settle(page);
+  assert.equal(await page.locator('#viewName').textContent(), '行星喷口');
+  assert.match(await page.locator('#liveCue').textContent(), /PE–01.*50%/);
+  await page.keyboard.press('p');
+  assert.equal(await page.locator('#viewName').textContent(), '行星发动机');
+  await button('#follow');
   await phase('突破音障');
   assert.match(await page.locator('#position').textContent(), /2\.00 km/);
   assert.match(await page.locator('#liveCue').textContent(), /M 1\.00/);

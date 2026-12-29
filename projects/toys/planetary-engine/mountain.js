@@ -1,6 +1,6 @@
 const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
-import { T, D, PI, TAU, cradle, group, Forge, use, halo, v, around } from './base.js';
-import { blend, clamp, interpolate, SUMMIT, EARTH_RADIUS } from './scale.mjs';
+import { T, D, PI, TAU, cradle, group, Forge, use, halo, v, around } from './base.js?v=20261230pe1';
+import { blend, clamp, interpolate, SUMMIT, EARTH_RADIUS } from './scale.mjs?v=20261230pe1';
 // The summit cell is surveyed separately. All other cells change by at most
 // the half-decimetre quantisation error after the 600 m summit correction.
 const N = 768,
@@ -230,6 +230,12 @@ export function mountain(bytes, lite = false) {
     q.box(i % 9 ? 'mid' : 'silver', 0, 206, R + 19, i % 9 ? 14 : 38, i % 9 ? 66 : 104, 41);
     if (i % 9 === 0) q.box('orange', 0, 314, R + 21, 38, 46, 41, 0, 0, 0, 'neon');
   });
-  use(cradle, b);
+  // The survey plinth is matte. Do not transfer the plant's maintenance
+  // panels, illuminated strips or thermal weathering to the height datum.
+  use(cradle, b).traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = o.material.clone();
+    o.material.map = o.material.bumpMap = null;
+  });
   return top;
 }

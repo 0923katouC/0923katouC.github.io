@@ -10,6 +10,8 @@ export const SUMMIT = 8848.86,
 export const EMITTER = (10303 * TYPES.drive.diameter) / TYPES.steer.diameter;
 export const SIZE = TYPES.drive.height;
 export const AXIS = 8;
+// Coastal installation in the Gabon terminal's east/up/south metre frame.
+export const GABON = Object.freeze({ east: 17650, south: -8960, power: 0.5 });
 export const clamp = (v, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
 export const blend = (lo, hi, x) => {
   const q = clamp((x - lo) / (hi - lo));

@@ -9,29 +9,27 @@ import {
   assembly,
   cradle,
   layers,
-  pose,
   actuators,
   fins,
   rotors,
   leaves,
   cars,
-} from './base.js';
+} from './base.js?v=20261230pe1';
 import {
   ENGINE_X as E,
   PEAK_X as P,
   EARTH_RADIUS as R,
   dimensions,
+  GABON,
   SUMMIT,
   clamp,
   blend,
   interpolate,
-} from './scale.mjs';
+} from './scale.mjs?v=20261230pe1';
 import { OrbitControls } from '../../games/rooftop-reunion/vendor/OrbitControls.js';
-import { foundation } from './foundation.js';
-import { trusses, feed } from './truss.js';
-import { chamber, nozzleAssembly } from './reactor.js';
-import { mountain } from './mountain.js';
-import { lighting, flame } from './light.js';
+import { build, operate } from './build.js?v=20261230pe1';
+import { mountain } from './mountain.js?v=20261230pe1';
+import { lighting, flame } from './light.js?v=20261230pe1';
 import { finish } from './finish.js';
 const X = E;
 export const presets = [
@@ -47,8 +45,8 @@ export const presets = [
 export const defaults = () => ({
   type: 'drive',
   view: 'both',
-  power: 0.23,
-  flaps: 0.27,
+  power: GABON.power,
+  flaps: 0.5,
   split: 0,
   spin: 0.14,
   time: 0,
@@ -82,11 +80,7 @@ export function init(host, bytes, { lite = false } = {}) {
   host.prepend(r.domElement);
   const scene = new T.Scene(),
     model = defaults();
-  foundation();
-  trusses();
-  feed();
-  chamber();
-  nozzleAssembly();
+  build();
   const summit = mountain(bytes, lite);
   cradle.rotation.y = -30 * D;
   scene.add(assembly);
@@ -244,7 +238,7 @@ export function init(host, bytes, { lite = false } = {}) {
     cradle.visible = q.peak;
     for (let i = 0; i < layers.length; i++)
       layers[i].visible = (q.solo < 0 || i === q.solo) && !q.hidden.includes(i);
-    pose(q);
+    operate(q);
     assembly.updateMatrixWorld(true);
     syncLight(q, d);
     plume(q, d, drive.visible && layers[7].visible && q.view !== 'ruler');
@@ -307,7 +301,10 @@ export function init(host, bytes, { lite = false } = {}) {
     assembly.traverse((o) => {
       if (o.isMesh) {
         meshes++;
-        tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3;
+        tris +=
+          ((o.isInstancedMesh ? o.count : 1) *
+            (o.geometry.index?.count || o.geometry.attributes.position.count)) /
+          3;
       }
       parts += o.userData.pieces || 0;
     });

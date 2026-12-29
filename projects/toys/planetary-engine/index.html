@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="../model-kit/shelf.css">
     <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.module.min.js">
     <link rel="modulepreload" href="/projects/games/rooftop-reunion/vendor/three.core.min.js">
-    <script type="module" src="../model-kit/shelf.js"></script>
+    <script type="module" src="../model-kit/shelf.js?v=20261230pe1"></script>
   </head>
   <body class="ui-page glass-ui project-app project-dark project-shell">
     <a class="skip-link" href="#viewerRoot" data-zh="跳到模型" data-en="Skip to model">跳到模型</a>
@@ -129,8 +129,8 @@
  <div id="actions">
    <nav id="views" aria-label="观察机位"></nav>
    <div id="driveBar">
-    <div class="slider"><div><label for="power">点火功率</label><output id="powerOut" for="power"></output></div><input type="range" id="power" min="0" max="100" value="23"></div>
-    <div class="slider"><div><label for="flaps">散热叶开度</label><output id="flapsOut" for="flaps"></output></div><input type="range" id="flaps" min="0" max="100" value="27"></div>
+    <div class="slider"><div><label for="power">点火功率</label><output id="powerOut" for="power"></output></div><input type="range" id="power" min="0" max="100" value="50"></div>
+    <div class="slider"><div><label for="flaps">散热叶开度</label><output id="flapsOut" for="flaps"></output></div><input type="range" id="flaps" min="0" max="100" value="50"></div>
     <div class="slider"><div><label for="split">分解距离</label><output id="splitOut" for="split"></output></div><input type="range" id="split" min="0" max="100" value="0"></div>
     <button id="truck" data-i="truck" aria-pressed="true"><span>进料车</span></button>
    </div>
@@ -154,7 +154,7 @@
       <div id="backupView" hidden>
         <p>此处显示模型预览。三维交互需要支持 WebGL 2 的浏览器和图形加速。<a href="./">重新加载</a></p>
       </div>
-      <noscript>请启用 JavaScript，或<a href="./cover.webp">查看模型预览</a>。</noscript>
+      <noscript>请启用 JavaScript，或<a href="./cover.webp?v=20261230pe1">查看模型预览</a>。</noscript>
     </main>
   </body>
 </html>

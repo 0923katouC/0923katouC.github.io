@@ -1,4 +1,4 @@
-import { T, D, TAU, S, v, xz, mix, random, map, group, datum, bayR, sector } from './works.js';
+import { T, D, xz, mix, random, map, group, datum, bayR, sector } from './works.js';
 
 export function atmosphere(scene, manifest) {
   const plumes = group(scene, 'Vent stacks');
@@ -66,33 +66,5 @@ export function atmosphere(scene, manifest) {
       for (let j = 0; j < 12; j++)
         cloud(q, -59 + j * 6, 19 + j * 12, 46 - j * 6, 45 + j * 12, 63 + j * 15, 0.27 * (1 - j / 12));
     }
-  const mist = group(scene, 'Engine mist');
-  mist.userData.noAO = true;
-  for (let i = 0; i < 114; i++) {
-    let a = (TAU * i) / 114;
-    cloud(
-      mist,
-      17650 + Math.sin(a) * 8762,
-      634 + random() * 670,
-      -8960 + 9492 * Math.cos(a),
-      2867 + random() * 4678,
-      702 + 1247 * random(),
-      0.11 + random() * 0.27,
-      0xcad4d6
-    );
-  }
-  for (let i = 0; i < 48; i++) {
-    let a = (TAU * i) / 48;
-    cloud(
-      mist,
-      17650 + Math.sin(a) * 5151,
-      3478 + random() * 760,
-      -8960 + 5118 * Math.cos(a),
-      1476 + random() * 2634,
-      442 + 808 * random(),
-      0.16 + random() * 0.29,
-      0xfafafa
-    );
-  }
-  return { plumes, mist, wisps };
+  return { plumes, wisps };
 }

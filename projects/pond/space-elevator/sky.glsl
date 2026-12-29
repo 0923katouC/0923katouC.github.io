@@ -76,6 +76,7 @@ float cloudMass(vec3 q,vec3 shift,float lod){
  }
  return mass;
 }
+float lowerDeck=0.;
 vec3 puff(vec3 col,vec3 d,vec3 u,float endKm,float pix){
   float dy=sign(d.y)*max(.001,abs(d.y));
   float a=(2.85-u.y)/dy, b=(6.35-u.y)/dy;
@@ -108,6 +109,11 @@ vec3 puff(vec3 col,vec3 d,vec3 u,float endKm,float pix){
   }
   float fade=(1.-smoothstep(36.,74.,begin))*(1.-smoothstep(39.,73.,u.y));
   fade*=smoothstep(.64,2.3,u.y);
+  // The heated air over the coastal complex thins the low marine deck.
+  vec2 over=u.xz+d.xz*(begin+.47*span);
+  float clear=1.-smoothstep(12.,25.,length(over-vec2(17.65,-8.96)));
+  fade*=1.-.66*clear*smoothstep(7.1,11.,u.y);
+  lowerDeck=(1.-trans)*fade;
   return mix(col,accum+col*trans,fade);
 }
 vec3 water(vec2 q,vec3 dir,float dist,float daylight){
@@ -248,5 +254,5 @@ void main(){
  }
  if(h<73.)col=puff(col,dir,pos,groundDist,pix);
  vec3 finish=col*(1.-.06*dot(uv,uv))+.0046*(pix-.5);
- gl_FragColor=vec4(clamp(finish,0.,1.),1.);
+ gl_FragColor=vec4(clamp(finish,0.,1.),lowerDeck);
 }

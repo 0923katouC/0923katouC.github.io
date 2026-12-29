@@ -1,8 +1,8 @@
 import * as T from './three.mjs';
-import * as land from './earth/environment.js?v=20261229d';
-import { front } from './earth/works.js';
+import * as land from './earth/environment.js?v=20261230pe1';
+import { front, east, south } from './earth/origin.mjs?v=20261230pe1';
 import { R, OMEGA, clamp, smooth } from './flight.mjs?v=20261229d';
-import { loadTexture, skyFX } from './resources.js?v=20261229d';
+import { loadTexture, skyFX } from './resources.js?v=20261230pe1';
 const V = (...v) => new T.Vector3(...v),
   Y = V(0, 1, 0);
 const vs = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,1.,1.);}';
@@ -125,7 +125,7 @@ export async function backdrop(renderer, scene) {
     uniforms: { bg: { value: out.texture } },
     vertexShader: vs,
     fragmentShader:
-      'varying vec2 st; uniform sampler2D bg; void main(){ gl_FragColor=sRGBTransferEOTF(texture2D(bg,st)); }',
+      'varying vec2 st; uniform sampler2D bg; void main(){ gl_FragColor=sRGBTransferEOTF(vec4(texture2D(bg,st).rgb,1.)); }',
     depthWrite: false,
     depthTest: false,
     toneMapped: false,
@@ -137,17 +137,26 @@ export async function backdrop(renderer, scene) {
   const viewport = { value: new T.Vector2() },
     air = { value: new T.Vector4() },
     bg = { value: out.texture };
+  const sun = V(),
+    siteEye = V();
   const seen = new Set();
-  function fog(objects) {
+  function fog(objects, plant = false) {
     objects.traverse((o) => {
       if (!o.isMesh || !o.material || seen.has(o.material)) return;
       const mat = o.material;
       if (!mat.isMeshStandardMaterial && !mat.isMeshBasicMaterial) return;
       seen.add(mat);
+      const land = mat.name.endsWith(' Land Cover');
+      const cast = plant || land;
       const previous = mat.onBeforeCompile,
         prevKey = mat.customProgramCacheKey();
       mat.onBeforeCompile = (shader, r) => {
         previous.call(mat, shader, r);
+        if (cast) {
+          shader.uniforms.siteSun = { value: sun };
+          shader.uniforms.siteEye = { value: siteEye };
+          shader.uniforms.canopy = uniforms.ocean;
+        }
         shader.uniforms.air = air;
         shader.uniforms.skyLayer = bg;
         shader.uniforms.fullViewport = viewport;
@@ -158,27 +167,55 @@ export async function backdrop(renderer, scene) {
             '#include <project_vertex>\nsight=mvPosition.xyz;'
           );
         shader.fragmentShader =
+          (cast ? 'uniform vec3 siteSun,siteEye;uniform sampler2D canopy;\n' : '') +
           'uniform sampler2D skyLayer; uniform vec2 fullViewport; uniform vec4 air; varying vec3 sight;\n' +
           shader.fragmentShader.replace(
             '#include <fog_fragment>',
             `
          float distAir=length(sight);
-         float veil=(1.-exp(-distAir*air.x))*.96;
+         float veil=(1.-exp(-distAir*air.x*${plant ? '.39' : '1.'}))*.96;
          float mergeSky=smoothstep(air.y*.44,air.y,distAir);
-         vec3 back=texture2D(skyLayer,gl_FragCoord.xy/fullViewport).rgb;
+         vec4 backdrop=texture2D(skyLayer,gl_FragCoord.xy/fullViewport);
+         vec3 back=backdrop.rgb;
+         ${
+           cast
+             ? `
+         // Project the high cloud shelf down the sun vector onto the
+         // plant and terrain. Distances are kilometres in the rebased frame.
+         vec3 site=siteEye+(sight*mat3(viewMatrix))*.001;
+         float gap=8.8-site.y;
+         vec2 projected=site.xz+siteSun.xz*gap/max(.31,siteSun.y);
+         float dist=length(projected);
+         float mantle=texture2D(canopy,projected*.019+vec2(.27,.73)).g;
+         float shadow=smoothstep(-.3,1.6,gap)*smoothstep(2.42,4.75,dist);
+         shadow*=1.-smoothstep(6.8,11.2+mantle*2.8,dist);
+         gl_FragColor.rgb*=1.-shadow*(.15+.42*mantle);
+         ${
+           land
+             ? `gl_FragColor.rgb*=mix(.26,1.,smoothstep(14.93,15.8,length(site.xz)));`
+             : `
+         float spill=smoothstep(8.8,11.,site.y)*(1.-smoothstep(3.2,5.4,length(site.xz)));
+         gl_FragColor.rgb+=vec3(.003,.031,.069)*spill*spill;`
+         }
+         `
+             : ''
+         }
          vec3 fogged=mix(sRGBTransferOETF(gl_FragColor).rgb,vec3(.647,.754,.831),veil);
-         float cloud=air.z*smoothstep(23.,1260.,distAir);
+         float cloud=air.z*smoothstep(23.,1260.,distAir)*${plant ? '(1.-.88*smoothstep(5400.,9000.,air.w))' : '1.'};
+         // Carry the lower cloud deck continuously across land and sea.
+         float altitude=air.w+dot(viewMatrix[1].xyz,sight);
+         float deck=smoothstep(6000.,9100.,air.w)*(1.-smoothstep(2300.,6200.,altitude));
+         cloud=max(cloud,deck*backdrop.a*smoothstep(4000.,9900.,distAir)*${plant ? '.23' : '.49'});
          gl_FragColor.rgb=sRGBTransferEOTF(vec4(mix(fogged,back,max(mergeSky,cloud)),1.)).rgb;
        `
           );
       };
-      mat.customProgramCacheKey = () => prevKey + '_Aerial';
+      mat.customProgramCacheKey = () => prevKey + (plant ? '_Plant' : land ? '_Ground' : '_Aerial');
     });
   }
-  const sun = V();
   function draw(cam, flight, cabin, anchor, quality = 1) {
     const t = flight.t;
-    unis.vehicle.set(cabin.x, flight.alt, cabin.z).multiplyScalar(.001).applyAxisAngle(Y, front);
+    unis.vehicle.set(cabin.x, flight.alt, cabin.z).multiplyScalar(0.001).applyAxisAngle(Y, front);
     uniforms.signY.value = flight.down ? -1 : 1;
     const dim = renderer.getDrawingBufferSize(new T.Vector2());
     viewport.value.copy(dim);
@@ -186,6 +223,7 @@ export async function backdrop(renderer, scene) {
       h = Math.round(dim.y * quality);
     if (out.width !== w || out.height !== h) out.setSize(w, h);
     // The scene uses a frame turned into bay 02. Transform all physical rays back to east/up/south.
+    siteEye.set(cam.position.x - east, cam.position.y + anchor, cam.position.z - south).multiplyScalar(0.001);
     unis.pos.copy(cam.position);
     unis.pos.y += anchor;
     unis.pos.multiplyScalar(0.001);

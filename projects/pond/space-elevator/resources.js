@@ -33,7 +33,7 @@ export async function prepare(small, progress) {
   compact = small;
   const jobs = [
     heights(),
-    request(new URL('./sky.glsl?v=20261229d', import.meta.url)).then(async (res) => {
+    request(new URL('./sky.glsl?v=20261230pe1', import.meta.url)).then(async (res) => {
       skyFX = await res.text();
     }),
     ...[

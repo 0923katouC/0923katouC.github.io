@@ -21,7 +21,7 @@ import {
   decal,
   bars,
   cars,
-} from './base.js';
+} from './base.js?v=20261230pe1';
 
 // The outer wall fixes the model's 30 km diameter. No outboard attachments extend beyond the toe.
 export function foundation() {
@@ -111,11 +111,25 @@ export function foundation() {
     p.box('navy', s * 627, 1508, 14222, 179, 287, 44, 0, 0, 0, 'vents');
     p.beam('zinc', [s * 419, 185, 14759], [s * 426, 1160, 14544], 144, 157);
     p.beam('iron', [s * 409, 224, 14858], [s * 419, 1156, 14621], 65, 83);
-    p.cylinder('zinc', s * 533, 1846, 14000, 15, 173, 9);
-    p.ball('red', s * 533, 1933, 14000, 20, 'beacon');
+    p.block('iron', s * 534, 1811, 14008, 137, 47, 219, 15);
+    p.panel('steel', s * 534, 1846, 14008, 114, 52, 113);
+    p.cylinder('zinc', s * 533, 1919, 14000, 8, 174, 8, 4);
+    p.cylinder('red', s * 533, 2007, 14000, 7, 10, 8, 7, 'beacon');
+    p.panel('mid', s * 563, 1794, 14256, 192, 177, 148);
+    p.box('carbon', s * 562, 1808, 14341, 169, 103, 55, 0, 0, 0, 'vents');
+    p.box('silver', s * 302, 1810, 14288, 409, 28, 38);
+    p.block('graphite', s * 268, 1796, 14017, 436, 24, 531, 28);
+    for (const x of [177, 352]) p.box('mid', s * x, 1837, 14016, 17, 34, 565);
+    for (const t of [-1, 1]) {
+      p.box('zinc', s * 291, 1811, 14015 + t * 264, 407, 49, 21);
+      p.box('graphite', s * 566, 1814, 14007 + t * 164, 94, 36, 134, 0, 0, 0, 'vents');
+      p.pipe('smoke', [s * 614, 1827, 14005 + t * 137], [s * 614, 1827, 14005 + t * 287], 12);
+    }
     for (let j = 0; j < 4; j++) {
       p.box(j % 2 ? 'warm' : 'iron', s * 470, 750 + j * 68, 14692 - j * 13, 89, 58, 103, 0, 0, s * 0.23);
-      p.box('carbon', s * (125 + j * 100), 1801, 14022, 52, 48, 457);
+      p.box('carbon', s * (125 + j * 100), 1823, 14022, 79, 44, 457, 0, 0, 0, 'vents');
+      for (let k = -3; k <= 3; k++)
+        p.box('smoke', s * (125 + j * 100), 1851, 14022 + k * 66, 82, 12, 17, 0, 0.32);
     }
   }
   p.face('yard', 0, 1674, 14314, 507, 105);
@@ -123,10 +137,10 @@ export function foundation() {
   every(8, (a, i) => {
     const label = decal(
       'S' + code(i),
-      [['GATE   ' + code(i), 0.47, 0.724, 0.89, '#d7ecf7']],
+      [['GATE   ' + code(i), 0.47, 0.724, 0.89, '#bdc4c4']],
       512,
       144,
-      '#213040'
+      '#2d363b'
     );
     const sign = new Forge('Lock ID ' + code(i));
     sign.local(0, 0, 0, a + PI / 8, (g) => g.face(label, 0, 1268, 14702, 593, 152));

@@ -22,8 +22,8 @@ import {
   code,
   bars,
   cars,
-} from './base.js';
-const legSkin = (z) => 5650 - (z - 3500) * 0.391 + Math.sin((z - 3380) / 1535) * 125;
+} from './base.js?v=20261230pe1';
+export const legSkin = (z) => 5650 - (z - 3500) * 0.391 + Math.sin((z - 3380) / 1535) * 125;
 // Each truss spans the radial distance from the support collar to a foundation shoe.
 // The thickened haunches and the gap between the twin chords remain visible from below.
 export function trusses() {

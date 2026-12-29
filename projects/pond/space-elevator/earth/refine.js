@@ -14,11 +14,10 @@ import {
   pier,
   towers,
   rigs,
-  engine,
   truss,
 } from './works.js';
 
-// Exterior inspection areas, port hardware, access scaffolds, and the distant test-engine skin.
+// Exterior inspection areas, port hardware, and access scaffolds.
 function verticals() {
   const b = new Forge('Primary risers');
   for (const s of S) {
@@ -209,63 +208,8 @@ function lookout() {
   m.position.y = datum;
   pier.add(m);
 }
-function machinery() {
-  const b = new Forge('Engine thermal vanes');
-  for (let i = 0; i < 7; i++) {
-    b.local(0, 0, 0, (i * TAU) / 7 + 0.044, (m) => {
-      for (let s of S) {
-        m.box('carbon', s * 963, 2701, 6741, 164, 135, 6519, 0, 0.331);
-        for (let j = 0; j < 13; j++) {
-          let z = 4780 + j * 399,
-            h = 3433 - j * 135;
-          m.box('steel', s * 567, h, z, 751, 206, 351, 0, 0.33);
-          m.box('slate', s * 892, h + 79, z, 83, 65, 319, 0, 0.33);
-          m.box('mid', s * 1128, h - 77, z, 252, 141, 317, 0, 0.33);
-          m.beam('carbon', [s * 1950, 524, z], [s * 1046, h - 231, z], 123, 216);
-        }
-        for (let j = 0; j < 7; j++) {
-          m.box('iron', s * 522, 3739 + j * 181, 5077 - j * 19, 282, 117, 431);
-          m.box('mid', s * 717, 3789 + j * 183, 5219 - j * 19, 65, 77, 285);
-        }
-      }
-      m.box('deep', 0, 4451, 5101, 663, 773, 266, 0, -0.29);
-      for (let n = 0; n < 7; n++) m.box('mid', 0, 4141 + n * 104, 5252, 683, 44, 97);
-    });
-  }
-  for (let i = 0; i < 98; i++) {
-    b.local(0, 0, 0, (i * TAU) / 98, (g) => {
-      g.box('iron', 0, 4014, 4481, 136, 1187, 187, 0, 0.14);
-      g.box('zinc', 0, 5831, 3351, 62, 467, 79, 0, -0.23);
-      if (i % 3 === 0) g.box('carbon', 0, 6304, 3367, 165, 416, 338);
-    });
-  }
-  for (let i = 0; i < 6; i++) b.ring('steel', 0, 5487 + i * 124, 0, 3392, 3841 - i * 69, 72, 84);
-  // Flanged crown, seven radial sectors and the throat visible from the regional view.
-  b.cylinder('black', 0, 6181, 0, 3197, 25, 84);
-  b.ring('carbon', 0, 6246, 0, 2525, 3233, 155, 84);
-  b.ring('iron', 0, 6327, 0, 2825, 3269, 91, 84);
-  b.ring('mid', 0, 6410, 0, 3064, 3236, 45, 84);
-  b.ring('iron', 0, 6245, 0, 532, 690, 96, 42);
-  b.ring('zinc', 0, 6303, 0, 351, 412, 53, 42);
-  for (let i = 0; i < 7; i++)
-    b.local(0, 0, 0, (TAU * i) / 7 + 0.044, (g) => {
-      g.box('iron', 0, 6260, 1561, 226, 138, 2355);
-      for (let s of S) g.box('zinc', s * 95, 6348, 1544, 34, 42, 2096);
-      for (let j = 0; j < 7; j++) g.box('carbon', 0, 6352, 644 + j * 292, 191, 18, 139);
-    });
-  for (let i = 0; i < 84; i++)
-    b.local(0, 0, 0, (i * TAU) / 84, (g) => {
-      g.box('steel', 0, 6351, 2744, 149, 91, 395);
-      g.box('carbon', 0, 6404, 2764, 106, 13, 245);
-      g.box('slate', 0, 6321, 2477, 44, 149, 149);
-    });
-  let o = b.finish(false);
-  o.position.copy(engine.children[0].position);
-  engine.add(o);
-}
 export function finer() {
   verticals();
   pad();
   lookout();
-  machinery();
 }

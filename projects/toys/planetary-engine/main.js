@@ -1,5 +1,5 @@
 const economy = document.getElementById('viewerRoot')?.dataset.render === 'compact';
-import { init, defaults, presets } from './scene.js';
+import { init, defaults, presets } from './scene.js?v=20261230pe1';
 import {
   dimensions,
   sectionNames,
@@ -9,7 +9,7 @@ import {
   clamp,
   runProgram,
   blend,
-} from './scale.mjs';
+} from './scale.mjs?v=20261230pe1';
 import { getData } from './data.js';
 const $ = (s) => document.getElementById(s),
   all = (s) => Array.from(document.querySelectorAll(s));
@@ -571,7 +571,7 @@ async function start() {
       h = host.clientHeight;
     if (!w || !h) return;
     const px = Math.min(
-      devicePixelRatio,
+      small && !economy ? Math.max(1.5, devicePixelRatio) : devicePixelRatio,
       small ? 1.6 : 2,
       Math.sqrt((economy ? 350000 : small ? 1270000 : 3250000) / (w * h))
     );
@@ -639,6 +639,12 @@ async function start() {
   lab.watch(invalidate);
   resize();
   reset();
+  function restoreView() {
+    const view = new URLSearchParams(location.hash.slice(1)).get('view');
+    if (presets.some(([id]) => id === view)) preset(view, false);
+  }
+  restoreView();
+  window.addEventListener('hashchange', restoreView);
   lab.tick();
   dirty = false;
   guides(lab, host);

@@ -1,6 +1,7 @@
 import * as T from './three.mjs';
 import { CW, clamp, smooth, mix, display } from './flight.mjs?v=20261229d';
 import { rise, rackRadius } from './datum.js?v=20261229d';
+import { east, south } from './earth/origin.mjs?v=20261230pe1';
 export const DEG = Math.PI / 180;
 const V = (...q) => new T.Vector3(...q);
 // [screen second, azimuth, elevation, range (m), vertical field (deg),
@@ -16,19 +17,21 @@ export const keys = [
   [14.35, 44, 18, 109, 46, 0.034, -0.21, 1.6],
   [16, 50, 4, 101, 43, -0.06, -0.25, 1.9],
   [18.09, 59, 20, 132, 52, -0.027, -0.117, 0.91],
-  [19.87, 68, 21, 123, 49, -0.071, -0.185, 1.02],
-  [22.5, 76, 8.3, 108, 46, -0.095, -0.266, 2.2],
-  [24.6, 85, 45, 170, 49, -0.063, -0.245, 3.1],
-  [26.3, 95, 76, 245, 50, 0.038, -0.317, 4.7],
-  [28.6, 108, 81, 228, 48, 0.082, -0.27, 6.8],
-  [32, 131, 35, 135, 43, 0.1, -0.26, 2.8],
-  [35.39, 146, 1.3, 139, 45, 0.087, -0.34, 0],
-  [40, 158, -7.5, 157, 46, 0.028, -0.376, -2.2],
-  [48.3, 190, -13, 171, 43, -0.09, -0.39, -0.9],
-  [60, 217, -7.5, 158, 45, -0.085, -0.369, 1.87],
-  [75, 248, 11, 168, 45, -0.14, -0.36, 1.44],
-  [89, 278, 27, 171, 46, 0.11, -0.35, 3.6],
-  [99, 311, 14, 165, 43, 0.084, -0.376, 0.45],
+  [19.87, 61, 21, 123, 49, -0.071, -0.185, 1.02],
+  [22.5, 53, 8.3, 108, 46, -0.095, -0.266, 2.2],
+  [24.6, 43, 45, 170, 49, -0.063, -0.245, 3.1],
+  [26.3, 36, 76, 245, 50, 0.038, -0.317, 4.7],
+  [27.9, 31, 81, 228, 48, 0.082, -0.27, 6.8],
+  // The cable and the rim of the planetary engine cross the same altitude.
+  [32, 26, 7, 155, 47, 0.33, -0.25, 2.8],
+  [34.3, 27, 2, 149, 47, 0.34, -0.29, 0.2],
+  [37.5, 25, 7, 165, 46, 0.27, -0.34, -1.3],
+  [41, 24, 6, 170, 46, 0.12, -0.366, -2.2],
+  [48.3, 29, -13, 171, 43, -0.09, -0.39, -0.9],
+  [60, 76, -7.5, 158, 45, -0.085, -0.369, 1.87],
+  [75, 162, 11, 168, 45, -0.14, -0.36, 1.44],
+  [89, 249, 27, 171, 46, 0.11, -0.35, 3.6],
+  [99, 307, 14, 165, 43, 0.084, -0.376, 0.45],
   [108.3, 346, -3, 157, 46, 0.03, -0.364, -1.3],
   [112, 359, 2, 141, 43, -0.04, -0.26, -1.7],
   [116.3, 372, 14, 92, 38, -0.064, -0.052, -1.72],
@@ -124,12 +127,13 @@ export const homeKeys = [
   [510, -809, -5, 155, 45, -0.011, 0.149, -0.4],
   [516, -823, -34, 124, 44, 0.051, -0.022, 1.2],
   [523, -880, -45, 111, 43, 0.08, -0.117, 2.86],
-  [533, -904, -37, 87, 41, -0.016, -0.13, 2],
-  [542, -944, -25, 101, 42, -0.108, -0.077, -0.7],
-  [550, -981, -12, 137, 46, -0.08, -0.04, -1.52],
-  [554, -997, -42, 160, 46, 0.035, 0.07, -2.9],
-  [559, -1012, -8, 120, 47, 0.064, -0.04, -1.34],
-  [567, -1031, 26, 113, 44, 0.08, -0.157, -0.06],
+  [532, -971, -26, 107, 44, 0.024, -0.13, 2],
+  [539, -1051, 4, 147, 47, 0.27, -0.14, -0.7],
+  [542, -1053, -2, 142, 46, 0.29, -0.14, -0.7],
+  [550, -1056, -13, 137, 46, 0.22, -0.04, -1.52],
+  [554, -1068, -42, 160, 46, 0.035, 0.07, -2.9],
+  [559, -1066, -8, 120, 47, 0.064, -0.04, -1.34],
+  [567, -1050, 26, 113, 44, 0.08, -0.157, -0.06],
   [579, -1046, 37, 99, 42, -0.077, -0.167, 2.3],
   [589, -1056, 29, 85, 42, -0.055, -0.132, 0.7],
   [600, -1061.2, 22.2, 83, 39.7, -0.022, -0.028, 0],
@@ -166,19 +170,21 @@ function interpolate(s, keys) {
   });
 }
 export const views = [
-  ['film', '一镜到底', '随飞行进度跟拍'],
-  ['orbit', '自由环绕', '拖动观察轿厢'],
-  ['window', '舷窗外', '沿舱壁看向地球'],
-  ['crew', '乘客舱', '座椅与约束架'],
-  ['roof', '对接平台', '顶盖和磁吸梁'],
-  ['pad', '始发站', '加蓬海上发射场'],
-  ['ark', '方舟全景', '空间站与建造船坞'],
-  ['berth', '02 号泊位', '地球侧接驳架'],
-  ['cw', '顶部配重', '距地表 90,000 km'],
-  ['line', '全线总览', '地球 · 方舟 · 配重'],
-  ['hoist', '顶部牵引机', '02 号泊位 · 对转轮组'],
-  ['engine', '动力舱', '涡轮、喷口与翻转轴'],
-  ['shield', '冰盾下方', '防护翼、冰层与烧蚀'],
+  ['film', '一镜到底', '随飞行进度跟拍', '1'],
+  ['orbit', '自由环绕', '拖动观察轿厢', '2'],
+  ['planet', '行星发动机', '加蓬沿岸 · PE–01', 'P'],
+  ['nozzle', '行星喷口', '磁约束喷流与卷云', 'N'],
+  ['window', '舷窗外', '沿舱壁看向地球', '3'],
+  ['crew', '乘客舱', '座椅与约束架', '4'],
+  ['roof', '对接平台', '顶盖和磁吸梁', '5'],
+  ['pad', '始发站', '加蓬海上发射场', '6'],
+  ['ark', '方舟全景', '空间站与建造船坞', '7'],
+  ['berth', '02 号泊位', '地球侧接驳架', '8'],
+  ['cw', '顶部配重', '距地表 90,000 km', '9'],
+  ['line', '全线总览', '地球 · 方舟 · 配重', '0'],
+  ['hoist', '顶部牵引机', '02 号泊位 · 对转轮组', 'W'],
+  ['engine', '动力舱', '涡轮、喷口与翻转轴', 'E'],
+  ['shield', '冰盾下方', '防护翼、冰层与烧蚀', 'I'],
 ];
 export const initialOrbit = () => ({ theta: 0, phi: 0, scale: 1, panX: 0, panY: 0 });
 export function viewPose(f, id, aspect, user = initialOrbit(), viewportHeight = 760) {
@@ -205,6 +211,18 @@ export function viewPose(f, id, aspect, user = initialOrbit(), viewportHeight = 
     case 'roof':
       tuple = [28, 22, 36, 37, 0, 0, 0];
       focusShift.y = 7.45;
+      break;
+    case 'planet':
+      anchor = 0;
+      origin = V(east, 3960, south + 4120);
+      tuple = [49, 13, 43000, 42, 0, -0.1, 0];
+      near = 2;
+      break;
+    case 'nozzle':
+      anchor = 0;
+      origin = V(east, 10520, south);
+      tuple = [-24, 33, 15100, 43, 0, -0.08, 0];
+      near = 1;
       break;
     case 'pad':
       anchor = 0;
@@ -256,6 +274,16 @@ export function viewPose(f, id, aspect, user = initialOrbit(), viewportHeight = 
   let [az, el, d, fov, x, y, bank] = tuple;
   const follow = id === 'film' || (id === 'orbit' && user.freeze);
   let adjust = id === 'line' ? 1 : follow ? clamp(1.61 / aspect, 1, 2.88) : clamp(1.36 / aspect, 1, 2.44);
+  if (id === 'planet' || id === 'nozzle') adjust = clamp((id === 'planet' ? 1.32 : 1.05) / aspect, 1, 2.85);
+  const narrow = 1 - smooth(0.67, 1.695, aspect);
+  const pass =
+    (f.down
+      ? smooth(532, 538, s) * (1 - smooth(550, 556, s))
+      : smooth(29, 32, s) * (1 - smooth(38.5, 44, s))) * narrow;
+  if (follow && pass > 0) {
+    az -= pass * (f.down ? 16 : 15.8);
+    x = mix(x, 0.51, pass);
+  }
   // Keep a complete exhaust train between the navigation and instrument
   // bands on portrait displays. Leave the wider cloud and station shots open.
   if (follow && aspect < 1.19) {
@@ -268,7 +296,7 @@ export function viewPose(f, id, aspect, user = initialOrbit(), viewportHeight = 
     const descent = f.down ? shot(449, 458, 546, 554) : 0;
     const portrait = (1 - smooth(0.71, 1.19, aspect)) * (boost + retro + descent);
     const span = 2 * d * Math.tan(0.5 * fov * DEG);
-    const width = mix(87, 80, descent);
+    const width = mix(mix(87, 80, descent), 118, pass);
     const rocketShot = f.down ? 0 : shot(34, 41, 105, 116);
     const height =
       mix(177 + 12 * rocketShot, 140, Math.max(retro, descent * (1 - smooth(474, 492, s)))) *
@@ -279,9 +307,12 @@ export function viewPose(f, id, aspect, user = initialOrbit(), viewportHeight = 
     if (f.down) y += short * (0.028 * shot(5, 6, 7, 9) - 0.072 * shot(577, 586, 599, 600));
     else y -= short * 0.065 * shot(436, 445, 456, 468);
   }
-  const tele = follow
-    ? 1 + (adjust - 1) * Math.max(1 - smooth(1950, 3400, f.h), smooth(1.15, 2.28, adjust))
-    : 1;
+  const tele =
+    id === 'planet' || id === 'nozzle'
+      ? Math.pow(adjust, 0.79)
+      : follow
+        ? 1 + (adjust - 1) * Math.max(1 - smooth(1950, 3400, f.h), smooth(1.15, 2.28, adjust))
+        : 1;
   if (tele > 1) fov = (2 * Math.atan(tele * Math.tan((fov * DEG) / 2))) / DEG;
   d *= user.scale * (fixed ? 1 : adjust / tele);
   az += user.theta;

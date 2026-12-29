@@ -390,3 +390,45 @@ test('Phone framing keeps the rocket, brake plumes and wetted shield above the l
     }
   }
 });
+
+test('PE–01 and its nozzle stay in frame across the coastal pass on either trip', async () => {
+  const { viewPose, applyPose, views } = await import('../projects/pond/space-elevator/camera.js');
+  const { east, south, front, power } = await import('../projects/pond/space-elevator/earth/origin.mjs');
+  const { GABON, SIZE, TYPES } = await import('../projects/toys/planetary-engine/scale.mjs');
+  const { PerspectiveCamera, Vector3 } = await import('../projects/pond/space-elevator/three.mjs');
+  const physical = new Vector3(GABON.east, 0, GABON.south).applyAxisAngle(new Vector3(0, 1, 0), -front);
+  close(physical.x, east);
+  close(physical.z, south);
+  assert.equal(power, 0.5);
+  assert.equal(new Set(views.map(([, , , key]) => key)).size, views.length);
+  for (const [width, height] of [
+    [320, 552],
+    [390, 757],
+    [820, 760],
+    [1060, 795],
+    [1360, 770],
+    [1900, 962],
+  ]) {
+    const camera = new PerspectiveCamera(40, width / height, 1, 240000);
+    for (const [s, down, id] of [
+      [34, false, 'film'],
+      [543, true, 'film'],
+      [120, false, 'planet'],
+      [245, true, 'nozzle'],
+    ]) {
+      const pose = viewPose(state(screen(s).t, down), id, width / height, undefined, height);
+      applyPose(camera, pose);
+      const world = (x, y, z) => new Vector3(x, y - pose.anchor, z).project(camera);
+      const tip = world(east, SIZE, south);
+      assert.ok(Math.abs(tip.x) < 0.72 && Math.abs(tip.y) < 0.72 && tip.z < 1 && tip.z > -1);
+      if (id === 'planet') assert.ok(Math.abs(world(0, 0, 0).x) < 0.9);
+      const foot = id === 'planet';
+      const r = foot ? TYPES.drive.diameter / 2 : 3400;
+      for (let j = 0; j < 64; j++) {
+        const a = (j * Math.PI) / 32;
+        const p = world(east + r * Math.sin(a), foot ? 0 : SIZE, south + r * Math.cos(a));
+        assert.ok(Math.abs(p.x) < 0.995 && Math.abs(p.y) < 0.8, [id, width, s, p.x, p.y].join(' '));
+      }
+    }
+  }
+});

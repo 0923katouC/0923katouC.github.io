@@ -128,7 +128,7 @@ export function start(api) {
     const next = {};
     pending = next;
     try {
-      const module = await import('./propulsion.js');
+      const module = await import('./propulsion.js?v=20261230pe1');
       if (pending !== next) return;
       comparison = module.install(scene);
       comparison.visible = false;

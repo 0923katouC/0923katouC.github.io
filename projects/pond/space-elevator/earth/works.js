@@ -1,5 +1,6 @@
 import * as T from '../three.mjs';
-export { T };
+import { front } from './origin.mjs?v=20261230pe1';
+export { T, front };
 export const PI = Math.PI,
   D = PI / 180,
   TAU = PI * 2,
@@ -416,7 +417,6 @@ export class Forge {
 export const datum = 151,
   mainR = 622,
   bayR = 488,
-  front = -61 * D,
   sector = (s) => front + (s * 2 * PI) / 3;
 export const assets = group(null, 'GABON_SELC');
 export const pier = group(assets, '01 Platform'),
@@ -428,7 +428,7 @@ export const pier = group(assets, '01 Platform'),
   operations = group(assets, '07 Logistics'),
   waterfront = group(assets, '08 Marine Works'),
   coast = group(assets, '09 Coastal City'),
-  engine = group(assets, '10 Engine Landmark'),
+  engine = group(assets, '10 PE–01'),
   geo = group(assets, '11 Terrain');
 export function truss(b, A, B, w, depth, steps, k = 'steel') {
   let P = v(...A),

@@ -7,7 +7,7 @@ import { atmosphere } from './air.js';
 import { grade } from './grading.js';
 import { ground, world, sun } from './environment.js';
 import { logistics, landscape } from './civil.js';
-import { start } from './controls.js';
+import { start } from './controls.js?v=20261230pe1';
 
 const stage = document.querySelector('.model-stage');
 async function boot() {

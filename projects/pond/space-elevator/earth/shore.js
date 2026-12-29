@@ -14,10 +14,10 @@ import {
   towers,
   waterfront,
   coast,
-  engine,
 } from './works.js';
-import { crane, stack } from './civil.js?v=20261229d';
-import { urban } from './environment.js?v=20261229d';
+import { crane, stack } from './civil.js?v=20261230pe1';
+import { urban } from './environment.js?v=20261230pe1';
+import { GABON, TYPES } from '../../../toys/planetary-engine/scale.mjs?v=20261230pe1';
 const inland = 119 * D;
 function city() {
   const b = new Forge('Libreville');
@@ -33,6 +33,7 @@ function city() {
       (dz < 3650 && Math.abs(dx) < 5100) ||
       (Math.abs(dx) < 100 && dz < 8640) ||
       (dx > 1720 && dx < 2630 && dz < 5050) ||
+      Math.hypot(x - GABON.east, z - GABON.south) < TYPES.drive.diameter * 0.5 + 65 ||
       r < 3710
     )
       continue;
@@ -212,62 +213,8 @@ function shipping() {
     orbit(waterfront, ship, 'Carrier', a * D, r, 0, h * D);
   }
 }
-function landmark() {
-  // Background-only seven-spoke engine landmark, proportioned from the regional concept map.
-  const b = new Forge('Engine site');
-  b.cylinder('steel', 0, 81, 0, 10690, 370, 96, 10319);
-  b.ring('iron', 0, 314, 0, 9900, 10310, 518, 112);
-  b.ring('slate', 0, 584, 0, 10122, 10311, 63, 112);
-  b.cylinder('iron', 0, 1426, 0, 5436, 3242, 56, 4346);
-  b.cylinder('steel', 0, 2943, 0, 4732, 1654, 49, 3832);
-  b.cylinder('carbon', 0, 3897, 0, 3661, 1464, 49, 4261);
-  b.cylinder('iron', 0, 5038, 0, 4287, 1532, 49, 3524);
-  b.cylinder('steel', 0, 5748, 0, 3542, 834, 49, 3319);
-  for (let i = 0; i < 7; i++) {
-    let a = (i * TAU) / 7 + 0.044;
-    b.local(0, 0, 0, a, (q) => {
-      q.panel('mid', 0, 1636, 6926, 2441, 1252, 7120, 0, 0.328);
-      q.panel('steel', 0, 2193, 6901, 2678, 337, 7184, 0, 0.328);
-      q.panel('iron', 0, 2530, 6902, 1189, 255, 7009, 0, 0.329);
-      for (let s of S) {
-        q.box('carbon', s * 1113, 2330, 6698, 293, 424, 7077, 0, 0.334);
-        q.box('mid', s * 797, 2416, 6822, 296, 293, 6777, 0, 0.323);
-        for (let j = 0; j < 8; j++)
-          q.box('slate', s * 721, 3279 - j * 238, 4890 + j * 706, 262, 55, 305, 0, 0.324);
-      }
-      q.block('steel', 0, 3672, 4182, 1722, 922, 1908, 307);
-      q.block('iron', 0, 4402, 4188, 1489, 593, 1587, 264);
-      q.box('carbon', 0, 4103, 5052, 1154, 486, 330);
-      q.box('iron', 0, 4909, 4726, 1472, 572, 1132, 0, -0.272);
-      for (let i of [-1, 0, 1]) q.box('mid', i * 387, 5255, 4764, 317, 212, 1094, 0, -0.31);
-    });
-  }
-  for (let j = 0; j < 42; j++) {
-    const a = (j * TAU) / 42;
-    b.local(0, 0, 0, a, (g) => {
-      g.box('carbon', 0, 5983, 3264, 336, 927, 381, 0, -0.179);
-      g.box('mid', 0, 6453, 3160, 309, 117, 362);
-      g.box('iron', 0, 4265, 4217, 321, 1542, 661, 0, 0.22);
-      g.box('slate', 0, 3719, 4420, 28, 1273, 104);
-      g.box('steel', 0, 2167, 4906, 112, 1114, 308, 0, -0.22);
-    });
-  }
-  for (let [Y, R] of [
-    [3570, 4433],
-    [4436, 4388],
-    [4900, 4232],
-    [5399, 3749],
-    [5701, 3621],
-    [6193, 3392],
-  ])
-    b.ring('mid', 0, Y, 0, R - 270, R, 174, 56);
-  let g = b.finish(false);
-  g.position.set(17650, 0, -8960);
-  engine.add(g);
-}
 export function landscape() {
   city();
   harbour();
   shipping();
-  landmark();
 }

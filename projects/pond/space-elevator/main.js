@@ -1,6 +1,6 @@
-import { compact } from './resources.js?v=20261229d';
+import { compact } from './resources.js?v=20261230pe1';
 import * as THREE from './three.mjs';
-import { assembly } from './stage.js?v=20261229e';
+import { assembly } from './stage.js?v=20261230pe1';
 import {
   state,
   drives,
@@ -24,7 +24,8 @@ import {
   T,
   SHOW,
 } from './flight.mjs?v=20261229d';
-import { initialOrbit, track, views } from './camera.js?v=20261229d';
+import { initialOrbit, track, views } from './camera.js?v=20261230pe1';
+import { power as planetPower } from './earth/origin.mjs?v=20261230pe1';
 import { engineSound } from './audio.mjs?v=20261229d';
 const $ = (s) => document.getElementById(s),
   all = (s) => Array.from(document.querySelectorAll(s));
@@ -178,7 +179,7 @@ export async function boot(loading, onFailure) {
     else $('notice').hidden = true;
   }
   function highlights() {
-    for (let [i, n] of all('#views button').entries()) n.classList.toggle('active', views[i][0] === view);
+    for (const n of all('#views button')) n.classList.toggle('active', n.dataset.id === view);
     for (let [i, n] of all('#rates button').entries())
       n.classList.toggle('active', film ? i === 0 : speeds[i] === rate);
     for (let [i, n] of all('#steps button').entries())
@@ -188,20 +189,21 @@ export async function boot(loading, onFailure) {
     $('views').innerHTML =
       '<div class="legend">观察机位</div>' +
       views
-        .map(
-          ([id, name, desc], i) =>
+        .map(([id, name, desc, shortcut]) => {
+          return (
             '<button data-id="' +
             id +
             '" class="' +
-            (i === 5 ? 'split' : '') +
+            (id === 'pad' ? 'split' : '') +
             '"><b>' +
-            (i >= 10 ? 'WEI'[i - 10] : (i + 1) % 10) +
+            shortcut +
             '</b>' +
             name +
             '<small>' +
             desc +
             '</small></button>'
-        )
+          );
+        })
         .join('');
     $('rates').innerHTML =
       '<div class="legend">播放倍速</div>' +
@@ -389,6 +391,7 @@ export async function boot(loading, onFailure) {
     } else if (f.down && z.spray > 0.001) {
       cue += (cue ? ' · ' : '') + pressureText(z.pressure);
     }
+    if (view === 'planet' || view === 'nozzle') cue = 'PE–01 · 功率 ' + Math.round(100 * planetPower) + '%';
     el('liveCue', cue);
     const speed = rateText(getRate());
     el('rateLabel', (film ? '自动 ' : '') + speed);
@@ -530,6 +533,10 @@ export async function boot(loading, onFailure) {
     if (view === 'orbit') mn = 28 / (user.freeze?.[2] || 88);
     if (view === 'roof') mn = 0.33;
     if (view === 'pad') mx = 5.7;
+    if (view === 'planet' || view === 'nozzle') {
+      mn = view === 'planet' ? 0.3 : 0.38;
+      mx = view === 'planet' ? 2 : 3;
+    }
     user.scale = clamp(f, mn, mx);
     dirty();
   }
@@ -692,6 +699,7 @@ export async function boot(loading, onFailure) {
     activity();
     if (e.repeat && e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
     let key = e.key.toLowerCase();
+    const hotkey = views.find((v) => v[3].toLowerCase() === key);
     if (key === ' ') {
       toggle();
     } else if (key === 'arrowleft' || key === 'arrowright')
@@ -699,12 +707,9 @@ export async function boot(loading, onFailure) {
     else if (key === 'r') reset();
     else if (key === 'h') showHide();
     else if (key === 'm') toggleSound();
-    else if (key === 'w') selectView('hoist');
-    else if (key === 'e') selectView('engine');
-    else if (key === 'i') selectView('shield');
+    else if (hotkey) selectView(hotkey[0]);
     else if (key === 'f') full();
     else if (key === '?') helpOpen();
-    else if (/^\d$/.test(key)) selectView(views[(+key + 9) % 10][0]);
     else if (key === 'escape') {
       if (menu) closeMenu();
       else if (hidden) showHide(false);

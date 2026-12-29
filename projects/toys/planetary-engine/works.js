@@ -132,10 +132,10 @@ export function decal(id, lines, w = 1024, h = 256, back = null) {
   newMat(id, { map: tex, alphaTest: back ? 0 : 0.39, metalness: 0.06, roughness: 0.71, side: T.DoubleSide });
   return id;
 }
-decal('danger', [['KEEP    CLEAR', 0.52, 0.714, 0.89, '#31302b']], 512, 94, '#f6b552');
+decal('danger', [['KEEP    CLEAR', 0.52, 0.714, 0.89, '#31302b']], 512, 94, '#a48f67');
 newMat('stripes', {
   map: map(512, 128, (c, w, h) => {
-    c.fillStyle = '#faba53';
+    c.fillStyle = '#a48f67';
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#262e33';
     for (let i = -1; i < 9; i++) {
@@ -244,7 +244,7 @@ export class Forge {
       if (!Number.isFinite(pt.x + pt.y + pt.z)) throw Error(this.g.name + ' invalid ' + k + ' ' + finish);
       a.p.push(pt.x, pt.y, pt.z);
       a.n.push(norm.x, norm.y, norm.z);
-      const b = 0.89 + norm.y * 0.076 + Math.abs(norm.x) * 0.06;
+      const b = 0.835 + norm.y * 0.15 + Math.abs(norm.x) * 0.04;
       a.c.push(c.r * b, c.g * b, c.b * b);
       if (m.map) {
         if (m.tile) {
@@ -308,7 +308,7 @@ export class Forge {
     const tri = (a1, b1, c1, d1) => {
       let index = a.p.length / 3;
       const na = tmp.subVectors(b1, a1).cross(nt.subVectors(c1, a1)).normalize();
-      let s = 0.86 + 0.095 * na.y + 0.035 * na.x;
+      let s = 0.82 + 0.16 * na.y + 0.035 * na.x;
       for (let p of d1 ? [a1, b1, c1, d1] : [a1, b1, c1]) {
         if (!Number.isFinite(p.x + p.y + p.z)) throw Error(this.g.name + ' invalid loft ' + k + ' ' + finish);
         a.p.push(p.x, p.y, p.z);

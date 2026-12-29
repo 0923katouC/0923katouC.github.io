@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#07111c">
-  <meta name="description" content="乘坐 02 号轿厢往返加蓬与方舟。体验千米弹射、突破音障、引擎翻转和冰盾再入，切换 13 个机位或查看双程飞行曲线。">
+  <meta name="description" content="乘坐 02 号轿厢往返加蓬与方舟。体验千米弹射、突破音障、引擎翻转和冰盾再入，切换 15 个机位或查看双程飞行曲线。">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <link rel="canonical" href="https://0923katouC.github.io/projects/pond/space-elevator/">
   <meta property="og:title" content="太空电梯 · 加蓬与方舟往返">
-  <meta property="og:description" content="乘坐 02 号轿厢往返加蓬与方舟。体验千米弹射、突破音障、引擎翻转和冰盾再入，切换 13 个机位或查看双程飞行曲线。">
+  <meta property="og:description" content="乘坐 02 号轿厢往返加蓬与方舟。体验千米弹射、突破音障、引擎翻转和冰盾再入，切换 15 个机位或查看双程飞行曲线。">
   <meta property="og:image" content="https://0923katouC.github.io/projects/pond/space-elevator/cover.webp">
   <meta property="og:url" content="https://0923katouC.github.io/projects/pond/space-elevator/">
   <title>太空电梯 · 加蓬与方舟往返 | CMC 池沼仿真</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/favicon.ico">
-  <link rel="preload" as="image" href="./cover.webp?v=20261229d">
+  <link rel="preload" as="image" href="./cover.webp?v=20261230pe1">
   <script src="/assets/js/lang-preload.js?v=20261213-ui1" async blocking="render" fetchpriority="high"></script>
   <script src="/assets/js/main.js?v=20261213-ui1" defer></script>
   <link rel="stylesheet" href="/assets/css/site-navigation.css?v=20261213-ui1">
@@ -27,7 +27,7 @@
   <script src="/assets/js/site-ui.js?v=20261213-ui1" defer></script>
   <script src="/assets/js/liquid-glass.js?v=20261213-ui1" defer></script>
   <link rel="stylesheet" href="./style.css?v=20261229d">
-  <script type="module" src="./start.js?v=20261229e"></script>
+  <script type="module" src="./start.js?v=20261230pe1"></script>
 </head>
 <body class="ui-page glass-ui project-app project-dark project-shell">
   <a class="skip-link" href="#viewport"><span data-zh="跳到模拟" data-en="Skip to simulation">跳到模拟</span></a>
@@ -131,10 +131,10 @@
  <div id="notice" role="status" hidden></div>
  <button id="show" title="显示界面 H" aria-label="显示界面" class="round" hidden><svg class="i"><use href="#i-hide"/></svg></button>
  <div id="loading" aria-live="polite">
-   <img class="loading-art" alt="" src="./cover.webp?v=20261229d" width="1440" height="810" fetchpriority="high">
+   <img class="loading-art" alt="" src="./cover.webp?v=20261230pe1" width="1440" height="810" fetchpriority="high">
    <div class="splash"><svg class="logo"><use href="#i-logo"/></svg><h2>加蓬 ↔ 方舟</h2><div class="meter"><i></i></div><div id="loadingStatus">正在启动三维引擎</div>
     <noscript>打开 JavaScript 即可飞行。</noscript>
-    <div class="splash-links"><a href="./media/preview.mp4?v=20261229e">60 秒速览</a><a href="./curves/">飞行曲线</a><a hidden id="retry" href="./">重新加载</a></div>
+    <div class="splash-links"><a href="./media/preview.mp4?v=20261230pe1">60 秒速览</a><a href="./curves/">飞行曲线</a><a hidden id="retry" href="./">重新加载</a></div>
    </div>
  </div>
 </main>
@@ -142,12 +142,13 @@
  <div class="dialog-head"><h2>飞行手册</h2><button class="round" id="close" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="sections">
   <p>在左上角选择「上行」或「返航」，再按播放。02 号轿厢沿导缆往返于加蓬海上始发站和方舟国际空间站，单程 35,786 公里。打开「飞行阶段」可直接跳到音爆、引擎翻转、冰盾展开或再入。</p>
-  <p class="guide-links"><a id="quickWatch" href="./media/preview.mp4?v=20261229e">观看 60 秒速览</a><a id="openCurvesHelp" href="./curves/">飞行曲线</a><a id="flightData" href="./curves/flight.csv" download="太空电梯上行记录.csv">下载上行记录</a></p>
+  <p class="guide-links"><a id="quickWatch" href="./media/preview.mp4?v=20261230pe1">观看 60 秒速览</a><a id="openCurvesHelp" href="./curves/">飞行曲线</a><a id="flightData" href="./curves/flight.csv" download="太空电梯上行记录.csv">下载上行记录</a></p>
   <h3>播放方式</h3>
   <p>十分钟放映保留前 3 分钟及最后 2 分钟的原速，中途平滑加快至 16 倍。实飞按物理时钟走完 70 分钟。手动选择固定倍速会切到实飞时间轴并保留当前位置。</p>
   <h3>观察与操作</h3>
   <p>拖动旋转，滚轮或双指捏合缩放。右键拖动平移。点击机位菜单可看舱内、接驳平台和各站。选择「返回跟拍」恢复连续镜头。全线总览的定位点仅作导航，位置按实际距离绘制。</p>
-  <div class="keys"><span><kbd>空格</kbd> 播放与暂停</span><span><kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒</span><span><kbd>H</kbd> 隐藏界面</span><span><kbd>F</kbd> 全屏</span><span><kbd>M</kbd> 环境声</span><span><kbd>R</kbd> 回到起点</span><span><kbd>1</kbd> 至 <kbd>0</kbd> 切换机位</span><span><kbd>W</kbd> 方舟牵引机</span><span><kbd>E</kbd> 动力舱</span><span><kbd>I</kbd> 冰盾下方</span></div>
+  <div class="keys"><span><kbd>空格</kbd> 播放与暂停</span><span><kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒</span><span><kbd>H</kbd> 隐藏界面</span><span><kbd>F</kbd> 全屏</span><span><kbd>M</kbd> 环境声</span><span><kbd>R</kbd> 回到起点</span><span><kbd>1</kbd> 至 <kbd>0</kbd> 切换机位</span><span><kbd>W</kbd> 方舟牵引机</span><span><kbd>E</kbd> 动力舱</span><span><kbd>I</kbd> 冰盾下方</span><span><kbd>P</kbd> 行星发动机</span><span><kbd>N</kbd> 行星喷口</span></div>
+  <p>沿岸的 PE–01 行星发动机高 11 公里，底座直径 30 公里，持续以额定功率的 50% 运转。按 P 看整机，按 N 俯瞰喷口周围的卷云。两处机位下方的速度与加速度仍为轿厢读数。</p>
   <p>上行第 14.35 秒，轿厢离开发射位上方 1 公里的电磁弹射段。涡轮接力后，轿厢于第 18.08 秒在 2 公里处突破音障，第 26.27 秒冲出云层。火箭在 15 公里处接力。打开环境声可听见音爆和点火声。</p>
   <p>返航时，廊桥收回，四组锁靴松开，喷口转向方舟。第 2.8 秒起连续三次点推，第 6.2 秒达到全功率，第 10 秒已离站约 1 公里。制动前，四组动力舱伸出并翻转 180°。</p>
   <h3>仪表读数</h3>

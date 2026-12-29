@@ -1,27 +1,30 @@
-import { compact } from './resources.js?v=20261229d';
+import { compact } from './resources.js?v=20261230pe1';
 import * as T from './three.mjs';
 import { CW, state, smooth, mix } from './flight.mjs?v=20261229d';
 import { assets, ropes, front, geo, v, engine, coast } from './earth/works.js';
 import { foundation, mainTowers } from './earth/foundation.js';
 import { bays, manifest, details, updateShips } from './earth/bays.js?v=20261229d';
-import { finer } from './earth/refine.js';
-import { logistics, landscape } from './earth/civil.js?v=20261229d';
-import { atmosphere } from './earth/air.js';
-import { ground, sky } from './earth/environment.js?v=20261229d';
+import { finer } from './earth/refine.js?v=20261230pe1';
+import { logistics, landscape } from './earth/civil.js?v=20261230pe1';
+import { atmosphere } from './earth/air.js?v=20261230pe1';
+import { ground, sky } from './earth/environment.js?v=20261230pe1';
 import { root } from './car/kit.js';
 import { asset as ark } from './ark/core.js';
 import { build as makeArk } from './ark/ark.js';
 import { asset as counter } from './cw/core.js';
 import { build as makeCounter } from './cw/counterweight.js';
-import { backdrop } from './sky.js?v=20261229d';
+import { backdrop } from './sky.js?v=20261230pe1';
 import { airEffects } from './air-effects.js?v=20261229d';
 import { plumeFlow } from './plume-flow.mjs';
 import { thermalShield } from './thermal-shield.js?v=20261229e';
-import { cinema } from './finish.js?v=20261229d';
+import { cinema } from './finish.js?v=20261230pe1';
 import { release } from './release.js?v=20261229d';
 import { mechanisms } from './mechanics.js?v=20261229e';
 import { buildGuides, anchorBlocks, rise } from './cables.js?v=20261229d';
-import { viewPose, applyPose, initialOrbit } from './camera.js?v=20261229d';
+import { viewPose, applyPose, initialOrbit } from './camera.js?v=20261230pe1';
+
+import { install } from '../../toys/planetary-engine/site.js?v=20261230pe1';
+import { east, south } from './earth/origin.mjs?v=20261230pe1';
 
 function lights(scene) {
   const fill = new T.HemisphereLight(0xbcdcff, 0x9eabbd, 0.44);
@@ -48,6 +51,11 @@ function lights(scene) {
       scale = pose.d;
     let radius = Math.min(2490, Math.max(51, scale * 0.59));
     if (pose.id === 'pad' || pose.id === 'ark' || pose.id === 'cw') radius = Math.max(140, radius);
+    if (pose.id === 'planet' || pose.id === 'nozzle') {
+      radius = pose.id === 'planet' ? 18300 : 9250;
+      scene.environmentIntensity = 0.43;
+      fill.intensity = 0.68;
+    }
     if (pose.id === 'crew') radius = 26;
     if (pose.id === 'hoist') {
       radius = 24;
@@ -115,6 +123,17 @@ export async function assembly(host, report = () => {}) {
   logistics();
   landscape();
   finer();
+  report('装配沿岸行星发动机', 0.73);
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const plant = install(engine);
+  const shadowParts = [];
+  plant.drive.traverse((obj) => {
+    if (obj.castShadow) shadowParts.push(obj);
+  });
+  const clip = new T.Frustum(),
+    vp = new T.Matrix4(),
+    extent = new T.Box3(),
+    centre = v(east, 0, south);
   const coastRoot = new T.Group();
   coastRoot.name = 'Gabon • 9.405E';
   coastRoot.rotation.y = -front;
@@ -138,10 +157,11 @@ export async function assembly(host, report = () => {}) {
   const line = overview();
   scene.add(line.g);
   const light = lights(scene);
-  const skyLayer = await backdrop(renderer, scene),
-    fx = cinema(renderer, scene, camera);
+  const skyLayer = await backdrop(renderer, scene);
   const flow = airEffects(root, skyLayer.volume),
     thermal = thermalShield(root, skyLayer.volume);
+  const fx = cinema(renderer, scene, camera, root, links.group);
+  skyLayer.fog(engine, true);
   skyLayer.fog(assets);
   skyLayer.fog(root);
   skyLayer.fog(ark);
@@ -191,12 +211,23 @@ export async function assembly(host, report = () => {}) {
       eye.applyAxisAngle(v(0, 1, 0), front);
       updateShips(eye);
       geo.visible = ht < 54000;
-      air.mist.visible = ht < 24600;
       air.plumes.visible = ht < 11000;
       for (const g of assets.children) {
         if (g === geo || g === ropes) continue;
         g.visible = g === engine || g === coast || ht < 69000;
       }
+    }
+    // Cull the off-screen coastal plant before updating its moving sectors.
+    centre.y = -anchor;
+    extent.min.copy(centre).add(v(-15000, 0, -15000));
+    extent.max.copy(centre).add(v(15000, 35000, 15000));
+    clip.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const opacity = 1 - smooth(76000, 140000, e.distanceTo(centre));
+    engine.visible = coastRoot.visible && opacity > 0 && clip.intersectsBox(extent);
+    if (engine.visible) {
+      const close = id === 'planet' || id === 'nozzle';
+      for (const obj of shadowParts) obj.castShadow = obj.receiveShadow = close;
+      plant.tick(f.flow.seconds, opacity);
     }
     root.visible = !lineView && Math.abs(ht - f.alt) < 120000;
     ark.visible = !lineView && Math.abs(ht - rise) < 235000;
@@ -205,7 +236,7 @@ export async function assembly(host, report = () => {}) {
     if (!lineView)
       links.update(f, anchor, e, camera, sun, z, dim.y * 0.5 * camera.projectionMatrix.elements[5]);
     light.update(q, sun, ht, camera, f);
-    const metrics = fx.draw(q, ht, f);
+    const metrics = fx.draw(q, ht, f, sun, engine.visible);
     current = { f, z, q, sun: sun.toArray(), ht, ...metrics };
     return current;
   }
