@@ -1,8 +1,8 @@
 import * as T from './three.mjs';
-import { H0, D, CW, clamp, smooth, mix } from './flight.mjs?v=20261229c';
+import { H0, D, CW, clamp, smooth, mix } from './flight.mjs?v=20261229d';
 import { Forge, group, place } from './ark/works.js';
-import { rise, portal, mainPoint, mainStart, mainEnd, balancePoint, terminal } from './datum.js?v=20261229c';
-export * from './datum.js?v=20261229c';
+import { rise, portal, mainPoint, mainStart, mainEnd, balancePoint, terminal } from './datum.js?v=20261229d';
+export * from './datum.js?v=20261229d';
 const S = [-1, 1];
 export function anchorBlocks(ark, cw) {
   // Both the traction and locking assemblies sit above the maximum open SEV envelope.

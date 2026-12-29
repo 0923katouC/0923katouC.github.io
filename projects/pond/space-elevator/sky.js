@@ -1,8 +1,8 @@
 import * as T from './three.mjs';
-import * as land from './earth/environment.js?v=20261229c';
+import * as land from './earth/environment.js?v=20261229d';
 import { front } from './earth/works.js';
-import { R, OMEGA, clamp, smooth } from './flight.mjs?v=20261229c';
-import { loadTexture, skyFX } from './resources.js?v=20261229c';
+import { R, OMEGA, clamp, smooth } from './flight.mjs?v=20261229d';
+import { loadTexture, skyFX } from './resources.js?v=20261229d';
 const V = (...v) => new T.Vector3(...v),
   Y = V(0, 1, 0);
 const vs = 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,1.,1.);}';

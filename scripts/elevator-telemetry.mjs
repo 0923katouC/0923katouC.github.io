@@ -27,14 +27,22 @@ for (const down of [false, true]) {
     for (let i = 800; i <= 3000; i += 5) times.add(i / 100);
   }
   const lines = [
-    '\ufeff飞行时间 [s],放映时间 [s],当前倍速,距地面站 [m],距海平面 [m],距方舟泊位 [m],沿缆速度 [m/s],沿缆加速度 [m/s²],支承加速度径向分量 [m/s²],支承加速度向东分量 [m/s²],乘员过载 [g],飞行阶段,喷流功率 [%],标称焰长 [m],冰水供给 [%],汽化份额 [%]',
+    '\ufeff飞行时间 [s],放映时间 [s],当前倍速,距地面站 [m],距海平面 [m],距方舟泊位 [m],沿缆速度 [m/s],沿缆加速度 [m/s²],支承加速度径向分量 [m/s²],支承加速度向东分量 [m/s²],乘员过载 [g],飞行阶段,喷流功率 [%],标称焰长 [m],供水比例 [%],损失中汽化占比 [%],迎风动压 [Pa],平均水膜存量 [相对量],平均冰层存量 [相对量]',
   ];
   for (const t of [...times].sort((a, b) => a - b)) {
     const q = state(t, down),
       s = display(t);
     const values = [q.h, q.alt, q.rem, q.v, q.a, q.radial, q.east, q.n].map((v) => v.toFixed(7));
     const z = drives(t, down, q);
-    const extra = [100 * q.power, q.jetLength, 100 * z.spray, 100 * z.evaporated].map((x) => x.toFixed(6));
+    const extra = [
+      100 * q.power,
+      q.jetLength,
+      100 * z.spray,
+      100 * z.evaporated,
+      z.pressure,
+      z.stock.liquid,
+      z.stock.ice,
+    ].map((x) => x.toFixed(6));
     lines.push([t, s.toFixed(7), screen(s).rate.toFixed(7), ...values, q.phase[1], ...extra].join(','));
   }
   const name = down ? 'return' : 'flight';

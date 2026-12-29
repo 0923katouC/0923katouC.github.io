@@ -1,5 +1,5 @@
 import * as T from './three.mjs';
-import { SONIC, SUBSONIC, smooth } from './flight.mjs?v=20261229c';
+import { SONIC, SUBSONIC, smooth } from './flight.mjs?v=20261229d';
 
 // Particle seeds are immutable. Position comes from distance and physical time,
 // so a paused frame, a direct chapter jump and normal playback agree.

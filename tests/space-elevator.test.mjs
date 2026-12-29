@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   D,
   EJECT,
+  coatingAt,
   MAX_THRUST,
   BOOST_END,
   HANDOFF,
@@ -37,6 +38,15 @@ import {
 } from '../projects/pond/space-elevator/flight.mjs';
 
 import { mixLevels } from '../projects/pond/space-elevator/audio.mjs';
+import {
+  buildCoating,
+  coolant,
+  penetration,
+  W,
+  H,
+  FIRST,
+  LAST,
+} from '../projects/pond/space-elevator/coolant.mjs';
 const close = (a, b, error = 1e-6) => assert.ok(Math.abs(a - b) < error, `${a} vs ${b}`);
 
 test('The two playback clocks agree on every frame and time ramp', () => {
@@ -223,34 +233,83 @@ for (const down of [false, true]) {
       close(+fields[13], q.jetLength);
       close(+fields[14], 100 * z.spray);
       close(+fields[15], 100 * z.evaporated);
+      close(+fields[16], z.pressure);
+      close(+fields[17], z.stock.liquid);
+      close(+fields[18], z.stock.ice);
       for (const [key, value] of Object.entries({ h, alt, rem, v, a, radial, east, n })) close(value, q[key]);
     }
     assert.equal(last, T);
   });
 }
 
-test('Only the Earthbound car experiences the re-entry heat pulse and deploys its ice layer', () => {
-  const heat = (t) => state(t, true).heat;
-  assert.equal(state(4106).heat, 0);
-  assert.ok(heat(4106) > 0.95 && heat(4106) > heat(4095) && heat(4106) > heat(4120));
-  assert.equal(heat(4143), 0);
-  assert.equal(drives(4058, true).ice, 1);
-  assert.equal(drives(4080, true).frost, 1);
-  assert.equal(drives(T, true).ice, 0);
-  for (let t = 4057; t < 4129; t += 0.125) {
-    const z = drives(t, true);
-    assert.ok(z.spray > 0.3);
-    close(z.spray * z.evaporated, z.vapor);
-    if (heat(t) > 0.26) close(z.vapor, z.spray);
+test('The shield is supplied material, with no ice or vapour when the supply is disabled', () => {
+  const sample = (t) => state(t, true);
+  const empty = buildCoating(sample, 0);
+  const live = buildCoating(sample);
+  for (const row of empty.stats) assert.equal(row.liquid + row.ice + row.vapor + row.shed, 0);
+  const pixels = new Uint8Array(4 * W * H);
+  empty.at(4106, pixels);
+  assert.ok(pixels.every((v) => v === 0));
+  assert.equal(coatingAt(FIRST).ice, 0);
+  assert.ok(coatingAt(4059).liquid > 0 && coatingAt(4059).ice > 0);
+  assert.ok(coatingAt(4079).ice > coatingAt(4060).ice);
+  assert.ok(coatingAt(4106).ice < coatingAt(4080).ice);
+  assert.equal(coatingAt(LAST).ice, 0);
+  for (const row of live.stats) {
+    assert.ok(row.balance < 1e-6);
+    assert.ok(row.ice >= 0 && row.liquid >= 0 && row.vapor >= 0 && row.shed >= 0);
   }
-  assert.ok(drives(4106, true).vapor > 0.98);
-  assert.ok(drives(4106, true).spray > drives(4074, true).spray);
-  assert.equal(drives(4106, false).spray, 0);
-  assert.equal(drives(4134, true).vapor, 0);
-  assert.equal(drives(4134, true).spray, 0);
+  // Seek backwards and forwards and compare the full spatially resolved state.
+  const peak = new Uint8Array(pixels.length);
+  live.at(4106.34, peak);
+  coatingAt(4060, pixels);
+  coatingAt(4128, pixels);
+  coatingAt(4106.34, pixels);
+  assert.deepEqual(peak, pixels);
+  for (const channel of [0, 1, 2, 3]) assert.ok(pixels.some((v, i) => i % 4 === channel && v > 0));
 });
 
-test('Phone framing keeps the rocket, brake plumes and ablative cap above the lower controls', async () => {
+test('Higher speed and denser counterflow compress the layer and turn spray back toward the cabin', () => {
+  const f = state(4106, true),
+    z = coolant(f);
+  const fast = coolant({ ...f, v: f.v * 2 });
+  close(fast.pressure, 4 * z.pressure);
+  assert.ok(fast.reach < z.reach && fast.stress > z.stress);
+  const thin = coolant({ ...f, alt: f.alt + 30000 });
+  assert.ok(thin.pressure < z.pressure && thin.reach > z.reach);
+  assert.ok(penetration(0.002, 1400, 0.001) < penetration(0.002, 1400, 0.003));
+  for (const rho of [0, Number.MIN_VALUE, 1e-317, 1e-115]) close(penetration(rho, 9000), 2.35);
+  for (const down of [false, true])
+    for (let t = 0; t <= T; t++) {
+      const { reach, pressure, stress } = coolant(state(t, down));
+      assert.ok(Number.isFinite(reach + pressure + stress) && reach >= 0 && reach <= 2.35 + 1e-10);
+    }
+  const before = drives(4080, true),
+    during = drives(4106, true),
+    after = drives(4120, true);
+  assert.ok(before.reach > 2 && during.reach < 0.25 && after.reach < 0.05);
+  assert.ok(during.pressure > before.pressure && after.pressure > during.pressure);
+  assert.ok(during.stock.vapor > before.stock.vapor && during.stock.vapor > after.stock.vapor);
+});
+
+test('The deployed grids keep supplying the shield through peak heating', () => {
+  assert.equal(state(4106).heat, 0);
+  assert.ok(state(4106, true).heat > 0.95);
+  assert.equal(drives(4058, true).ice, 1);
+  for (let t = 4057; t < 4127; t += 0.125) {
+    const z = drives(t, true);
+    assert.ok(z.spray > 0.3 && z.stock.ice > 0 && z.stock.liquid > 0);
+    assert.ok(z.evaporated >= 0 && z.evaporated <= 1);
+    close(z.stock.vapor, (z.stock.vapor + z.stock.shed) * z.evaporated);
+  }
+  assert.ok(drives(4106, true).vapor > 0.88);
+  assert.ok(drives(4106, true).spray > drives(4074, true).spray);
+  assert.equal(drives(4106, false).spray, 0);
+  assert.equal(drives(4134, true).spray, 0);
+  assert.equal(drives(T, true).ice, 0);
+});
+
+test('Phone framing keeps the rocket, brake plumes and wetted shield above the lower controls', async () => {
   const { viewPose, applyPose } = await import('../projects/pond/space-elevator/camera.js');
   const { PerspectiveCamera, Vector3 } = await import('../projects/pond/space-elevator/three.mjs');
   // CSS viewport inside the site navigation. Cover every corner, including

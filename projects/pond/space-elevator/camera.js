@@ -1,6 +1,6 @@
 import * as T from './three.mjs';
-import { CW, clamp, smooth, mix, display } from './flight.mjs?v=20261229c';
-import { rise, rackRadius } from './datum.js?v=20261229c';
+import { CW, clamp, smooth, mix, display } from './flight.mjs?v=20261229d';
+import { rise, rackRadius } from './datum.js?v=20261229d';
 export const DEG = Math.PI / 180;
 const V = (...q) => new T.Vector3(...q);
 // [screen second, azimuth, elevation, range (m), vertical field (deg),

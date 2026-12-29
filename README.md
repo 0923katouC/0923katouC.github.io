@@ -326,12 +326,20 @@ magnitude of the engine's share of acceleration divided by 10 g. The
 nominal jet length scales with the square root of relative power. The
 curves and both CSV files expose power and nominal plume length.
 
-During re-entry, 24 outlets supply a continuous ice and water spray.
-The material breaks up and evaporates at the shock, feeding a swept-back
-vapour layer. The supply and evaporation effects follow a relative
-[convective heating proxy](https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56)
-with a fixed nose radius and a prescribed atmosphere. The material and
-propulsion effects are cinematic.
+For the return, the car carries a deployable support inspired by the
+[official design notes](https://www.gcores.com/articles/161691) and
+[the director’s description of water freezing on a support](https://k.sina.cn/article_3710258141_vdd260bdd019019cpm.html?from=science).
+[Inspect the underside](https://0923katouC.github.io/projects/pond/space-elevator/#trip=return&s=493&view=shield)
+to see water supplied through the six grid panels. The shield grows from
+the supplied material. On an 81 × 69 grid, a small finite-volume model
+updates liquid transport, freezing, evaporation and mechanical removal.
+The surface, entrained droplets and steam share this time history.
+[Dynamic pressure](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure/)
+and a quadratic drag estimate govern water penetration and sweep-back.
+A relative [convective heating proxy](https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56)
+controls the supply and phase-loss rates. The water and ice inventories
+are in relative units. Neither the material response nor the propulsion
+system is calibrated against a real vehicle.
 
 The project serves native modules and reuses the site's Three.js r180 files.
 The model uses a moving origin. Small screens and reduced-data connections

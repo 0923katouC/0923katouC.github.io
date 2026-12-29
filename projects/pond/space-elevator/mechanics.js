@@ -1,11 +1,11 @@
 import * as T from './three.mjs';
 import { root, parts, set } from './car/kit.js';
-import { exhaust } from './propulsion.js?v=20261229c';
-import { rotors, leads } from './car/pods.js?v=20261229c';
+import { exhaust } from './propulsion.js?v=20261229d';
+import { rotors, leads } from './car/pods.js?v=20261229d';
 import { pose } from './ark/core.js';
 import { pose as counter } from './cw/core.js';
-import { smooth, drives } from './flight.mjs?v=20261229c';
-import { portal } from './cables.js?v=20261229c';
+import { smooth, drives } from './flight.mjs?v=20261229d';
+import { portal } from './cables.js?v=20261229d';
 import { mergeGeometries } from './geometry.js';
 const V = (...p) => new T.Vector3(...p);
 // Retain an individually inspectable hierarchy, with a batched display copy of static skin.
@@ -218,7 +218,7 @@ export function mechanisms() {
     reels(f, z);
     const side = 2 * z.flip - 1;
     flash.position.y = side * (f.heat > 0 ? 15.5 : 9.4);
-    flash.color.set(f.heat > 0.05 ? 0xff5717 : z.rocket > 0.4 ? 0xff9a5a : 0x72d6ff);
+    flash.color.set(f.heat > 0.05 ? 0xffb32e : z.rocket > 0.4 ? 0xffc65e : 0x72d6ff);
     flash.intensity =
       z.impulse * 9800 +
       z.pull * 284 +
@@ -227,7 +227,7 @@ export function mechanisms() {
       z.frost * 780 +
       z.spray * 410;
     arc.position.y = side * 6.6;
-    arc.color.set(f.heat > 0.05 ? 0xff6218 : z.rocket > 0.4 ? 0xffb876 : 0x66cfff);
+    arc.color.set(f.heat > 0.05 ? 0xffb729 : z.rocket > 0.4 ? 0xffda85 : 0x66cfff);
     arc.intensity = z.burn * (910 + 420 * z.power) + f.heat * 1580;
     for (let k of ['capture', 'locks', 'bridge']) pose(k, z[k]);
     pose('transit', 0.5 - 0.5 * Math.cos(f.t * 0.0136));

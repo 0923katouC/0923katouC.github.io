@@ -103,15 +103,43 @@ async function elevation(page) {
   assert.equal(await page.locator('#viewName').textContent(), '冰盾下方');
   await page.keyboard.press('1');
   await phase('冰盾烧蚀');
-  const shield = await page.evaluate(async () => {
-    const { root } = await import('./car/kit.js');
-    const mesh = root.getObjectByName('Radial slurry streams');
-    const steam = root.getObjectByName('Flash evaporation at the shock');
-    return [mesh.visible, mesh.geometry.instanceCount, steam.visible, steam.material.uniforms.vapor.value];
-  });
-  assert.deepEqual(shield.slice(0, 3), [true, 24, true]);
-  assert.ok(shield[3] > 0.5);
-  assert.match(await page.locator('#liveCue').textContent(), /冰水喷射/);
+  const inspectShield = async (s) => {
+    await page.locator('#progress').evaluate((slider, s) => {
+      slider.value = s;
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    }, s);
+    await settle(page);
+    return page.evaluate(async () => {
+      const { root } = await import('./car/kit.js');
+      const film = root.getObjectByName('Wetted cooling grids');
+      const drops = root.getObjectByName('Entrained coolant');
+      const vapor = root.getObjectByName('Steam from the wetted face');
+      const water = root.getObjectByName('Grid water supply');
+      const u = film.material.uniforms;
+      const data = u.coating.value.image.data;
+      const ice = data.reduce((m, v, i) => (i % 4 === 1 ? m + v : m), 0);
+      return {
+        wet: film.visible,
+        feeding: water.visible,
+        mist: vapor.visible,
+        moving: drops.visible,
+        reach: u.reach.value,
+        stress: u.stress.value,
+        ice,
+        shared: [water, drops, vapor].every((o) => o.material.uniforms.coating.value === u.coating.value),
+        spokes: !!root.getObjectByName('Radial slurry streams'),
+      };
+    });
+  };
+  const cold = await inspectShield(480);
+  const hot = await inspectShield(506);
+  const dense = await inspectShield(520);
+  for (const item of [cold, hot, dense]) assert.ok(item.wet && item.feeding && item.shared && !item.spokes);
+  assert.ok(hot.mist && hot.moving && hot.ice < cold.ice);
+  assert.ok(cold.reach > hot.reach && hot.reach > dense.reach && hot.stress < dense.stress);
+  assert.match(await page.locator('#liveCue').textContent(), /动压/);
+  const recovered = await inspectShield(540);
+  assert.ok(!recovered.wet && !recovered.feeding && !recovered.mist && !recovered.moving);
   assert.match(await page.locator('#speed').textContent(), /^-/);
   await button('#real');
   await button('#cine');

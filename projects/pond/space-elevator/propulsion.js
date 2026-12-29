@@ -1,7 +1,7 @@
 import * as T from './three.mjs';
 import { parts } from './car/kit.js';
-import { nacelles } from './car/pods.js?v=20261229c';
-import { smooth } from './flight.mjs?v=20261229c';
+import { nacelles } from './car/pods.js?v=20261229d';
+import { smooth } from './flight.mjs?v=20261229d';
 
 // Two concentric surfaces per bell. A denser core gives the exhaust colour
 // against a sunlit sky. A separate additive mixing layer lights its perimeter.
@@ -50,9 +50,9 @@ const fragmentShader = `
     float flame = (1. - smoothstep(.935+.037*fibers,1.,t)) * (1. - .36*t);
     float pulse = (.95+.05*sin(18.2*time)) * (.87+.26*fibers);
     float axial = pow(core, 2.);
-    vec3 edge = mix(vec3(.006,.19,1.19),vec3(.055,.064,.88),rocket);
-    vec3 gas = mix(vec3(.024,.60,1.54),vec3(1.84,.38,.038),rocket);
-    vec3 white = mix(vec3(.78,1.69,2.9),vec3(2.73,1.68,.82),rocket);
+    vec3 edge = mix(vec3(.006,.19,1.19),vec3(.52,.19,.016),rocket);
+    vec3 gas = mix(vec3(.024,.60,1.54),vec3(1.88,.89,.032),rocket);
+    vec3 white = mix(vec3(.78,1.69,2.9),vec3(2.78,2.38,1.16),rocket);
     float diamond = ring*(.32+.38*core)+.51*shock*core+1.32*exp(-t*19.);
     vec3 color = mix(edge,gas,smoothstep(.07,.64,core)*(1.-smoothstep(.23,.98,t)));
     color *= .41+.37*fibers+.45*axial;

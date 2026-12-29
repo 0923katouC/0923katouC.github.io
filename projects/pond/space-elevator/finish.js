@@ -1,4 +1,4 @@
-import { compact } from './resources.js?v=20261229c';
+import { compact } from './resources.js?v=20261229d';
 import * as T from './three.mjs';
 // The depth buffer is logarithmic. Reconstruct view-space positions, including the
 // 1 added in the logarithmic projection, before estimating contact occlusion.

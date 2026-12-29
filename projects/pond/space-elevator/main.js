@@ -1,8 +1,9 @@
-import { compact } from './resources.js?v=20261229c';
+import { compact } from './resources.js?v=20261229d';
 import * as THREE from './three.mjs';
-import { assembly } from './stage.js?v=20261229c';
+import { assembly } from './stage.js?v=20261229d';
 import {
   state,
+  drives,
   clamp,
   phases,
   returnPhases,
@@ -22,9 +23,9 @@ import {
   H0,
   T,
   SHOW,
-} from './flight.mjs?v=20261229c';
-import { initialOrbit, track, views } from './camera.js?v=20261229c';
-import { engineSound } from './audio.mjs?v=20261229c';
+} from './flight.mjs?v=20261229d';
+import { initialOrbit, track, views } from './camera.js?v=20261229d';
+import { engineSound } from './audio.mjs?v=20261229d';
 const $ = (s) => document.getElementById(s),
   all = (s) => Array.from(document.querySelectorAll(s));
 const el = (id, str) => {
@@ -88,7 +89,7 @@ export async function boot(loading, onFailure) {
     el('from', down ? '方舟' : '加蓬');
     el('to', down ? '加蓬' : '方舟');
     $('restart').title = down ? '返回空间站 R' : '返回始发站 R';
-    $('flightData').href = './curves/' + (down ? 'return' : 'flight') + '.csv?v=20261229c';
+    $('flightData').href = './curves/' + (down ? 'return' : 'flight') + '.csv?v=20261229d';
     const label = down ? '返航' : '上行';
     $('flightData').download = '太空电梯' + label + '记录.csv';
     el('flightData', '下载' + label + '记录');
@@ -362,7 +363,11 @@ export async function boot(loading, onFailure) {
       notice('当前浏览器无法启动声音');
     }
   }
-  function readouts(f) {
+  function pressureText(q) {
+    if (q < 1) return '动压 <1 Pa';
+    return '动压 ' + (q < 1000 ? Math.round(q) + ' Pa' : (q / 1000).toFixed(1) + ' kPa');
+  }
+  function readouts(f, z) {
     const standby = f.t <= 0 && !play,
       n = f.phase;
     el('phaseNo', String(f.k + 1).padStart(2, '0'));
@@ -381,8 +386,8 @@ export async function boot(loading, onFailure) {
       f.t < (returning ? RETURN_CUTOFF : BOOST_END)
     ) {
       cue += (cue ? ' · ' : '') + '10 g';
-    } else if (f.down && f.t >= 4080 && f.t < 4129) {
-      cue += (cue ? ' · ' : '') + '冰水喷射';
+    } else if (f.down && z.spray > 0.001) {
+      cue += (cue ? ' · ' : '') + pressureText(z.pressure);
     }
     el('liveCue', cue);
     const speed = rateText(getRate());
@@ -458,7 +463,7 @@ export async function boot(loading, onFailure) {
     $('openCurves').href = curveLink;
     $('openCurvesHelp').href = curveLink;
     if (view === 'line') updatePins(r.f, r.q);
-    readouts(r.f);
+    readouts(r.f, r.z);
     sound.update(t, play, returning);
   }
   function tick() {
@@ -624,6 +629,9 @@ export async function boot(loading, onFailure) {
     toggle(false);
     help.showModal();
     const f = state(t, returning);
+    const z = drives(t, returning, f);
+    const thermal =
+      z.spray > 0.001 ? '　' + pressureText(z.pressure) + '　供水 ' + Math.round(z.spray * 100) + '%' : '';
     el(
       'extra',
       '当前沿缆加速度 ' +
@@ -635,7 +643,8 @@ export async function boot(loading, onFailure) {
         (100 * f.power).toFixed(1) +
         '%　标称焰长 ' +
         f.jetLength.toFixed(1) +
-        ' m'
+        ' m' +
+        thermal
     );
   }
   help.addEventListener('close', () => {

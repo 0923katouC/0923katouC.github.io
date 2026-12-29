@@ -1,3 +1,5 @@
+import { buildCoating, coolant, FIRST, LAST } from './coolant.mjs?v=20261229d';
+
 // SI units in the rotating guide frame. h always increases towards Ark, on both trips.
 export const R = 6378137,
   MU = 3.986004418e14,
@@ -225,9 +227,9 @@ export const returnPhases = [
   [FLIP, '引擎翻转', '四组动力舱翻转 180°', 'TURNOVER'],
   [REVERSE, '反推制动', '喷口朝向地球 · 降低入射速度', 'BRAKING'],
   [4016, '冰盾展开', '冷却桁架下放 · 防护翼展开', 'ICE SHIELD'],
-  [4053, '冰层凝结', '持续喷淋 · 建立防护层', 'FREEZING'],
-  [4080, '大气再入', '冰水外喷 · 气动加热', 'REENTRY'],
-  [4098, '冰盾烧蚀', '连续补冰 · 迎风面汽化', 'ABLATION'],
+  [FIRST + 3, '冰层凝结', '网格供水 · 冰膜铺展', 'FREEZING'],
+  [4080, '大气再入', '迎风水膜受压 · 雾滴回卷', 'REENTRY'],
+  [4098, '冰盾烧蚀', '持续补水 · 迎风面汽化', 'ABLATION'],
   [4129, '冰盾回收', '热流减弱 · 收拢防护翼', 'RECOVERY'],
   [4143, '涡轮制动', '末段制动 · 进入对流层', 'TURBINE'],
   [4151, '穿云下降', '云顶扰动 · 观察尾迹', 'CLOUD DIVE'],
@@ -273,7 +275,7 @@ export function state(t, down = false) {
   while (k + 1 < list.length && t >= list[k + 1][0]) k++;
   const mach = alt < 86000 ? speed / soundSpeed(alt) : null;
   // Relative stagnation heating for a fixed radius, with exponential density.
-  // Only used for lighting, ablation and sound. No calibrated temperature scale.
+  // Controls water supply and phase loss. No calibrated temperature scale.
   const heat = down
     ? clamp((Math.exp(-alt / 14400) * (speed / 1000) ** 3 * smooth(850, 1550, speed)) / 0.205)
     : 0;
@@ -337,6 +339,20 @@ export function preciseClock(t, long = false) {
   return clock(centis / 100, long) + '.' + String(centis % 100).padStart(2, '0');
 }
 export function phaseDetail(f) {
+  if (f.down && f.t >= FIRST && f.t < 4129) {
+    const z = coolant(f);
+    const effect =
+      f.t < FIRST + 3
+        ? '网格开始浸润'
+        : f.t < 4080
+          ? '冰膜铺展'
+          : f.t < 4098
+            ? '迎风面受压'
+            : f.t < 4116
+              ? '冰膜汽化'
+              : '雾滴回卷';
+    return '供水 ' + Math.round(z.spray * 100) + '% · ' + effect;
+  }
   if (f.down && f.t < DEPART) {
     if (f.t < 1.22) return '收回廊桥 · 松开锁靴';
     return '磁吸梁收起 · 喷口转向方舟';
@@ -363,6 +379,17 @@ export function phaseDetail(f) {
   if (f.down && f.t >= 4198 && f.t < T) return '支臂合拢 · 地面接驳';
   return f.phase[2];
 }
+// The renderer and the telemetry sample the same material history.
+let coating;
+const dry = { flowTime: 0, ice: 0, liquid: 0, vapor: 0, feed: 0, shed: 0 };
+export function coatingAt(t, pixels) {
+  if (t < FIRST || t >= LAST) {
+    pixels?.fill(0);
+    return dry;
+  }
+  coating ??= buildCoating((time) => state(time, true));
+  return coating.at(t, pixels);
+}
 // Independent actuator tracks allow jumping to any frame without replaying history.
 export function drives(t, down = false, f = state(t, down)) {
   const ramp = (a, b) => smooth(a, b, t);
@@ -374,13 +401,11 @@ export function drives(t, down = false, f = state(t, down)) {
   const reseat = down ? ramp(RETURN_HANDOFF, RETURN_HANDOFF + 4) : 1;
   const extension = 4.45 * smooth(0, 0.13, flip) * (1 - reseat * smooth(0.87, 1, flip));
   const ice = down ? ramp(4016, 4053) * (1 - ramp(4129, 4143)) : 0;
-  const frost = down ? ramp(4045, 4077) * (1 - ramp(4125, 4136)) : 0;
-  // Keep feeding the shield under the bow shock. Vapour is a product of
-  // the current spray and heat, so it cannot outlive both of its sources.
-  const valve = down ? ramp(4043, 4049) * (1 - ramp(4127, 4133)) : 0;
-  const spray = valve * (0.45 + 0.55 * Math.sqrt(f.heat));
-  const evaporated = smooth(0.002, 0.26, f.heat);
-  const vapor = spray * evaporated;
+  const { pressure, stress, reach, spray } = coolant(f);
+  const stock = down ? coatingAt(t) : dry;
+  const frost = stock.ice;
+  const evaporated = stock.vapor / Math.max(0.00001, stock.vapor + stock.shed);
+  const vapor = clamp(stock.vapor / 0.26);
   const fan = down
     ? ramp(4143, 4147) * (1 - ramp(4192, 4198))
     : (0.19 + 0.81 * ramp(0, EJECT)) * (1 - ramp(ROCKET - 1.25, ROCKET + 1.25));
@@ -404,6 +429,10 @@ export function drives(t, down = false, f = state(t, down)) {
     ice,
     frost,
     spray,
+    pressure,
+    stress,
+    reach,
+    stock,
     evaporated,
     vapor,
     braking: t >= FLIP && t < 4080,

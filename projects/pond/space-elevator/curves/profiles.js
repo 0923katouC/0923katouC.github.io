@@ -8,7 +8,7 @@ import {
   EJECT,
   phases,
   returnPhases,
-} from '../flight.mjs?v=20261229c';
+} from '../flight.mjs?v=20261229d';
 const $ = (k) => document.getElementById(k),
   svg = $('svg'),
   modes = Array.from(document.querySelectorAll('#modes button'));
@@ -36,7 +36,7 @@ function configure() {
   $('depart').textContent = down ? '点推离站' : '千米弹射';
   $('arrive').textContent = down ? '再入 120 秒' : '进站 120 秒';
   $('landing').hidden = !down;
-  $('csv').href = (down ? './return.csv' : './flight.csv') + '?v=20261229c';
+  $('csv').href = (down ? './return.csv' : './flight.csv') + '?v=20261229d';
   $('csv').download = '太空电梯' + (down ? '返航' : '上行') + '记录.csv';
   $('events').innerHTML =
     '<option value="">定位至阶段</option>' +
