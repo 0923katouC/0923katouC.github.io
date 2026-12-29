@@ -15,10 +15,11 @@ import { asset as counter } from './cw/core.js';
 import { build as makeCounter } from './cw/counterweight.js';
 import { backdrop } from './sky.js?v=20261229d';
 import { airEffects } from './air-effects.js?v=20261229d';
-import { thermalShield } from './thermal-shield.js?v=20261229d';
+import { plumeFlow } from './plume-flow.mjs';
+import { thermalShield } from './thermal-shield.js?v=20261229e';
 import { cinema } from './finish.js?v=20261229d';
 import { release } from './release.js?v=20261229d';
-import { mechanisms } from './mechanics.js?v=20261229d';
+import { mechanisms } from './mechanics.js?v=20261229e';
 import { buildGuides, anchorBlocks, rise } from './cables.js?v=20261229d';
 import { viewPose, applyPose, initialOrbit } from './camera.js?v=20261229d';
 
@@ -169,10 +170,11 @@ export async function assembly(host, report = () => {}) {
     return z;
   }
   let current;
-  function frame(t = 0, id = 'film', orbit = initialOrbit(), override = null, down = false) {
+  function frame(t = 0, id = 'film', orbit = initialOrbit(), override = null, down = false, frameSeconds) {
     const f = state(t, down),
       q = override || viewPose(f, id, camera.aspect, orbit, host.clientHeight),
       { anchor } = q;
+    f.flow = plumeFlow(f, current?.f, frameSeconds);
     const z = model(f, anchor, id);
     applyPose(camera, q);
     const { sun, ht } = skyLayer.draw(camera, f, root.position, anchor, quality);

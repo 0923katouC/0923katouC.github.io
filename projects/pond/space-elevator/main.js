@@ -1,6 +1,6 @@
 import { compact } from './resources.js?v=20261229d';
 import * as THREE from './three.mjs';
-import { assembly } from './stage.js?v=20261229d';
+import { assembly } from './stage.js?v=20261229e';
 import {
   state,
   drives,
@@ -452,8 +452,8 @@ export async function boot(loading, onFailure) {
       b.hidden = pt.z < -1 || pt.z > 1 || x < 0 || x > innerWidth || y < 0 || y > innerHeight;
     });
   }
-  function draw() {
-    const r = a.frame(t, view, user, null, returning);
+  function draw(frameSeconds) {
+    const r = a.frame(t, view, user, null, returning, frameSeconds);
     const range = returning && t <= 10 ? 'depart' : t <= 120 ? 'detail' : t >= 4080 ? 'arrive' : '';
     const curveLink =
       './curves/#s=' +
@@ -470,8 +470,8 @@ export async function boot(loading, onFailure) {
     raf = 0;
     if (document.hidden) return;
     const now = performance.now();
+    const dt = play ? Math.max(0, (now - last) / 1000) : 0;
     if (play) {
-      const dt = Math.max(0, (now - last) / 1000);
       if (film) {
         s = clamp(s + dt, 0, SHOW);
         t = screen(s).t;
@@ -487,7 +487,7 @@ export async function boot(loading, onFailure) {
     }
     last = now;
     if (refresh || play || t >= T) {
-      draw();
+      draw(dt);
       refresh = false;
     }
     if (play) raf = requestAnimationFrame(tick);

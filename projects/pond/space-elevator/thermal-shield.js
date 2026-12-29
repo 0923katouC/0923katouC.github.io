@@ -74,6 +74,7 @@ export function thermalShield(root, texture) {
     stress: { value: 0 },
     reach: { value: 0 },
     speed: { value: 0 },
+    travel: { value: 0 },
   };
   // A supported water/ice mixture only exists where the grid contains mass.
   // A dry cell exposes the metal below. No circular cap or radial emitters.
@@ -186,16 +187,19 @@ export function thermalShield(root, texture) {
     9
   );
 
+  // Advect the plasma over the curved shoulders into the wake. Use a
+  // fraction of the incident speed for structures in the shocked gas.
+  // The shock stands off the ice while luminosity travels through it.
   const bow = effect(
     root,
     'Bow shock and plasma sheath',
     new T.CylinderGeometry(1, 1, 1, 128, 96, true),
     u,
     `
-    uniform float heat, time, stress, reach;
+    uniform float heat, travel, stress, reach;
     uniform highp sampler3D volume;
     varying vec3 p;
-    varying float a, s, front;
+    varying float a, s, front, along;
     void main(){
       s=1.-uv.y; a=uv.x*6.2831853;
       vec2 dir=vec2(sin(a),cos(a));
@@ -204,34 +208,59 @@ export function thermalShield(root, texture) {
       float r=sin(1.570796*base);
       float gap=18.08+1.42*reach;
       float y=-gap+(1.-cos(1.570796*base))*(gap-6.7)+tail*(29.+48.*heat+15.*stress);
-      float ripple=textureLod(volume, vec3(dir*.23,.006*y-.36*time),0.).r-.5;
-      float eddy=sin(8.*a-.14*y+.84*time)+.46*sin(19.*a-.1*y-1.6*time)+.35*cos(27.*a+.12*y+.87*time);
-      vec2 rad=vec2(26.7,22.3)*r*(1.-.073*stress)+tail*(7.-2.8*stress+3.7*eddy)+ripple*(.33+4.*tail)+.62*eddy*r;
+      along=base*31.8+max(0.,y+6.7);
+      float drift=along-.205*travel;
+      float streak=along-.25*travel;
+      float ripple=textureLod(volume,vec3(dir*.23,drift*.00137),0.).r-.5;
+      float eddy=sin(8.*a-.107*drift)+.48*sin(17.*a-.095*streak)+.31*cos(25.*a+.14*drift);
+      float bend=tail*(6.8-2.6*stress+1.85*eddy)+ripple*(.31+5.7*tail)+.41*eddy*r;
+      vec2 rad=vec2(26.7,22.3)*r*(1.-.073*stress)+bend;
       p=vec3(dir.x*rad.x,y,dir.y*rad.y);
       vec4 v=modelViewMatrix*vec4(p,1.);
       front=dot(normalize(normalMatrix*vec3(dir.x,0.,dir.y)),normalize(-v.xyz));
       gl_Position=projectionMatrix*v;`,
     `
     uniform highp sampler3D volume;
-    uniform float heat,time,vapor;
+    uniform float heat,travel,vapor,speed;
     varying vec3 p;
-    varying float a,s,front;
+    varying float a,s,front,along;
     void main(){
       float tail=max(.0,(s-.32)/.68);
-      vec3 q=vec3(.022*p.x,.0037*p.y-.24*time,.022*p.z);
-      float n=.51*textureLod(volume,q,0.).r+.27*textureLod(volume,q*2.09,0.).r+
-        .15*textureLod(volume,q*4.24,0.).r+.07*textureLod(volume,q*8.65,0.).r;
-      float rib=.5+.5*sin(21.*a+.173*p.y-2.6*time+4.*n);
-      float column=smoothstep(.25,.73,n+.09*rib);
+      // Long, correlated parcels remain trackable at 30 and 60 fps. Short
+      // filaments integrate over a small exposure along the same streamline.
+      vec2 dir=vec2(sin(a),cos(a));
+      float mainPath=along-.25*travel;
+      float fastPath=along-.34*travel;
+      float drift=along-.205*travel;
+      vec2 tangent=vec2(dir.y,-dir.x);
+      float wide=textureLod(volume,vec3(dir*.175,drift*.00103),0.).r;
+      vec3 curlUV=vec3(dir*.255,mainPath*.00275);
+      float curl=textureLod(volume,curlUV,0.).r-.5;
+      float shear=textureLod(volume,curlUV+vec3(.16,.71,.234),0.).r-.5;
+      // Distort in material coordinates to keep small whorls attached to
+      // the advancing tongue, rather than sliding through a static column.
+      vec2 axis=dir+tangent*(.092*curl+.044*shear)+dir*.042*shear;
+      float lobes=textureLod(volume,vec3(axis*.31,mainPath*.00182+.007*curl),0.).r;
+      float body=textureLod(volume,vec3(axis*.56,mainPath*.00358+.038*curl),0.).r;
+      vec3 q=vec3(axis*.86,mainPath*.0053+.049*shear);
+      vec3 shutter=vec3(.0,.0,speed*.25*.0053/235.);
+      float fine=.46*textureLod(volume,q,0.).r+.27*textureLod(volume,q-shutter,0.).r
+                  +.27*textureLod(volume,q+shutter,0.).r;
+      float flicker=textureLod(volume,vec3(axis*1.18,fastPath*.00113),0.).r;
+      float curls=textureLod(volume,vec3(axis*.99,mainPath*.0067+.021*lobes),0.).r;
+      float n=.115*wide+.35*lobes+.23*body+.15*fine+.085*flicker+.07*curls;
+      float rib=.5+.5*sin(21.*a+.143*mainPath+4.3*lobes+2.7*shear+1.46*curls);
+      float column=smoothstep(.323,.726,n+.105*rib);
+      float glint=smoothstep(.61,.82,body*.34+fine*.34+flicker*.32);
       float crest=exp(-abs(s-.214-.056*(n-.5))*19.);
       float bow=1.-smoothstep(.20,.41,s);
       float veil=(1.-smoothstep(.11,.67,front)*smoothstep(.25,.46,s)*.86);
       float tongue=1.-smoothstep(.08,1.,tail*(1.63-1.02*column));
-      float flux=(.26+1.03*column+.61*crest+.17*bow)*(.54+.55*heat)*(1.-.61*tail);
+      float flux=(.22+1.02*column+.61*crest+.17*bow+.34*glint)*(.54+.55*heat)*(1.-.61*tail);
       vec3 c=mix(vec3(.52,.147,.009),vec3(2.15,.87,.021),smoothstep(.16,.83,flux));
       c=mix(c,vec3(3.13,2.11,.17),smoothstep(.84,1.46,flux));
       c=mix(c,vec3(3.48,3.06,1.24),smoothstep(1.35,1.86,flux));
-      float opacity=(.095+.34*column+.14*crest+.046*bow)*veil*tongue*heat;
+      float opacity=(.082+.37*column+.14*crest+.046*bow+.12*glint)*veil*tongue*heat;
       opacity*=1.-.77*vapor*bow;
       opacity*=1.-.62*vapor*smoothstep(.02,.65,front)*(1.-smoothstep(.24,.53,s));
       opacity*=1.-smoothstep(.68,.98,tail);
@@ -243,31 +272,35 @@ export function thermalShield(root, texture) {
   const streaks = effect(
     root,
     'Ablation sparks',
-    seeds(990, 5301),
+    seeds(536, 5301),
     u,
     `
     attribute vec4 seed;
-    uniform float heat, time;
+    uniform float heat, travel, speed;
     varying vec2 st;
     varying float age, intensity;
     void main() {
-      age=fract(seed.x+time*(1.75+2.07*seed.z));
-      float a=6.283185*seed.y+.084*age;
-      float radius=21.+seed.w*4.+age*(6.+seed.z*9.);
-      vec3 p=vec3(cos(a)*radius*1.12,-13.+age*(30.+seed.w*71.),sin(a)*radius*.91);
-      vec3 dir=vec3(.26*cos(a),1.,.26*sin(a));
+      float span=54.+63.*seed.w;
+      float entrainment=.38+.34*seed.z;
+      age=fract(seed.x+travel*entrainment/span);
+      float a=6.283185*seed.y+age*(seed.z-.47)*.34;
+      float radius=21.+seed.w*4.+age*(3.+seed.z*8.)+1.8*age*sin(seed.x*34.+age*3.);
+      vec3 p=vec3(cos(a)*radius*1.12,-13.+age*span,sin(a)*radius*.91);
+      float slope=(3.+seed.z*8.)/span;
+      vec3 dir=vec3(slope*cos(a),1.,slope*sin(a));
       vec4 v=modelViewMatrix*vec4(p,1.);
       vec3 axis=mat3(modelViewMatrix)*dir;
-      v.xyz+=axis*position.y*(1.24+seed.z*11.)*(.48+.71*age);
-      v.xy+=vec2(axis.y,-axis.x)*position.x*(.14+seed.w*.17);
+      float lengthM=1.44+.0105*speed*entrainment*(.43+.75*seed.y);
+      v.xyz+=axis*position.y*min(21.,lengthM)*(.61+.53*age);
+      v.xy+=vec2(axis.y,-axis.x)*position.x*(.23+seed.w*.23)*(.59+uv.y*.66);
       st=uv;
-      intensity=heat*heat*(.24+.67*seed.w);
+      intensity=heat*heat*(.084+.31*seed.w)*smoothstep(.0,.085,age)*(1.-smoothstep(.34,.93,age));
       gl_Position=projectionMatrix*v;`,
     `
     varying vec2 st;
     varying float age, intensity;
     void main(){
-      float alpha=(1.-abs(st.x*2.-1.))*sin(3.14159*st.y)*(1.-age);
+      float alpha=(1.-abs(st.x*2.-1.))*sin(3.14159*st.y)*(.42+.75*st.y)*(1.-age);
       gl_FragColor=vec4(mix(vec3(4.,3.31,.83),vec3(2.32,.93,.033),age),alpha*intensity);`,
     7,
     true
@@ -373,6 +406,7 @@ export function thermalShield(root, texture) {
     u.reach.value = z.reach;
     u.vapor.value = z.vapor;
     u.speed.value = Math.abs(f.v);
+    u.travel.value = f.flow.metres;
     u.stress.value = z.stress;
   };
 }

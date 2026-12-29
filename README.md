@@ -324,7 +324,8 @@ turn 180° and reseat before retrofire.
 For fixed car mass and exhaust speed, relative jet power follows the
 magnitude of the engine's share of acceleration divided by 10 g. The
 nominal jet length scales with the square root of relative power. The
-curves and both CSV files expose power and nominal plume length.
+curves and both CSV files expose power and nominal plume length. Shock cells
+stay anchored to the nozzles as bright material moves through them.
 
 For the return, the car carries a deployable support inspired by the
 [official design notes](https://www.gcores.com/articles/161691) and
@@ -337,7 +338,10 @@ The surface, entrained droplets and steam share this time history.
 [Dynamic pressure](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/dynamic-pressure/)
 and a quadratic drag estimate govern water penetration and sweep-back.
 A relative [convective heating proxy](https://ntrs.nasa.gov/api/citations/20140010735/downloads/20140010735.pdf#page=56)
-controls the supply and phase-loss rates. The water and ice inventories
+controls the supply and phase-loss rates. The [re-entry plume](https://0923katouC.github.io/projects/pond/space-elevator/#trip=return&s=501)
+advects the larger and finer luminous structures at different fractions of
+the relative airspeed. Playback limits their step during time compression
+so rapid motion stays visible. The water and ice inventories
 are in relative units. Neither the material response nor the propulsion
 system is calibrated against a real vehicle.
 

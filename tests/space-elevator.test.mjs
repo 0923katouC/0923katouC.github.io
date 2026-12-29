@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { plumeFlow } from '../projects/pond/space-elevator/plume-flow.mjs';
 import {
   D,
   EJECT,
@@ -307,6 +308,45 @@ test('The deployed grids keep supplying the shield through peak heating', () => 
   assert.equal(drives(4106, false).spray, 0);
   assert.equal(drives(4134, true).spray, 0);
   assert.equal(drives(T, true).ice, 0);
+});
+
+test('Plasma travel integrates the current relative airspeed across variable frame rates', () => {
+  const sample = (t, previous, dt) => {
+    const f = state(t, true);
+    f.flow = plumeFlow(f, previous, dt);
+    return f;
+  };
+  const first = sample(4106);
+  for (const fps of [24, 30, 60, 120]) {
+    let prev = first;
+    for (let i = 1; i <= fps; i++) {
+      const f = sample(4106 + i / fps, prev, 1 / fps);
+      assert.ok(f.flow.metres > prev.flow.metres);
+      close(f.flow.metres - prev.flow.metres, prev.h - f.h, 1e-6);
+      prev = f;
+    }
+    close(prev.flow.metres, -state(4107, true).h);
+    close(prev.flow.seconds, 4107);
+  }
+  const slower = sample(4115);
+  const advance = (f) => sample(f.t + 1 / 60, f, 1 / 60).flow.metres - f.flow.metres;
+  assert.ok(advance(first) > advance(slower) * 1.4);
+});
+
+test('Pause, speed changes and seeking do not reverse or jump the visible plume', () => {
+  const start = state(4106, true);
+  start.flow = plumeFlow(start);
+  const frame = state(4106 + 16 / 60, true);
+  frame.flow = plumeFlow(frame, start, 1 / 60);
+  close(frame.flow.seconds - start.flow.seconds, 1 / 60);
+  close(frame.flow.metres - start.flow.metres, (start.h - frame.h) / 16);
+  assert.deepEqual(plumeFlow(frame, frame, 0), frame.flow);
+  const next = state(frame.t + 1 / 60, true);
+  const slow = plumeFlow(next, frame, 1 / 60);
+  close(slow.metres - frame.flow.metres, frame.h - next.h);
+  assert.deepEqual(plumeFlow(start, frame, 1 / 60), start.flow);
+  const up = state(47, false);
+  assert.deepEqual(plumeFlow(up, frame, 1 / 60), plumeFlow(up));
 });
 
 test('Phone framing keeps the rocket, brake plumes and wetted shield above the lower controls', async () => {

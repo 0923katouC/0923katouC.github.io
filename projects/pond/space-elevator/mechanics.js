@@ -1,6 +1,6 @@
 import * as T from './three.mjs';
 import { root, parts, set } from './car/kit.js';
-import { exhaust } from './propulsion.js?v=20261229d';
+import { exhaust } from './propulsion.js?v=20261229e';
 import { rotors, leads } from './car/pods.js?v=20261229d';
 import { pose } from './ark/core.js';
 import { pose as counter } from './cw/core.js';
